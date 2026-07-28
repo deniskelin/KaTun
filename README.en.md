@@ -24,6 +24,20 @@ a SOCKS5 or HTTP proxy without changing the proxy settings for the whole system.
 - Never silently switch to a direct connection when the proxy fails.
 - Keep system footprints explicit, traceable, and fully documented for removal.
 
+## 🖼️ Screenshots
+
+### Overview
+
+![AppTun overview page](docs/images/apptun-overview.png)
+
+### Server configuration
+
+![AppTun server configuration page](docs/images/apptun-servers.png)
+
+### Add a rule
+
+![AppTun add-rule dialog](docs/images/apptun-add-rule.png)
+
 ## 📦 Download and install
 
 Download the latest version from the GitHub Releases page:
