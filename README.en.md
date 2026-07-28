@@ -1,79 +1,213 @@
 <p align="center">
-  <img src="src/AppTun.WinUI/Assets/AppTunLogo.png" alt="AppTun logo" width="180">
+  <img src="src/AppTun.WinUI/Assets/AppTunLogo.png" alt="AppTun application icon" width="180">
+</p>
+
+# AppTun
+
+<p align="center">
+  <strong>Per-application proxy routing for Windows</strong>
 </p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · English
 </p>
 
-# AppTun
+<p align="center">
+  <a href="https://github.com/immosane/AppTun/actions/workflows/ci.yml"><img src="https://github.com/immosane/AppTun/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/immosane/AppTun/releases/latest"><img src="https://img.shields.io/github/v/release/immosane/AppTun?display_name=tag" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows" alt="Windows 10 and Windows 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License"></a>
+</p>
 
-AppTun is a Windows application proxy tool. It lets you choose which applications use
-a SOCKS5 or HTTP proxy without changing the proxy settings for the whole system.
+<p align="center">
+  <a href="https://github.com/immosane/AppTun/releases/latest"><strong>Download the latest release</strong></a>
+  · <a href="#quick-start">Quick start</a>
+  · <a href="#documentation-and-development">Documentation</a>
+  · <a href="https://github.com/immosane/AppTun/issues">Report an issue</a>
+</p>
 
-## ✨ Features
+AppTun is a per-application proxy tool for Windows 10/11 x64. It routes selected programs
+through SOCKS5 or HTTP CONNECT proxy servers without changing the Windows system proxy,
+system routes, gateway, or adapter DNS. Applications that do not match a rule keep their
+original network connection.
 
-- Route selected applications through a proxy without affecting other programs.
-- Match executable files, folders, or regular expressions.
+## What AppTun is for
+
+- Route only selected applications, such as browsers, download clients, or development tools.
+- Assign different proxy servers to different applications.
+- Split traffic by process without changing the whole system's network configuration.
+- Forward application TCP, supported UDP, and DNS traffic through SOCKS5.
+- Prevent matched traffic from silently falling back to a direct connection after proxy failure.
+
+## Why use AppTun
+
+The table describes typical behavior. Exact behavior of other tools depends on their
+implementation and configuration.
+
+| Capability | AppTun | Windows system proxy | Typical full-tunnel VPN |
+|---|---|---|---|
+| Selection scope | Executable, directory, or regex rule | Depends on application support | Usually system routes |
+| Unmatched applications | Keep their original connection | May use the system proxy | Usually enter the VPN |
+| Different server for each rule | Supported | Not supported | Usually not supported |
+| Creates a virtual adapter | No | No | Usually |
+| Changes system routes | No | No | Usually |
+| SOCKS5 UDP | Supported | Depends on the application | Not applicable |
+| Silent direct fallback | Never for matched traffic | Depends on the application | Depends on the implementation |
+
+## Core features
+
+### Application rules and routing
+
+- Match executable files, directories, or regular expressions.
 - Configure multiple proxy servers and select a different server for each rule.
-- Use SOCKS5 for TCP and UDP, or HTTP CONNECT for TCP.
-- Choose a custom DNS server or a common public DNS provider.
-- Choose between a portable ZIP and an installer.
-- Use Simplified Chinese or English with light, dark, or system themes.
-- Keep AppTun in the system tray and optionally start filtering after Windows sign-in.
-- Never silently switch to a direct connection when the proxy fails.
-- Keep system footprints explicit, traceable, and fully documented for removal.
+- Evaluate rules in order; the first enabled matching rule wins.
+- Apply server and rule edits after filtering is stopped and started again.
 
-## 🖼️ Screenshots
+### Network capabilities
+
+- Use SOCKS5 for TCP, supported UDP, and DNS traffic.
+- Use HTTP CONNECT for TCP.
+- Select a custom DNS server or a built-in public DNS provider.
+- Never silently route matched traffic directly after proxy or SOCKS5 UDP association failure.
+- Keep AppTun itself, Loopback, LAN/private, link-local, and multicast traffic direct.
+
+### Windows desktop experience
+
+- Choose between a portable ZIP and an installer.
+- Keep AppTun in the system tray and optionally start filtering after Windows sign-in.
+- Use Simplified Chinese or English with light, dark, or system themes.
+- Migrate, validate, and atomically save configuration while preserving the previous backup.
+
+## Screenshots
 
 ### Overview
 
-![AppTun overview page](docs/images/apptun-overview.png)
+![AppTun overview showing filtering status, traffic, and active connections](docs/images/apptun-overview.png)
 
 ### Server configuration
 
-![AppTun server configuration page](docs/images/apptun-servers.png)
+![AppTun Servers page for configuring SOCKS5 and HTTP CONNECT proxies](docs/images/apptun-servers.png)
 
 ### Add a rule
 
-![AppTun add-rule dialog](docs/images/apptun-add-rule.png)
+![AppTun add-rule dialog for selecting an application and proxy server](docs/images/apptun-add-rule.png)
 
-## 📦 Download and install
+## Download and system requirements
 
-Download the latest version from the GitHub Releases page:
+Download the latest version from [GitHub Releases](https://github.com/immosane/AppTun/releases/latest).
+Each release also includes `SHA256SUMS.txt` for file verification.
 
-- **Portable edition**: download `AppTun-version-portable.zip`, extract the complete
-  folder, and run `AppTun.exe`. Do not run it directly from inside the ZIP archive.
-- **Installer edition**: download `AppTun-version-setup.exe` and follow the setup wizard.
+| Edition | Download | Best for | Configuration and log location |
+|---|---|---|---|
+| Portable | `AppTun-version-portable.zip` | No installation, movable folders, or USB drives | Beside `AppTun.exe` |
+| Installer | `AppTun-version-setup.exe` | A fixed per-user installation | `%LOCALAPPDATA%\AppTun` |
 
-The portable edition keeps its configuration and logs beside the application, making it
-easy to move or carry on a USB drive. The installed edition stores configuration and logs
-under `%LOCALAPPDATA%\AppTun`, so upgrades do not overwrite your settings.
+System requirements:
 
-## 🚀 How to use
+- Windows 10/11 x64.
+- Administrator permission when filtering starts, so the temporary network filtering driver can be activated.
+- A working SOCKS5 or HTTP CONNECT server for proxy routing.
+
+For the portable edition, extract the complete folder before running `AppTun.exe`; do not
+run the program from inside the ZIP archive. For the installed edition, follow the setup
+wizard. Upgrading does not overwrite settings stored under `%LOCALAPPDATA%\AppTun`.
+
+## Quick start
 
 1. Open **Servers** and add a SOCKS5 or HTTP CONNECT proxy server.
-2. Optionally select **Test Proxy** to confirm that the server can connect.
-3. Open **Rules** and add the application or folder that should use the proxy.
+2. Select **Test Proxy** to confirm that the server can connect.
+3. Open **Rules** and add an executable, directory, or regex rule.
 4. Select a proxy server for the rule and enable the rule.
-5. Return to the home page and select **Start filtering**.
-6. Allow the Windows permission prompt. Administrator access is used only when required,
-   such as when filtering starts.
+5. Return to Overview and select **Start filtering**.
+6. Allow the Windows permission prompt.
 
 After filtering starts, applications matched by an enabled rule use the selected proxy.
-Other applications keep their normal network connection.
+Other applications keep their original network connection. Closing the AppTun window
+while filtering is active hides it in the system tray. To exit completely, stop filtering
+or select Exit from the tray menu.
 
-Closing the AppTun window while filtering is active hides it in the system tray. To exit
-completely, stop filtering first or select Exit from the tray menu.
+## How it works
 
-## ⚠️ Important notes
+```mermaid
+flowchart LR
+    Matched["Application matching a rule"] --> Filter["AppTun rules and network filtering"]
+    Filter --> Proxy["SOCKS5 / HTTP CONNECT"]
+    Unmatched["Unmatched application"] --> Direct["Original network connection"]
+```
+
+AppTun uses a Windows Filtering Platform (WFP)-compatible NetFilter SDK driver to identify
+connections from matched processes and route them to the selected proxy. It does not
+create a virtual network adapter or change the system proxy, system routes, gateway, or
+adapter DNS. The temporary driver service is removed when filtering stops or AppTun exits
+normally.
+
+## Network support and limitations
 
 - AppTun supports Windows 10/11 x64 only.
-- HTTP CONNECT does not support UDP. Use SOCKS5 when an application requires UDP.
-- Exported `.apptun` files may contain readable proxy passwords. Store them securely.
-- If you move the portable folder, sign-in startup may need to be enabled again in Settings.
+- HTTP CONNECT supports TCP only. Use a SOCKS5 server with UDP ASSOCIATE for UDP traffic.
+- SOCKS5 UDP also depends on the proxy server implementing and allowing UDP ASSOCIATE.
+- A filtering session uses the configuration snapshot captured when it starts. Stop and start filtering after editing servers, rules, or settings.
+- Matched traffic never switches automatically to a direct connection after proxy failure.
+- Exported `.apptun` files may contain readable proxy passwords. Store and transfer them securely.
 
-## 🧹 System footprint and complete removal
+## Frequently asked questions
+
+### How is AppTun different from the Windows system proxy?
+
+AppTun selects applications by executable, directory, or regex rule. The Windows system
+proxy depends on each application choosing to honor that setting, so behavior can vary.
+AppTun does not change the Windows system proxy.
+
+### Does AppTun affect applications without a rule?
+
+No. Applications that do not match a rule keep their original network connection. AppTun
+itself and reserved destinations such as LAN addresses also remain direct.
+
+### Does AppTun support UDP?
+
+Yes, when used with a SOCKS5 server that implements UDP ASSOCIATE. HTTP CONNECT supports
+TCP only and cannot forward UDP.
+
+### Does AppTun create a virtual adapter or change system routes?
+
+No. AppTun handles matched connections through a WFP-compatible driver. It does not create
+a virtual network adapter or change system routes, the gateway, system proxy, or adapter DNS.
+
+### Why is administrator permission required when filtering starts?
+
+Starting filtering registers and activates a temporary network filtering driver service,
+which requires administrator permission. Everyday UI operations do not require AppTun to
+run permanently as administrator.
+
+### Does AppTun connect directly if the proxy fails?
+
+No. Matched traffic does not silently fall back to a direct connection after a proxy
+connection or SOCKS5 UDP association fails.
+
+### Can different applications use different proxy servers?
+
+Yes. Add multiple servers and select one for each application rule. Rules are evaluated in
+order, and the first enabled matching rule wins.
+
+### What is the difference between the portable and installed editions?
+
+Both editions provide the same application features. The portable edition stores
+configuration and logs beside the program. The installed edition places the application
+under `%LOCALAPPDATA%\Programs\AppTun` and mutable data under `%LOCALAPPDATA%\AppTun`.
+
+### Why must sign-in startup be repaired after moving the portable folder?
+
+The sign-in task stores the absolute path to `AppTun.exe`. After moving the portable
+folder, start AppTun from its new location, disable sign-in startup, and enable it again
+to remove the old task and register the new path.
+
+### How do I report a problem?
+
+Open a [GitHub issue](https://github.com/immosane/AppTun/issues) and include the AppTun
+version, Windows version, proxy type, reproduction steps, and logs with sensitive values
+removed. Never publish proxy passwords, private addresses, or exported `.apptun` files.
+
+## System footprint and complete removal
 
 AppTun does not use the registry `Run` key or the Startup folder for sign-in startup. It
 also does not change the system proxy, system routes, gateway, or adapter DNS. Its
@@ -99,22 +233,42 @@ To remove AppTun completely:
 1. Stop filtering so the temporary driver service can be removed normally.
 2. Disable sign-in startup in Settings to delete the scheduled task.
 3. Exit AppTun completely from the notification-area menu.
-4. Delete the complete portable directory, or uninstall the installed edition and
-   optionally delete retained configuration and logs under `%LOCALAPPDATA%\AppTun`.
+4. Delete the complete portable directory, or uninstall the installed edition and optionally delete retained configuration and logs under `%LOCALAPPDATA%\AppTun`.
 
 If the program was already deleted, open Windows **Task Scheduler**, select **Task
 Scheduler Library**, and manually delete `AppTun Startup ...`. Deleting
 `data/startup.json` resets only the startup rule scope and retry count; it does not remove
 the Windows scheduled task.
 
-## 🤖 AI assistance
+## Documentation and development
+
+| Document | Scope |
+|---|---|
+| [Documentation center](docs/README.md) | Index of maintained project documentation |
+| [Architecture](docs/ARCHITECTURE.md) | Data path, network runtime, configuration, and native driver boundary |
+| [User interface](docs/USER-INTERFACE.md) | Pages, workflows, themes, tray behavior, and localization |
+| [DNS providers](docs/DNS-PROVIDERS.md) | Built-in DNS catalog and protocol limitations |
+| [Source layout](src/README.md) | Responsibilities of the Core and WinUI projects |
+| [Build and packaging](packaging/README.md) | Portable ZIP, installer, and release artifacts |
+
+Building from source requires Windows 10/11 x64, the .NET 8 SDK, and the licensed x64
+NetFilter SDK files when running real filtering:
+
+```powershell
+dotnet build AppTun.slnx -c Release
+dotnet run --project .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
+```
+
+Use [GitHub Issues](https://github.com/immosane/AppTun/issues) to report reproducible
+problems or suggest improvements. Changes to behavior, configuration, UI, or distribution
+must keep the related English and Simplified Chinese documentation synchronized.
+
+## AI assistance
 
 This project was created with AI assistance and reviewed, integrated, and released by
 the project maintainer.
 
-## 📄 License
+## License
 
 AppTun-owned source code, documentation, and assets are available under the
-[MIT License](LICENSE).
-
-Third-party components used by the project remain subject to their respective licenses.
+[MIT License](LICENSE). Third-party components remain subject to their respective licenses.
