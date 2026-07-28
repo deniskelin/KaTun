@@ -1,0 +1,186 @@
+<ContentDialog
+    x:Class="AppTun.WinUI.Dialogs.RuleEditorDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AppTun.WinUI.Controls"
+    xmlns:converters="using:AppTun.WinUI.Converters"
+    x:Uid="RuleEditorDialog"
+    DefaultButton="Primary"
+    PrimaryButtonClick="OnPrimaryButtonClick">
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">920</x:Double>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </ContentDialog.Resources>
+    <ScrollViewer
+        x:Name="MainScroll"
+        HorizontalContentAlignment="Stretch"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="DialogContent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="300" />
+                <ColumnDefinition x:Name="PreviewColumn" Width="300" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition x:Name="PreviewRow" Height="0" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Spacing="14">
+                <InfoBar
+                    x:Name="ValidationMessage"
+                    IsClosable="False"
+                    IsOpen="False"
+                    Severity="Error" />
+
+                <Border Style="{StaticResource SettingsGroupStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Uid="GeneralSection" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBox
+                            x:Uid="RuleNameBox"
+                            x:Name="NameBox"
+                            MaxLength="64" />
+                        <controls:ScrollSafeComboBox
+                            x:Uid="ServerBox"
+                            x:Name="ServerBox"
+                            HorizontalAlignment="Stretch">
+                            <controls:ScrollSafeComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="0,3" Spacing="1">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </controls:ScrollSafeComboBox.ItemTemplate>
+                        </controls:ScrollSafeComboBox>
+                        <ToggleSwitch
+                            x:Uid="EnabledSwitch"
+                            x:Name="EnabledSwitch" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsGroupStyle}">
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="MatchConditionsSection" Style="{StaticResource SectionTitleTextStyle}" />
+                            <TextBlock
+                                x:Uid="MatchConditionDesc"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="8">
+                            <Button
+                                x:Uid="AddExecutableButton"
+                                Click="OnAddExecutables" />
+                            <Button
+                                x:Uid="AddDirectoryButton"
+                                Click="OnAddDirectory" />
+                            <Button
+                                x:Uid="AddRegexButton"
+                                Click="OnAddRegex" />
+                        </StackPanel>
+
+                        <Border
+                            Padding="14"
+                            Style="{StaticResource InsetCardStyle}"
+                            Visibility="{Binding HasMatchers, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                            <TextBlock
+                                x:Uid="MatchersHint"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                TextWrapping="Wrap" />
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Matchers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0,0,0,8"
+                                        Style="{StaticResource InsetCardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding TypeText}" />
+                                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{Binding DetailText}" />
+                                                </StackPanel>
+                                                <Button
+                                                    x:Uid="RemoveMatcherButton"
+                                                    Grid.Column="1"
+                                                    Click="OnRemoveMatcher"
+                                                    Content="&#xE711;"
+                                                    FontFamily="Segoe Fluent Icons"
+                                                    Style="{StaticResource CompactIconButtonStyle}"
+                                                    Tag="{Binding}" />
+                                            </Grid>
+                                            <TextBlock
+                                                Text="{Binding Value}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTipService.ToolTip="{Binding Value}"
+                                                Visibility="{Binding IsNotRegex, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <TextBox
+                                                AutomationProperties.Name="Regular expression matcher"
+                                                MaxLength="512"
+                                                Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                TextChanged="OnRegexTextChanged"
+                                                Visibility="{Binding IsRegex, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+                                                <Button
+                                                    x:Uid="RefreshRegexButton"
+                                                    Grid.Column="1"
+                                                    Click="OnRefreshRegex"
+                                                    Tag="{Binding}"
+                                                    Visibility="{Binding IsRegex, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            </Grid>
+                                            <Expander
+                                                Header="{Binding MatchSummary}"
+                                                Visibility="{Binding IsRegex, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <ItemsControl ItemsSource="{Binding Matches}" />
+                                            </Expander>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border
+                x:Name="PreviewPanel"
+                Grid.Column="1"
+                Margin="14,0,0,0"
+                Style="{StaticResource SettingsGroupStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Uid="CurrentMatchesSection" Style="{StaticResource SectionTitleTextStyle}" />
+                    <TextBlock
+                        x:Uid="CurrentMatchesDesc"
+                        Style="{StaticResource SecondaryTextStyle}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Uid="RefreshPreviewButton"
+                        HorizontalAlignment="Left"
+                        Click="OnRefreshAll" />
+                    <ItemsControl ItemsSource="{Binding CurrentMatches}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Margin="0,0,0,8" Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock
+                        Style="{StaticResource SecondaryTextStyle}"
+                        Text="{Binding InspectionNote}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</ContentDialog>

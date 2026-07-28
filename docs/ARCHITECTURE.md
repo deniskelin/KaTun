@@ -1,0 +1,126 @@
+# AppTun v0.2 architecture
+
+## Data path
+
+For each target TCP connect request, the NetFilter callback allocates a bounded,
+one-shot IPv4 or IPv6 Loopback listener and binds it directly to the original remote
+endpoint plus the server selected by the first matching enabled rule. The rewritten
+connection can therefore be accepted in any order without source-port fallback or
+cross-connection collision. Listener exhaustion, callback exceptions, missing server
+state, and expired accepts block the matched connection. The accepted socket performs
+the SOCKS5 or HTTP CONNECT handshake and runs cancellable asynchronous copying in both
+directions. EOF half-closes the opposite send side.
+
+Each session resets lightweight diagnostic counters for blocked TCP connections, blocked
+UDP packets, matcher failures, and proxy failures. Logs remain rate-limited on packet
+paths and do not contain credentials or full matcher values.
+
+Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
+re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
+ASSOCIATE control connection and relay socket; returned datagrams are decoded and
+re-injected with their original source endpoint. A failed association remains present
+and blocked until the driver reports that endpoint closed. Packets for unknown endpoints
+and callback exceptions are also blocked rather than falling back to direct.
+
+Matched-process UDP/53 is evaluated before the ordinary LAN/Loopback bypass. System DNS
+preserves the original resolver, while named or Custom providers replace it with a
+same-address-family endpoint. A bounded transaction/question map restores the original
+resolver as the apparent response source. This feature does not intercept DNS emitted by
+the Windows DNS Client service and does not add special handling for TCP DNS, DoH, or DoQ.
+
+## Native boundary
+
+`INetFilterAdapter` is the only driver-facing contract. `NetFilterSdkAdapter` dynamically
+loads the exact `nfapi.dll` path, marshals the documented packed C ABI, validates packed
+structure sizes, installs full-path or directory-wildcard TCP/UDP rules, and owns all
+callback delegates for the session. Because `nf_init` retains `NF_EventHandler*`, the
+callback table is copied to explicitly allocated non-moving memory and its delegates stay
+rooted until `nf_free` has stopped all SDK callback threads.
+
+`AppPaths` separates installed program files from mutable application state. It derives
+the program directory from the real process executable so compressed single-file
+extraction below `.net` is never treated as the installation. When `portable.flag` exists
+beside `AppTun.exe`, configuration and logs use the application directory. Otherwise they
+use `%LOCALAPPDATA%\AppTun`. Native driver files remain below the program directory in
+both modes.
+During a running session Windows necessarily has an `app_tun_nf` kernel-driver service.
+Each Start registers/starts that service and installs filtering rules. Each Stop first
+removes the rules and releases the native callback boundary, closes application listeners
+and sessions, then calls the SDK `nf_unRegisterDriver` export and waits for the service
+object to disappear. Direct SCM stop/delete remains a fallback. The runtime exposes a
+separate `CleaningDriver` state so the responsive UI can distinguish filtering being off
+from the Windows kernel service finishing its unload. A later Start performs registration
+again automatically. After an abnormal exit, the next process observes a five-second
+NetFilter quiescence window before reconnecting and cleans the orphan service on its next
+Stop or normal exit.
+
+The WinUI 3 client uses `NavigationView`, native controls, Windows App SDK pickers, and
+`ContentDialog`. View models coordinate shared services; pages contain only view
+lifecycle and selection plumbing. Runtime state updates are marshalled through a UI
+dispatcher, while driver lifecycle and regex scans remain asynchronous. The window uses
+Mica where supported and a solid themed fallback elsewhere, with System/Light/Dark
+themes supplied by WinUI resources. English and Simplified Chinese `.resw` sets provide
+localized UI text, and a saved language override is applied before XAML resources initialize.
+The process is single-instance per Windows user. Closing while filtering is active or
+transitioning hides the window to the notification area. Closing while `Stopped` or
+`Faulted`, or choosing tray Exit, is delayed until runtime and driver cleanup complete.
+
+Configuration version 6 retains the version-5 server/rule model and adds a manual
+server-test host and port owned by Settings. Version 5 replaced the single legacy proxy and single matcher per rule with
+named server profiles plus ordered rules. Each rule selects a `ServerId` and owns an
+ordered matcher list with OR semantics; the first enabled matching rule wins. Version 2-4
+files receive stable server, rule, and matcher identifiers during migration, version 5
+receives the default test target, and all are validated before an atomic save. Rule,
+server, and settings edits run as storage-locked read-modify-write transactions.
+`RuleMaterializer` supplies coarse executable/directory
+filters to the native adapter. If any enabled regex matcher needs dynamic evaluation, it
+installs an all-process coarse filter and the immutable runtime matcher snapshot rejects
+non-matches in the callback. Regex matching uses the non-backtracking engine, a 250 ms
+timeout, a 128-matcher configuration limit, first-hit short circuiting, and a bounded
+normalized-path cache. UI preview scans are
+cancellable, skip reparse points and inaccessible entries, search fixed local disks when
+no literal prefix is available, and stop at 5,000 results. Edits become active only after
+the next Stop/Start.
+
+`ConfigTransferService` serializes servers, rules, matchers, network settings, and the
+manual test target. Current portable format v4 is passwordless so it remains usable
+across Windows accounts and computers; proxy
+credentials are consequently readable in the exported file, while the local internal
+configuration continues to use DPAPI. A SHA-256 payload checksum detects corruption but
+is not presented as authentication. Legacy PBKDF2-SHA256/AES-256-GCM format-v1 backups
+and passwordless format-v3 backups remain readable; v3 receives `example.com:443`.
+Import rejects missing, duplicate, or unknown
+fields and invalid versions, names, enums, endpoints, limits, paths, matchers, references,
+and logical duplicates before `ConfigStore` performs an atomic save with a `.bak` copy.
+
+Automatic filtering at sign-in uses a per-user, elevated Task Scheduler entry. Machine-local
+startup preferences live in `data/startup.json` and contain the enabled-rule scope plus the
+number of retries after the first failure. Retries are serialized and use bounded
+5/10/20/30-second backoff. Invalid configuration, missing distribution files, insufficient
+privileges, and unsupported platforms fail without retrying. Import retains only startup
+rule IDs that still refer to enabled imported rules and requires user attention rather than
+silently broadening an empty custom selection to all rules.
+Filtering startup itself performs no public CONNECT probe. Manual server testing is
+independent, uses the visible unsaved server draft, and reads its destination from
+Settings. The startup task remains tied to the current executable and working directory;
+a moved green directory is reported as needing repair. An installer upgrade preserves its
+path. Shutdown disposal is staged and retryable, so a failed runtime/driver cleanup does
+not tear down the tray and pages around it.
+
+The vendor directory contains AppTun's NetFilter runtime files and placement instructions.
+GitHub Release automation verifies fixed SHA-256 hashes before packaging.
+
+Release publishing uses one self-contained, compressed single-file WinUI payload for both
+products. The green ZIP adds `portable.flag`; the Inno Setup package deliberately omits it
+and installs the payload below `%LOCALAPPDATA%\Programs\AppTun`. An explicit allowlist
+keeps PDBs, caches, local configuration, and logs out of both packages.
+
+## Explicit v0.2 exclusions
+
+There is no TUN/TAP/Wintun, route or DNS manipulation, system proxy, automatic
+multi-proxy balancing, IP/domain/port split routing, process-tree inheritance, Windows
+service, updater, ARM64 build, or public signing workflow.
+TCP DNS, DoH/DoQ, and Fake-IP are also excluded.
+
+Return to the [documentation center](README.md), [Core project guide](../src/AppTun.Core/README.md),
+or [project agent guide](../AGENT.md).

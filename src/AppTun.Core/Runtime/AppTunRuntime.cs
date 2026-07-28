@@ -1,0 +1,657 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Channels;
+using System.Text.RegularExpressions;
+using AppTun.Core.Configuration;
+using AppTun.Core.Driver;
+using AppTun.Core.Logging;
+using AppTun.Core.Networking;
+using AppTun.Core.Rules;
+
+namespace AppTun.Core.Runtime;
+
+public enum RuntimeState { Stopped, Starting, Running, Stopping, CleaningDriver, Faulted }
+public sealed record TrafficSnapshot(long SessionId, long UploadedBytes, long DownloadedBytes, int TcpConnections, int UdpSessions);
+public sealed record RuntimeDiagnosticsSnapshot(
+    long BlockedTcpConnections,
+    long BlockedUdpPackets,
+    long MatcherFailures,
+    long ProxyFailures);
+public sealed record RuntimeLogMessage(string Text, AppLogLevel Level = AppLogLevel.Information);
+
+public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents, IAsyncDisposable
+{
+    private const int MaximumPendingTcpConnections = 1_024;
+    private INetFilterAdapter Adapter => adapter;
+    private readonly ConcurrentDictionary<ulong, UdpContext> _udp = new();
+    private readonly ConcurrentDictionary<int, Task> _tcpTasks = new();
+    private CancellationTokenSource? _runCts;
+    private ApplicationMatcherService? _matcher;
+    private AppConfig? _config;
+    private IReadOnlyDictionary<Guid, RuntimeServer> _servers = new Dictionary<Guid, RuntimeServer>();
+    private IPEndPoint[] _dnsV4 = [], _dnsV6 = [];
+    private long _uploaded, _downloaded, _sessionId;
+    private long _blockedTcpConnections, _blockedUdpPackets, _matcherFailures, _proxyFailures;
+    private long _nextPacketLogTicks;
+    private int _taskId, _activeTcpCount, _pendingTcpCount, _state;
+    private readonly object _stopGate = new();
+    private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+    private Task? _activeStop;
+    public RuntimeState State => (RuntimeState)Volatile.Read(ref _state);
+    public event EventHandler<RuntimeState>? StateChanged;
+    public event EventHandler<RuntimeLogMessage>? Log;
+    public TrafficSnapshot Traffic => new(Interlocked.Read(ref _sessionId), Interlocked.Read(ref _uploaded), Interlocked.Read(ref _downloaded), Volatile.Read(ref _activeTcpCount), _udp.Count);
+    public RuntimeDiagnosticsSnapshot Diagnostics => new(
+        Interlocked.Read(ref _blockedTcpConnections),
+        Interlocked.Read(ref _blockedUdpPackets),
+        Interlocked.Read(ref _matcherFailures),
+        Interlocked.Read(ref _proxyFailures));
+
+    public async Task StartAsync(AppConfig config, CancellationToken cancellationToken = default)
+    {
+        await _lifecycleGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (State is not RuntimeState.Stopped and not RuntimeState.Faulted) throw new InvalidOperationException("AppTun is already active.");
+            SetState(RuntimeState.Starting);
+            try
+            {
+                // The runtime owns this graph for the complete session. UI edits after Start must
+                // never change active TCP, UDP, DNS, credentials, or driver matching behavior.
+                var runConfig = ConfigMigration.ToCurrent(config);
+                ValidateConfig(runConfig);
+                var concreteRules = RuleMaterializer.Materialize(runConfig.Rules);
+                var errors = adapter.ValidateDistribution();
+                if (errors.Count > 0)
+                    throw new InvalidDataException(string.Join(Environment.NewLine, errors));
+                _config = runConfig;
+                _matcher = new ApplicationMatcherService(runConfig.Rules);
+                var usedServerIds = runConfig.Rules.Where(rule => rule.Enabled).Select(rule => rule.ServerId).ToHashSet();
+                _servers = runConfig.Servers
+                    .Where(server => usedServerIds.Contains(server.Id))
+                    .ToDictionary(
+                        server => server.Id,
+                        server => new RuntimeServer(
+                            server.DeepCopy(),
+                            UserSecretProtector.Unprotect(server.ProtectedPassword)));
+                var dnsAddresses = DnsProviderCatalog.Resolve(runConfig.Dns);
+                _dnsV4 = dnsAddresses.Where(x => x.AddressFamily == AddressFamily.InterNetwork).Select(x => new IPEndPoint(x, 53)).ToArray();
+                _dnsV6 = dnsAddresses.Where(x => x.AddressFamily == AddressFamily.InterNetworkV6).Select(x => new IPEndPoint(x, 53)).ToArray();
+                Interlocked.Exchange(ref _uploaded, 0); Interlocked.Exchange(ref _downloaded, 0); Interlocked.Increment(ref _sessionId);
+                Interlocked.Exchange(ref _blockedTcpConnections, 0); Interlocked.Exchange(ref _blockedUdpPackets, 0);
+                Interlocked.Exchange(ref _matcherFailures, 0); Interlocked.Exchange(ref _proxyFailures, 0);
+                Interlocked.Exchange(ref _nextPacketLogTicks, 0);
+                cancellationToken.ThrowIfCancellationRequested();
+                _runCts = new CancellationTokenSource();
+                var filterUdp = _servers.Values.Any(server =>
+                                    EffectiveUdpPolicy(server.Profile) != UdpPolicy.Direct ||
+                                    server.Profile.Protocol == ProxyProtocol.Socks5 &&
+                                    runConfig.Dns.Socks5Transport == DnsTransport.Socks5) ||
+                                runConfig.Dns.Provider != DnsProvider.System;
+                await adapter.StartAsync(concreteRules, filterUdp, this, cancellationToken);
+                SetState(RuntimeState.Running); WriteLog("Filtering started. Non-target, Loopback, and LAN traffic remain direct.");
+                WriteLog($"Filtering session started. Session={_sessionId}, MatcherCount={_matcher!.Count}, ServerCount={_servers.Count}", AppLogLevel.Trace);
+            }
+            catch (Exception ex)
+            {
+                WriteLog("Startup failed: " + ex.Message);
+                await StopCoreAsync(CancellationToken.None, true, false);
+                SetState(RuntimeState.Faulted);
+                throw;
+            }
+        }
+        finally { _lifecycleGate.Release(); }
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken = default)
+    {
+        lock (_stopGate)
+        {
+            if (State == RuntimeState.Stopped) return Task.CompletedTask;
+            if (_activeStop is not null) return cancellationToken.CanBeCanceled ? _activeStop.WaitAsync(cancellationToken) : _activeStop;
+            var operation = StopOperationAsync(cancellationToken); _activeStop = operation;
+            _ = operation.ContinueWith(_ => { lock (_stopGate) if (ReferenceEquals(_activeStop, operation)) _activeStop = null; }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            return operation;
+        }
+    }
+
+    private async Task StopOperationAsync(CancellationToken cancellationToken)
+    {
+        await _lifecycleGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (State == RuntimeState.Stopped) return;
+            SetState(RuntimeState.Stopping);
+            var cleanupConfirmed = await StopCoreAsync(cancellationToken, true, true);
+            if (cleanupConfirmed) { SetState(RuntimeState.Stopped); WriteLog("Filtering stopped; driver rules, callbacks, and the temporary driver service were removed."); }
+            else { SetState(RuntimeState.Faulted); WriteLog("Filtering stopped through driver disconnect, but complete driver cleanup could not be confirmed."); }
+        }
+        finally { _lifecycleGate.Release(); }
+    }
+
+    private async Task<bool> StopCoreAsync(CancellationToken cancellationToken, bool stopAdapter, bool reportProgress)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var cleanupConfirmed = true;
+        if (stopAdapter || adapter.IsRunning)
+        {
+            try
+            {
+                var result = await adapter.DeactivateAsync(cancellationToken);
+                WriteLog($"Native filtering deactivated in {stopwatch.ElapsedMilliseconds} ms (delete rules {result.DeleteRulesMilliseconds} ms, nf_free {result.NativeFreeMilliseconds} ms). Traffic is no longer intercepted.");
+            }
+            catch (Exception ex) { cleanupConfirmed = false; WriteLog("Driver deactivation error: " + ex.Message); }
+        }
+        stopwatch.Restart();
+        try { _runCts?.Cancel(); }
+        catch (Exception ex) { cleanupConfirmed = false; WriteLog("Session cancellation error: " + ex.Message); }
+        var udpContexts = _udp.Values.ToArray();
+        _udp.Clear();
+        WriteLog($"Session teardown completed. TCP tasks={_tcpTasks.Count}, UDP contexts={udpContexts.Length}", AppLogLevel.Trace);
+        try { await Task.WhenAll(udpContexts.Select(context => context.DisposeAsync().AsTask())); }
+        catch (Exception ex) { cleanupConfirmed = false; WriteLog("UDP session cleanup error: " + ex.Message); }
+        var tasks = _tcpTasks.Values.ToArray();
+        var sessionTasksCompleted = true;
+        try { await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(5), cancellationToken); }
+        catch (Exception ex)
+        {
+            sessionTasksCompleted = false;
+            cleanupConfirmed = false;
+            WriteLog("TCP/listener task cleanup error: " + ex.Message);
+        }
+        _tcpTasks.Clear(); Interlocked.Exchange(ref _activeTcpCount, 0); Interlocked.Exchange(ref _pendingTcpCount, 0); _runCts?.Dispose(); _runCts = null; _dnsV4 = _dnsV6 = []; _servers = new Dictionary<Guid, RuntimeServer>();
+        if (sessionTasksCompleted) { _matcher = null; _config = null; }
+        WriteLog($"TCP/UDP sessions and listeners closed in {stopwatch.ElapsedMilliseconds} ms.");
+        if (stopAdapter)
+        {
+            if (reportProgress) SetState(RuntimeState.CleaningDriver);
+            stopwatch.Restart();
+            try
+            {
+                var result = await adapter.RemoveDriverAsync(CancellationToken.None);
+                WriteLog($"Driver service removed via {result.Method} in {stopwatch.ElapsedMilliseconds} ms (service stop {result.ServiceStopMilliseconds} ms, unregister {result.UnregisterMilliseconds} ms, disappearance wait {result.ServiceDisappearanceMilliseconds} ms).");
+            }
+            catch (Exception ex) { cleanupConfirmed = false; WriteLog("Driver service removal error: " + ex.Message); }
+        }
+        return cleanupConfirmed;
+    }
+
+    public TcpConnectDecision OnTcpConnect(TcpConnectRequest request)
+    {
+        if (State is not RuntimeState.Starting and not RuntimeState.Running ||
+            request.ProcessId == Environment.ProcessId ||
+            NetworkUtilities.IsLoopbackOrLan(request.Remote.Address))
+            return TcpConnectDecision.Direct;
+        if (_matcher is null)
+        {
+            Interlocked.Increment(ref _blockedTcpConnections);
+            return TcpConnectDecision.Block;
+        }
+        RuleMatch match;
+        try
+        {
+            if (!_matcher.TryMatch(request.ProcessPath, out match))
+                return TcpConnectDecision.Direct;
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            Interlocked.Increment(ref _matcherFailures);
+            Interlocked.Increment(ref _blockedTcpConnections);
+            WriteLog($"TCP matcher timed out; connection blocked: {ex.Message}", AppLogLevel.Warning);
+            return TcpConnectDecision.Block;
+        }
+        if (!_servers.ContainsKey(match.ServerId))
+        {
+            Interlocked.Increment(ref _blockedTcpConnections);
+            return TcpConnectDecision.Block;
+        }
+        if (Interlocked.Increment(ref _pendingTcpCount) > MaximumPendingTcpConnections)
+        {
+            Interlocked.Decrement(ref _pendingTcpCount);
+            Interlocked.Increment(ref _blockedTcpConnections);
+            WriteLog("TCP redirect capacity is exhausted; matched connection blocked.", AppLogLevel.Warning);
+            return TcpConnectDecision.Block;
+        }
+
+        TcpListener? listener = null;
+        try
+        {
+            var listenAddress = request.Remote.AddressFamily == AddressFamily.InterNetwork
+                ? IPAddress.Loopback
+                : request.Remote.AddressFamily == AddressFamily.InterNetworkV6
+                    ? IPAddress.IPv6Loopback
+                    : throw new InvalidDataException("The TCP destination address family is unsupported.");
+            listener = new TcpListener(listenAddress, 0);
+            if (listenAddress.AddressFamily == AddressFamily.InterNetworkV6)
+                listener.Server.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, true);
+            listener.Start(1);
+            var destination = (IPEndPoint)listener.LocalEndpoint;
+            var pending = new PendingDestination(request.Remote, match.ServerId);
+            var id = Interlocked.Increment(ref _taskId);
+            var task = AcceptRedirectedTcpAsync(listener, pending, _runCts!.Token);
+            _tcpTasks[id] = task;
+            _ = task.ContinueWith(completed =>
+            {
+                _tcpTasks.TryRemove(id, out _);
+                Interlocked.Decrement(ref _pendingTcpCount);
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            WriteLog($"TCP {request.Remote.Address}:{request.Remote.Port} redirected through isolated loopback slot for process {Path.GetFileName(request.ProcessPath)}", AppLogLevel.Trace);
+            return TcpConnectDecision.RedirectTo(destination);
+        }
+        catch (Exception ex)
+        {
+            try { listener?.Stop(); } catch { }
+            Interlocked.Decrement(ref _pendingTcpCount);
+            Interlocked.Increment(ref _blockedTcpConnections);
+            WriteLog($"TCP redirect preparation failed; matched connection blocked: {ex.Message}", AppLogLevel.Warning);
+            return TcpConnectDecision.Block;
+        }
+    }
+
+    public void OnUdpCreated(UdpSocketInfo socket)
+    {
+        Guid? serverId = null;
+        var failClosed = false;
+        if (socket.ProcessId != Environment.ProcessId && _matcher is not null)
+        {
+            try
+            {
+                if (_matcher.TryMatch(socket.ProcessPath, out var match))
+                {
+                    if (_servers.ContainsKey(match.ServerId)) serverId = match.ServerId;
+                    else failClosed = true;
+                }
+            }
+            catch (RegexMatchTimeoutException ex)
+            {
+                failClosed = true;
+                Interlocked.Increment(ref _matcherFailures);
+                WriteLog($"UDP matcher timed out; endpoint {socket.EndpointId} remains blocked: {ex.Message}", AppLogLevel.Warning);
+            }
+        }
+        var replacement = new UdpContext(socket, this, serverId, failClosed);
+        if (_udp.TryGetValue(socket.EndpointId, out var previous)) _ = previous.DisposeAsync();
+        _udp[socket.EndpointId] = replacement;
+        WriteLog($"UDP session created: endpoint={socket.EndpointId}, process={Path.GetFileName(socket.ProcessPath)}, server={serverId}", AppLogLevel.Trace);
+    }
+    public void OnUdpClosed(ulong endpointId)
+    {
+        if (_udp.TryRemove(endpointId, out var context))
+        {
+            _ = context.DisposeAsync();
+            WriteLog($"UDP session closed: endpoint={endpointId}", AppLogLevel.Trace);
+        }
+    }
+    public void OnUdpPacket(UdpPacket packet)
+    {
+        if (!_udp.TryGetValue(packet.EndpointId, out var context))
+        {
+            Interlocked.Increment(ref _blockedUdpPackets);
+            if (TryBeginPacketLog()) WriteLog($"UDP packet for unknown endpoint {packet.EndpointId} was blocked.", AppLogLevel.Warning);
+            return;
+        }
+        if (context.FailClosed)
+        {
+            Interlocked.Increment(ref _blockedUdpPackets);
+            return;
+        }
+        if (context.ServerId is null) { PostDirect(packet); return; }
+        var isDns = packet.Remote.Port == 53;
+        if (isDns) { HandleDnsPacket(context, packet); return; }
+        if (NetworkUtilities.IsLoopbackOrLan(packet.Remote.Address)) { PostDirect(packet); return; }
+        var server = GetServer(context.ServerId.Value);
+        var udpPolicy = EffectiveUdpPolicy(server.Profile);
+        if (!packet.Outbound)
+        {
+            if (udpPolicy == UdpPolicy.Direct) PostDirect(packet);
+            else
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"Direct UDP receive blocked by configured policy for endpoint {packet.EndpointId}.");
+            }
+            return;
+        }
+        var proxy = server.Profile.Protocol == ProxyProtocol.Socks5 && udpPolicy == UdpPolicy.Proxy;
+        if (proxy)
+        {
+            if (!context.TryQueue(packet))
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"UDP endpoint {packet.EndpointId} queue is full; datagram blocked.");
+            }
+            return;
+        }
+        if (udpPolicy == UdpPolicy.Direct) PostDirect(packet);
+        else
+        {
+            Interlocked.Increment(ref _blockedUdpPackets);
+            if (TryBeginPacketLog()) WriteLog($"UDP blocked by configured policy for endpoint {packet.EndpointId}.");
+        }
+    }
+
+    private UdpPolicy EffectiveUdpPolicy(ServerProfile server) =>
+        server.Protocol == ProxyProtocol.Socks5
+            ? _config!.Udp.Socks5Policy
+            : _config!.Udp.HttpConnectPolicy;
+
+    private void HandleDnsPacket(UdpContext context, UdpPacket packet)
+    {
+        var dns = _config!.Dns;
+        var server = GetServer(context.ServerId!.Value);
+        var viaSocks = server.Profile.Protocol == ProxyProtocol.Socks5 &&
+                       dns.Socks5Transport == DnsTransport.Socks5;
+        if (dns.Provider == DnsProvider.System)
+        {
+            if (!viaSocks) { PostDirect(packet); return; }
+            if (!packet.Outbound)
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"Direct DNS receive blocked for endpoint {packet.EndpointId}; DNS is configured through SOCKS5.");
+                return;
+            }
+            if (!context.TryQueue(packet))
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"DNS endpoint {packet.EndpointId} queue is full; datagram blocked.");
+            }
+            return;
+        }
+
+        if (!packet.Outbound)
+        {
+            if (context.TryResolveDns(packet.Payload, packet.Remote, out var original)) PostDirect(packet with { Remote = original });
+            else
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"Unmatched DNS response from {packet.Remote} was blocked for endpoint {packet.EndpointId}.");
+            }
+            return;
+        }
+
+        try
+        {
+            var upstream = SelectDnsEndpoint(packet.Remote.AddressFamily, context.NextDnsSequence(), dns.Provider);
+            if (!context.TrackDns(packet.Payload, upstream, packet.Remote))
+            {
+                Interlocked.Increment(ref _blockedUdpPackets);
+                if (TryBeginPacketLog()) WriteLog($"Malformed DNS query was blocked for endpoint {packet.EndpointId}.");
+                return;
+            }
+            var rewritten = packet with { Remote = upstream };
+            if (viaSocks)
+            {
+                if (!context.TryQueue(rewritten))
+                {
+                    Interlocked.Increment(ref _blockedUdpPackets);
+                    if (TryBeginPacketLog()) WriteLog($"DNS endpoint {packet.EndpointId} queue is full; datagram blocked.");
+                }
+            }
+            else PostDirect(rewritten);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException)
+        {
+            Interlocked.Increment(ref _blockedUdpPackets);
+            if (TryBeginPacketLog()) WriteLog($"DNS query blocked: {ex.Message}");
+        }
+    }
+
+    private IPEndPoint SelectDnsEndpoint(AddressFamily family, int sequence, DnsProvider provider)
+    {
+        var endpoints = family == AddressFamily.InterNetwork ? _dnsV4 : _dnsV6;
+        if (endpoints.Length == 0) throw new InvalidOperationException($"{provider} has no configured {family} DNS server.");
+        return endpoints[(int)((uint)sequence % (uint)endpoints.Length)];
+    }
+
+    private void PostDirect(UdpPacket packet)
+    {
+        if (packet.Outbound) adapter.PostUdpSend(packet.EndpointId, packet.Remote, packet.Payload, packet.Options ?? []);
+        else adapter.PostUdpReceive(packet.EndpointId, packet.Remote, packet.Payload, packet.Options ?? []);
+    }
+
+    private async Task AcceptRedirectedTcpAsync(
+        TcpListener listener,
+        PendingDestination pending,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(_config!.ConnectTimeoutSeconds));
+            using var client = await listener.AcceptTcpClientAsync(timeout.Token);
+            Interlocked.Increment(ref _activeTcpCount);
+            try
+            {
+                await HandleTcpAsync(client, pending, cancellationToken);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _activeTcpCount);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (OperationCanceledException)
+        {
+            WriteLog($"TCP redirected connection to {pending.Destination} did not arrive before the timeout.", AppLogLevel.Warning);
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or SocketException && cancellationToken.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            WriteLog($"TCP isolated listener failed; matched connection remained blocked: {ex.Message}", AppLogLevel.Warning);
+        }
+        finally
+        {
+            try { listener.Stop(); } catch { }
+        }
+    }
+
+    private async Task HandleTcpAsync(
+        TcpClient client,
+        PendingDestination pending,
+        CancellationToken cancellationToken)
+    {
+        var destination = pending.Destination;
+        try
+        {
+            var server = GetServer(pending.ServerId);
+            var connector = new ProxyConnector(
+                server.Profile.ToProxySettings(),
+                server.Password,
+                TimeSpan.FromSeconds(_config!.ConnectTimeoutSeconds));
+            using var upstream = await connector.ConnectAsync(destination.Address.ToString(), destination.Port, cancellationToken);
+            WriteLog($"TCP proxy established: {destination.Address}:{destination.Port} (server={pending.ServerId})", AppLogLevel.Trace);
+            await DuplexPump.RunAsync(client, upstream, (up, down) => { Interlocked.Add(ref _uploaded, up); Interlocked.Add(ref _downloaded, down); }, TimeSpan.FromSeconds(_config.IdleTimeoutSeconds), cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or SocketException or HttpRequestException or OperationCanceledException)
+        {
+            Interlocked.Increment(ref _proxyFailures);
+            WriteLog($"TCP proxy connection to {destination} closed: {ex.Message}");
+        }
+    }
+
+    private static void ValidateConfig(AppConfig config)
+    {
+        if (config.Udp.HttpConnectPolicy == UdpPolicy.Proxy) throw new InvalidDataException("HTTP CONNECT UDP policy must be Direct or Block.");
+        _ = DnsProviderCatalog.Resolve(config.Dns);
+        ConfigValidator.Validate(config);
+        if (!config.Rules.Any(rule => rule.Enabled && rule.Matchers.Count > 0))
+            throw new InvalidDataException("At least one enabled rule with an application matcher is required.");
+    }
+    private void SetState(RuntimeState state)
+    {
+        Volatile.Write(ref _state, (int)state);
+        var handlers = StateChanged;
+        if (handlers is null) return;
+        foreach (EventHandler<RuntimeState> handler in handlers.GetInvocationList())
+            try { handler(this, state); } catch { /* Observers cannot break driver lifecycle transitions. */ }
+    }
+    private void WriteLog(string message, AppLogLevel level = AppLogLevel.Information)
+    {
+        foreach (var password in _servers.Values.Select(server => server.Password)
+                     .Where(password => !string.IsNullOrEmpty(password))
+                     .Distinct(StringComparer.Ordinal))
+            message = message.Replace(password, "***", StringComparison.Ordinal);
+        var record = new RuntimeLogMessage($"{DateTime.Now:HH:mm:ss} {message}", level);
+        var handlers = Log;
+        if (handlers is null) return;
+        foreach (EventHandler<RuntimeLogMessage> handler in handlers.GetInvocationList())
+            try { handler(this, record); } catch { /* Diagnostics observers cannot break filtering or cleanup. */ }
+    }
+    private bool TryBeginPacketLog()
+    {
+        var now = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            var next = Volatile.Read(ref _nextPacketLogTicks);
+            if (now < next) return false;
+            if (Interlocked.CompareExchange(ref _nextPacketLogTicks, now + Stopwatch.Frequency * 2, next) == next)
+                return true;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await StopAsync(CancellationToken.None); }
+        finally { await adapter.DisposeAsync(); }
+    }
+    private RuntimeServer GetServer(Guid serverId) =>
+        _servers.TryGetValue(serverId, out var server)
+            ? server
+            : throw new InvalidOperationException("The matched rule references an unavailable server.");
+
+    private sealed record RuntimeServer(ServerProfile Profile, string Password);
+    private sealed record PendingDestination(IPEndPoint Destination, Guid ServerId);
+
+    private sealed class UdpContext : IAsyncDisposable
+    {
+        private readonly AppTunRuntime _owner;
+        private readonly object _gate = new();
+        private Channel<UdpPacket>? _queue;
+        private CancellationTokenSource? _cts;
+        private ConcurrentDictionary<IPEndPoint, byte[]>? _replyOptions;
+        private Queue<IPEndPoint>? _replyOptionOrder;
+        private DnsRequestTracker? _dnsRequests;
+        private Task? _worker;
+        private Socks5UdpAssociation? _association;
+        private bool _disposed, _failed;
+        private int _dnsSequence;
+        public UdpSocketInfo Socket { get; }
+        public Guid? ServerId { get; }
+        public bool FailClosed { get; }
+        public UdpContext(UdpSocketInfo socket, AppTunRuntime owner, Guid? serverId, bool failClosed)
+        {
+            Socket = socket;
+            _owner = owner;
+            ServerId = serverId;
+            FailClosed = failClosed;
+        }
+        public int NextDnsSequence() => Interlocked.Increment(ref _dnsSequence);
+        public bool TrackDns(ReadOnlySpan<byte> payload, IPEndPoint upstream, IPEndPoint original) =>
+            LazyInitializer.EnsureInitialized(ref _dnsRequests).Track(payload, upstream, original);
+        public bool TryResolveDns(ReadOnlySpan<byte> payload, IPEndPoint upstream, out IPEndPoint original)
+        {
+            var tracker = Volatile.Read(ref _dnsRequests);
+            if (tracker is null) { original = default!; return false; }
+            return tracker.TryResolve(payload, upstream, out original);
+        }
+        public bool TryQueue(UdpPacket packet)
+        {
+            lock (_gate)
+            {
+                if (_disposed || _failed) return false;
+                _queue ??= Channel.CreateBounded<UdpPacket>(new BoundedChannelOptions(256) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });
+                _cts ??= new CancellationTokenSource();
+                _replyOptions ??= new ConcurrentDictionary<IPEndPoint, byte[]>();
+                _replyOptionOrder ??= new Queue<IPEndPoint>();
+                _worker ??= RunAsync();
+                return _queue.Writer.TryWrite(packet);
+            }
+        }
+        private async Task RunAsync()
+        {
+            var cancellationToken = _cts!.Token;
+            try
+            {
+                var cfg = _owner._config!;
+                var server = _owner.GetServer(ServerId!.Value);
+                var credentials = server.Profile.AuthenticationEnabled &&
+                                  !string.IsNullOrEmpty(server.Profile.Username)
+                    ? new ProxyCredentials(server.Profile.Username, server.Password)
+                    : null;
+                _association = await Socks5UdpAssociation.CreateAsync(
+                    server.Profile.Host,
+                    server.Profile.Port,
+                    credentials,
+                    TimeSpan.FromSeconds(cfg.ConnectTimeoutSeconds),
+                    cancellationToken);
+                _owner.WriteLog($"SOCKS5 UDP association established for endpoint {Socket.EndpointId}", AppLogLevel.Trace);
+                var send = SendAsync(cancellationToken); var receive = ReceiveAsync(cancellationToken); await Task.WhenAny(send, receive); _cts!.Cancel(); await Task.WhenAll(send, receive);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref _owner._proxyFailures);
+                lock (_gate)
+                {
+                    _failed = true;
+                    _queue!.Writer.TryComplete(ex);
+                }
+                var dropped = 0;
+                while (_queue.Reader.TryRead(out _)) dropped++;
+                if (dropped > 0) Interlocked.Add(ref _owner._blockedUdpPackets, dropped);
+                if (_owner.TryBeginPacketLog())
+                    _owner.WriteLog($"SOCKS5 UDP endpoint {Socket.EndpointId} failed and remains blocked until the endpoint closes: {ex.Message}", AppLogLevel.Warning);
+            }
+        }
+        private async Task SendAsync(CancellationToken cancellationToken)
+        {
+            await foreach (var packet in _queue!.Reader.ReadAllAsync(cancellationToken))
+            {
+                RememberReplyOptions(packet.Remote, packet.Options ?? []);
+                await _association!.SendAsync(packet.Remote, packet.Payload, cancellationToken);
+                Interlocked.Add(ref _owner._uploaded, packet.Payload.Length);
+            }
+        }
+        private void RememberReplyOptions(IPEndPoint remote, byte[] options)
+        {
+            if (_replyOptions!.TryAdd(remote, options)) _replyOptionOrder!.Enqueue(remote);
+            else _replyOptions[remote] = options;
+            while (_replyOptionOrder!.Count > 512 && _replyOptionOrder.TryDequeue(out var oldest))
+                _replyOptions.TryRemove(oldest, out _);
+        }
+        private async Task ReceiveAsync(CancellationToken cancellationToken)
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                var datagram = await _association!.ReceiveAsync(cancellationToken);
+                if (!IPAddress.TryParse(datagram.Host, out var address)) { if (_owner.TryBeginPacketLog()) _owner.WriteLog("SOCKS5 UDP response used a domain source and was dropped."); continue; }
+                var source = new IPEndPoint(address, datagram.Port); _replyOptions!.TryGetValue(source, out var options);
+                if (_owner._config!.Dns.Provider != DnsProvider.System && source.Port == 53)
+                {
+                    if (!TryResolveDns(datagram.Payload, source, out var original)) { if (_owner.TryBeginPacketLog()) _owner.WriteLog($"Unmatched proxied DNS response from {source} was blocked."); continue; }
+                    source = original;
+                }
+                _owner.Adapter.PostUdpReceive(Socket.EndpointId, source, datagram.Payload, options ?? []); Interlocked.Add(ref _owner._downloaded, datagram.Payload.Length);
+            }
+        }
+        public async ValueTask DisposeAsync()
+        {
+            Task? worker;
+            CancellationTokenSource? cts;
+            lock (_gate)
+            {
+                if (_disposed) return;
+                _disposed = true;
+                _queue?.Writer.TryComplete();
+                cts = _cts;
+                cts?.Cancel();
+                worker = _worker;
+            }
+            if (worker is not null) try { await worker; } catch (OperationCanceledException) { }
+            if (_association is not null) await _association.DisposeAsync();
+            cts?.Dispose();
+        }
+    }
+}

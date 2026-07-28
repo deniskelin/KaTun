@@ -1,0 +1,63 @@
+# AppTun.Core
+
+`AppTun.Core` contains application behavior independent of WinUI. It targets `net8.0-windows` and enables unsafe code for the native ABI.
+
+## Responsibilities and internal modules
+
+| Directory | Responsibility | Main consumers |
+|---|---|---|
+| `Configuration/` | Distribution paths, versioned models, v2-v5 migration to version `6`, validation, storage, transfer, server/settings services | Runtime and WinUI |
+| `Driver/` | `INetFilterAdapter`, native callback ownership, NetFilter SDK adapter and Windows driver-service cleanup | Runtime |
+| `Logging/` | In-memory/runtime entries and rotating `logs/app.log` persistence | WinUI composition |
+| `Monitoring/` | Network/interface snapshots and session traffic-rate calculations | WinUI overview |
+| `Networking/` | SOCKS5, HTTP CONNECT, TCP pumps, UDP associations and DNS transaction tracking | Runtime |
+| `Rules/` | Ordered matching, regex scan, materialization, draft policy, persistence service and directory monitoring | Runtime and rule UI |
+| `Runtime/` | Serialized lifecycle, immutable session snapshot, TCP/UDP routing and startup retry policy | WinUI |
+
+## Dependencies and contracts
+
+Core uses .NET Windows APIs but has no WinUI dependency. `INetFilterAdapter` is the sole driver-facing contract, and `IAppTunSessionService`, `ISettingsService`, `IServerService`, `IRuleService`, `INetworkMonitorService`, and `ILogService` are the principal service boundaries used by the UI.
+
+The runtime depends on configuration, rule materialization, networking, and the driver adapter. Only `NetFilterSdkAdapter` loads `nfapi.dll` and manages `app_tun_nf.sys`.
+
+## Configuration and data flow
+
+`AppPaths` separates immutable installation files from mutable state. It resolves the
+installation directory from the running process executable rather than the .NET
+single-file extraction directory. A `portable.flag` beside that executable selects the
+application directory for state; without it, state is stored below
+`%LOCALAPPDATA%\AppTun`. The NetFilter runtime remains below the installation directory
+in both modes.
+
+`ConfigStore` reads `data/config.json`, migrates versions `2` through `5` to version `6`, validates the graph, and writes a deep-copied JSON snapshot atomically with a backup. Server, rule, and settings mutations run as serialized read-modify-write transactions. Server credentials are DPAPI-protected locally. Each rule has an ordered matcher list and a `ServerId`; the first matching enabled rule selects the server. Version `6` also stores the manual server-test host and port.
+
+`ConfigTransferService` exports portable format `4`, including the manual test target. Exported credentials are readable so the file works across Windows accounts; the checksum is corruption detection, not authentication. Format `3` and older supported backups remain importable. Import validates size, JSON shape, fields, enums, logical uniqueness, paths, and server/rule references before a caller saves it.
+
+## Runtime flow
+
+On Start, `AppTunRuntime` migrates and validates a private configuration snapshot, materializes enabled rules, and activates the adapter without contacting an external test destination. A matched TCP callback receives an isolated one-shot IPv4 or IPv6 Loopback listener, which binds that connection to its original target and selected server without source-port fallback. Callback uncertainty blocks the connection. UDP is directly re-injected, blocked, DNS-rewritten, or queued through SOCKS5 UDP according to policy; unknown endpoints and failed SOCKS5 associations remain blocked.
+
+The startup caller token ends with startup; a separate token owns the running session. On Stop, the runtime serializes lifecycle access, removes rules and callbacks, stops listeners and sessions, removes the driver service, and publishes `Stopped` only after confirmed cleanup. A cleanup failure publishes `Faulted` and can be retried by the application shutdown path.
+
+## Environment and usage
+
+`APPTUN_NETFILTER_DIR` optionally overrides the licensed SDK directory. The fallback is
+`vendor/netfilter/x64` below the real process executable directory. Filtering also
+requires Windows x64, the two licensed files, correct packed ABI sizes, and administrator
+rights.
+
+Build:
+
+```powershell
+dotnet build .\src\AppTun.Core\AppTun.Core.csproj -c Release
+```
+
+## Common changes and risks
+
+- Configuration fields require updates to deep copy, migration, validation, storage/transfer shape, and documentation.
+- Driver ABI edits can cause process or kernel instability; keep packing, callback rooting, and deactivation order aligned.
+- Network changes must retain cancellation, timeout, half-close, bounded queue, DNS restoration and no-direct-fallback behavior.
+- Rule changes must preserve normalized full paths, ordered first-match behavior, disabled-rule exclusion, the non-backtracking/128-regex runtime limit, bounded scans and caches, and immutable active snapshots.
+- Runtime lifecycle changes require careful manual Start/Stop and failure-cleanup verification.
+
+Return to the [source guide](../README.md), [architecture](../../docs/ARCHITECTURE.md), or [project agent guide](../../AGENT.md).

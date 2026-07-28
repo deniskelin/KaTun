@@ -1,0 +1,285 @@
+<Page
+    x:Class="AppTun.WinUI.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:AppTun.WinUI.Converters"
+    xmlns:controls="using:AppTun.WinUI.Controls">
+    <Page.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
+    <ScrollViewer
+        HorizontalContentAlignment="Stretch"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="{StaticResource PageContentPadding}" HorizontalAlignment="Stretch" Spacing="14">
+            <StackPanel Spacing="4">
+                <TextBlock x:Uid="SettingsPage_Title" Style="{StaticResource PageTitleTextStyle}" />
+            </StackPanel>
+
+            <InfoBar
+                IsClosable="True"
+                IsOpen="{Binding StatusOpen, Mode=TwoWay}"
+                Message="{Binding StatusMessage}"
+                Severity="{Binding StatusSeverity}" />
+
+            <Border Style="{StaticResource SettingsGroupStyle}">
+                <StackPanel Spacing="2">
+                    <TextBlock x:Uid="AppearanceSection" Style="{StaticResource SectionTitleTextStyle}" />
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="ColorMode" />
+                            <TextBlock x:Uid="ColorModeDesc" Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <controls:ScrollSafeComboBox
+                            x:Uid="ColorModeSelector"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsConfigurationEditable}"
+                            ItemsSource="{Binding ThemeModes}"
+                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="Language" />
+                            <TextBlock x:Uid="LanguageHint" Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <controls:ScrollSafeComboBox
+                            x:Uid="LanguageSelector"
+                            Grid.Column="1"
+                            ItemsSource="{Binding AvailableLanguages}"
+                            DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                            IsEnabled="{Binding IsLanguageSelectionEnabled}"
+                            HorizontalAlignment="Stretch" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsGroupStyle}">
+                <StackPanel Spacing="2">
+                    <TextBlock x:Uid="StartupSection" Style="{StaticResource SectionTitleTextStyle}" />
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="StartWithWindows" />
+                            <TextBlock x:Uid="StartWithWindowsDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" HorizontalAlignment="Stretch">
+                            <ToggleSwitch
+                                Width="40"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                IsEnabled="{Binding IsStartupControlEnabled}"
+                                IsOn="{Binding StartWithWindows, Mode=TwoWay}"
+                                MinWidth="0"
+                                OffContent="{x:Null}"
+                                OnContent="{x:Null}" />
+                        </Grid>
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="StartupRuleMode" />
+                            <TextBlock x:Uid="StartupRuleModeDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <controls:ScrollSafeComboBox
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding StartupRuleModes}"
+                            DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedStartupRuleMode, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="StartupRetryCount" />
+                            <TextBlock
+                                x:Uid="StartupRetryCountDesc"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <NumberBox
+                            Grid.Column="1"
+                            Minimum="0"
+                            Maximum="10"
+                            SpinButtonPlacementMode="Hidden"
+                            Value="{Binding StartupRetryCount, Mode=TwoWay}" />
+                    </Grid>
+                    <Border
+                        Margin="12,4,12,8"
+                        Padding="10,6"
+                        Style="{StaticResource InsetCardStyle}"
+                        Visibility="{Binding IsCustomStartupRuleSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Uid="StartupRuleSelectionHint" Style="{StaticResource SecondaryTextStyle}" />
+                            <ItemsControl ItemsSource="{Binding StartupRules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox
+                                            Content="{Binding Name}"
+                                            IsChecked="{Binding Selected, Mode=TwoWay}"
+                                            IsEnabled="{Binding Enabled}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsGroupStyle}">
+                <StackPanel IsHitTestVisible="{Binding IsConfigurationEditable}" Spacing="2">
+                    <TextBlock x:Uid="DnsUdpSection" Style="{StaticResource SectionTitleTextStyle}" />
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="DnsProvider" VerticalAlignment="Center" />
+                        <controls:ScrollSafeComboBox x:Uid="DnsProviderSelector" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" ItemsSource="{Binding DnsProviders}" SelectedItem="{Binding SelectedDnsProvider, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Socks5DnsRoute" VerticalAlignment="Center" />
+                        <controls:ScrollSafeComboBox x:Uid="Socks5DnsRouteSelector" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" ItemsSource="{Binding DnsTransports}" SelectedItem="{Binding SelectedDnsTransport, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="HttpConnectUdp" VerticalAlignment="Center" />
+                        <controls:ScrollSafeComboBox x:Uid="HttpConnectUdpSelector" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" ItemsSource="{Binding HttpUdpPolicies}" SelectedItem="{Binding SelectedHttpUdpPolicy, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="Socks5UdpPolicy" VerticalAlignment="Center" />
+                        <controls:ScrollSafeComboBox x:Uid="Socks5UdpPolicySelector" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" ItemsSource="{Binding UdpPolicies}" SelectedItem="{Binding SelectedUdpPolicy, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid
+                        Style="{StaticResource SettingsRowStyle}"
+                        Visibility="{Binding IsCustomDnsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="CustomDns" />
+                            <TextBlock x:Uid="CustomDnsHint" Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <TextBox x:Uid="CustomDnsInput" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" Text="{Binding CustomDns, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsGroupStyle}">
+                <StackPanel IsHitTestVisible="{Binding IsConfigurationEditable}" Spacing="2">
+                    <TextBlock x:Uid="ConnectionSection" Style="{StaticResource SectionTitleTextStyle}" />
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="ConnectTimeout" />
+                            <TextBlock x:Uid="ConnectTimeoutDesc" Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <NumberBox Grid.Column="1" Minimum="1" Maximum="120" SpinButtonPlacementMode="Hidden" Value="{Binding ConnectTimeout, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="IdleTimeout" />
+                            <TextBlock x:Uid="IdleTimeoutDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <NumberBox Grid.Column="1" Minimum="10" Maximum="3600" SpinButtonPlacementMode="Hidden" Value="{Binding IdleTimeout, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="ServerTestHost" />
+                            <TextBlock x:Uid="ServerTestHostDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBox
+                            x:Uid="ServerTestHostInput"
+                            Grid.Column="1"
+                            Text="{Binding ServerTestHost, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Uid="ServerTestPort" />
+                            <TextBlock x:Uid="ServerTestPortDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <NumberBox
+                            x:Uid="ServerTestPortInput"
+                            Grid.Column="1"
+                            Minimum="1"
+                            Maximum="65535"
+                            SpinButtonPlacementMode="Hidden"
+                            Value="{Binding ServerTestPort, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="7">
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource WarningBrush}"
+                        Glyph="&#xE7BA;" />
+                    <TextBlock
+                        x:Uid="PortableHint"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource SecondaryTextStyle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button x:Uid="SettingsImportButton" Command="{Binding ImportCommand}" />
+                    <Button x:Uid="SettingsExportButton" Command="{Binding ExportCommand}" />
+                    <Button x:Uid="SaveSettingsButton" Command="{Binding SaveCommand}" Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

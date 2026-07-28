@@ -1,0 +1,1297 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" ns1:Ordinal="0" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="Nav_Overview.Content" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Nav_Overview.AutomationProperties.Name" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Nav_Servers.Content" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Nav_Servers.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Nav_Servers.ToolTipService.ToolTip" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="Nav_Rules.Content" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="Nav_Rules.AutomationProperties.Name" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="Nav_Logs.Content" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Nav_Logs.AutomationProperties.Name" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Nav_Settings.Content" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Nav_Settings.AutomationProperties.Name" xml:space="preserve">
+    <value>设置</value>
+  </data>
+
+  <data name="MainPage_Title.Text" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="StatusRunning.AutomationProperties.Name" xml:space="preserve">
+    <value>服务状态：运行中</value>
+  </data>
+  <data name="StatusChanging.AutomationProperties.Name" xml:space="preserve">
+    <value>服务状态正在变更</value>
+  </data>
+  <data name="StatusStopped.AutomationProperties.Name" xml:space="preserve">
+    <value>服务状态：已停止</value>
+  </data>
+  <data name="StatusError.AutomationProperties.Name" xml:space="preserve">
+    <value>服务状态：错误</value>
+  </data>
+  <data name="OperationInProgress.AutomationProperties.Name" xml:space="preserve">
+    <value>会话操作进行中</value>
+  </data>
+  <data name="DownloadLabel.Text" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="UploadLabel.Text" xml:space="preserve">
+    <value>上传</value>
+  </data>
+  <data name="SessionTotal.Text" xml:space="preserve">
+    <value>会话总计</value>
+  </data>
+  <data name="SessionLabel.Text" xml:space="preserve">
+    <value>会话</value>
+  </data>
+  <data name="Uptime.Text" xml:space="preserve">
+    <value>运行时间</value>
+  </data>
+  <data name="TcpConnections.Text" xml:space="preserve">
+    <value>TCP 连接数</value>
+  </data>
+  <data name="UdpSessions.Text" xml:space="preserve">
+    <value>UDP 会话数</value>
+  </data>
+  <data name="ProxyServerPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>代理服务器</value>
+  </data>
+  <data name="CmdButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>打开 CMD，所有流量通过选定服务器代理</value>
+  </data>
+  <data name="CmdButton_Content.Text" xml:space="preserve">
+    <value>CMD</value>
+  </data>
+  <data name="PowerShellButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>打开 PowerShell，所有流量通过选定服务器代理</value>
+  </data>
+  <data name="PowerShellButton_Content.Text" xml:space="preserve">
+    <value>PowerShell</value>
+  </data>
+  <data name="ProxyPrinciple.Text" xml:space="preserve">
+    <value>原理：通过设置环境变量（HTTP_PROXY、HTTPS_PROXY、ALL_PROXY）实现代理。某些程序可能不遵循这些环境变量。</value>
+  </data>
+
+  <data name="ServersPage_Title.Text" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="AddServerButton.AutomationProperties.Name" xml:space="preserve">
+    <value>添加服务器</value>
+  </data>
+  <data name="AddServerButton_Content.Text" xml:space="preserve">
+    <value>添加服务器</value>
+  </data>
+  <data name="NoServers.Text" xml:space="preserve">
+    <value>暂无服务器</value>
+  </data>
+  <data name="NoServersHint.Text" xml:space="preserve">
+    <value>添加一个服务器以开始使用。</value>
+  </data>
+  <data name="BackToServersButton.AutomationProperties.Name" xml:space="preserve">
+    <value>返回服务器列表</value>
+  </data>
+  <data name="BackToServersButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>返回服务器列表</value>
+  </data>
+  <data name="BackToServersButton_Content.Text" xml:space="preserve">
+    <value>返回服务器列表</value>
+  </data>
+  <data name="SelectedServer.Text" xml:space="preserve">
+    <value>已选服务器</value>
+  </data>
+  <data name="UnsavedChanges.Text" xml:space="preserve">
+    <value>未保存的更改</value>
+  </data>
+  <data name="ServerName.Header" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ServerName.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器名称</value>
+  </data>
+  <data name="ServerProtocol.Header" xml:space="preserve">
+    <value>协议</value>
+  </data>
+  <data name="ServerProtocol.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器协议</value>
+  </data>
+  <data name="ServerHost.Header" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="ServerHost.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器主机</value>
+  </data>
+  <data name="ServerPort.Header" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="ServerPort.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器端口</value>
+  </data>
+  <data name="ServerAuth.Header" xml:space="preserve">
+    <value>身份验证</value>
+  </data>
+  <data name="ServerAuth.AutomationProperties.Name" xml:space="preserve">
+    <value>代理身份验证</value>
+  </data>
+  <data name="ServerAuth.OffContent" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="ServerAuth.OnContent" xml:space="preserve">
+    <value>用户名和密码</value>
+  </data>
+  <data name="ServerUsername.Header" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+  <data name="ServerUsername.AutomationProperties.Name" xml:space="preserve">
+    <value>代理用户名</value>
+  </data>
+  <data name="ServerPassword.Header" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="ServerPassword.AutomationProperties.Name" xml:space="preserve">
+    <value>代理密码</value>
+  </data>
+  <data name="ServerNotes.Header" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="ServerNotes.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器备注</value>
+  </data>
+  <data name="TestingProgress.AutomationProperties.Name" xml:space="preserve">
+    <value>正在测试代理连接</value>
+  </data>
+  <data name="DeleteButton.Content" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="DeleteButton.AutomationProperties.Name" xml:space="preserve">
+    <value>删除所选服务器</value>
+  </data>
+  <data name="DiscardButton.Content" xml:space="preserve">
+    <value>放弃</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>保存</value>
+  </data>
+
+  <data name="RulesPage_Title.Text" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="AddRuleButton.AutomationProperties.Name" xml:space="preserve">
+    <value>添加规则</value>
+  </data>
+  <data name="AddRuleButton_Content.Text" xml:space="preserve">
+    <value>添加规则</value>
+  </data>
+  <data name="RuleHeader.Text" xml:space="preserve">
+    <value>规则、启用状态和健康状况</value>
+  </data>
+  <data name="SelectAllButton.Content" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="SelectAllButton.AutomationProperties.Name" xml:space="preserve">
+    <value>全选规则</value>
+  </data>
+  <data name="SelectAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>全选规则</value>
+  </data>
+  <data name="ClearSelectionButton.Content" xml:space="preserve">
+    <value>清除选择</value>
+  </data>
+  <data name="ClearSelectionButton.AutomationProperties.Name" xml:space="preserve">
+    <value>清除规则选择</value>
+  </data>
+  <data name="ClearSelectionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>清除规则选择</value>
+  </data>
+  <data name="EnabledRule.AutomationProperties.Name" xml:space="preserve">
+    <value>已启用规则</value>
+  </data>
+  <data name="DisabledRule.AutomationProperties.Name" xml:space="preserve">
+    <value>已禁用规则</value>
+  </data>
+  <data name="RuleStatusEnabled.AutomationProperties.Name" xml:space="preserve">
+    <value>规则状态：已启用</value>
+  </data>
+  <data name="EnabledIcon.AutomationProperties.Name" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="EnabledText.Text" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="RuleStatusDisabled.AutomationProperties.Name" xml:space="preserve">
+    <value>规则状态：已禁用</value>
+  </data>
+  <data name="DisabledIcon.AutomationProperties.Name" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="DisabledText.Text" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="HealthLabel.Text" xml:space="preserve">
+    <value>健康状况</value>
+  </data>
+  <data name="NoRules.Text" xml:space="preserve">
+    <value>暂无规则</value>
+  </data>
+  <data name="NoRulesHint.Text" xml:space="preserve">
+    <value>添加一条规则，然后选择一个或多个应用程序、文件夹或正则表达式。</value>
+  </data>
+  <data name="EnableSelectedButton.Content" xml:space="preserve">
+    <value>启用所选</value>
+  </data>
+  <data name="DisableSelectedButton.Content" xml:space="preserve">
+    <value>禁用所选</value>
+  </data>
+  <data name="EditButton.Content" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="EditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>编辑所选规则</value>
+  </data>
+  <data name="DeleteRuleButton.Content" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="DeleteRuleButton.AutomationProperties.Name" xml:space="preserve">
+    <value>删除所选规则</value>
+  </data>
+
+  <data name="LogsPage_Title.Text" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="ExpertModeToggle.Content" xml:space="preserve">
+    <value>专家模式</value>
+  </data>
+  <data name="ExpertModeToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>显示所有消息，包括连接详情</value>
+  </data>
+  <data name="CopyAllMenu.Text" xml:space="preserve">
+    <value>全部复制</value>
+  </data>
+  <data name="ClearMenu.Text" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="NoLogEntries.Text" xml:space="preserve">
+    <value>暂无日志条目</value>
+  </data>
+  <data name="NoLogEntriesHint.Text" xml:space="preserve">
+    <value>运行时消息将自动显示在此处。</value>
+  </data>
+  <data name="FollowHint.Text" xml:space="preserve">
+    <value>仅当视图已在底部时，新条目才会自动跟随。</value>
+  </data>
+  <data name="ClearButton.Content" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="CopyAllButton.Content" xml:space="preserve">
+    <value>全部复制</value>
+  </data>
+  <data name="ExportButton.Content" xml:space="preserve">
+    <value>导出</value>
+  </data>
+
+  <data name="SettingsPage_Title.Text" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="AppearanceSection.Text" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="ColorMode.Text" xml:space="preserve">
+    <value>颜色模式</value>
+  </data>
+  <data name="ColorModeDesc.Text" xml:space="preserve">
+    <value>浅色、深色或 Windows 偏好设置</value>
+  </data>
+  <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>颜色模式</value>
+  </data>
+  <data name="Language.Text" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="LanguageHint.Text" xml:space="preserve">
+    <value>需要重启以应用语言更改</value>
+  </data>
+  <data name="LanguageSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Language_FollowSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="SettingsVM_LanguageRestartRequired" xml:space="preserve">
+    <value>语言更改将在重启 AppTun 后生效。</value>
+  </data>
+  <data name="SettingsVM_LanguageSaveFailed" xml:space="preserve">
+    <value>无法保存语言偏好：{0}</value>
+  </data>
+  <data name="DnsUdpSection.Text" xml:space="preserve">
+    <value>DNS 和 UDP</value>
+  </data>
+  <data name="DnsProvider.Text" xml:space="preserve">
+    <value>DNS 提供商</value>
+  </data>
+  <data name="DnsProviderSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>DNS 提供商</value>
+  </data>
+  <data name="Socks5DnsRoute.Text" xml:space="preserve">
+    <value>SOCKS5 DNS 路由</value>
+  </data>
+  <data name="Socks5DnsRouteSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>SOCKS5 DNS 路由</value>
+  </data>
+  <data name="HttpConnectUdp.Text" xml:space="preserve">
+    <value>HTTP CONNECT UDP</value>
+  </data>
+  <data name="HttpConnectUdpSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>HTTP CONNECT UDP 策略</value>
+  </data>
+  <data name="Socks5UdpPolicy.Text" xml:space="preserve">
+    <value>SOCKS5 UDP 策略</value>
+  </data>
+  <data name="Socks5UdpPolicySelector.AutomationProperties.Name" xml:space="preserve">
+    <value>SOCKS5 UDP 策略</value>
+  </data>
+  <data name="CustomDns.Text" xml:space="preserve">
+    <value>自定义 DNS 服务器</value>
+  </data>
+  <data name="CustomDnsHint.Text" xml:space="preserve">
+    <value>逗号分隔的 IP 地址</value>
+  </data>
+  <data name="CustomDnsInput.AutomationProperties.Name" xml:space="preserve">
+    <value>自定义 DNS 服务器</value>
+  </data>
+  <data name="ConnectTimeout.Text" xml:space="preserve">
+    <value>连接超时（秒）</value>
+  </data>
+  <data name="IdleTimeout.Text" xml:space="preserve">
+    <value>空闲超时（秒）</value>
+  </data>
+  <data name="PortableHint.Text" xml:space="preserve">
+    <value>导出文件包含可读的代理凭据，请妥善保管。外观和 Windows 开机启动状态不会导出。</value>
+  </data>
+  <data name="SettingsImportButton.Content" xml:space="preserve">
+    <value>导入...</value>
+  </data>
+  <data name="SettingsExportButton.Content" xml:space="preserve">
+    <value>导出...</value>
+  </data>
+  <data name="SaveSettingsButton.Content" xml:space="preserve">
+    <value>保存设置</value>
+  </data>
+
+  <data name="RuleEditorDialog.CloseButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="RuleEditorDialog.PrimaryButtonText" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="GeneralSection.Text" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="RuleNameBox.Header" xml:space="preserve">
+    <value>规则名称</value>
+  </data>
+  <data name="RuleNameBox.PlaceholderText" xml:space="preserve">
+    <value>唯一的规则名称</value>
+  </data>
+  <data name="RuleNameBox.AutomationProperties.Name" xml:space="preserve">
+    <value>规则名称</value>
+  </data>
+  <data name="ServerBox.Header" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="ServerBox.AutomationProperties.Name" xml:space="preserve">
+    <value>此规则使用的服务器</value>
+  </data>
+  <data name="EnabledSwitch.Header" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="EnabledSwitch.OffContent" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="EnabledSwitch.OnContent" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="EnabledSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>规则启用状态</value>
+  </data>
+  <data name="MatchConditionsSection.Text" xml:space="preserve">
+    <value>匹配条件</value>
+  </data>
+  <data name="MatchConditionDesc.Text" xml:space="preserve">
+    <value>匹配以下任意条件的应用程序将使用此服务器（或关系）。</value>
+  </data>
+  <data name="AddExecutableButton.Content" xml:space="preserve">
+    <value>添加可执行文件</value>
+  </data>
+  <data name="AddExecutableButton.AutomationProperties.Name" xml:space="preserve">
+    <value>添加可执行文件匹配器</value>
+  </data>
+  <data name="AddExecutableButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>添加一个或多个可执行文件</value>
+  </data>
+  <data name="AddDirectoryButton.Content" xml:space="preserve">
+    <value>添加目录</value>
+  </data>
+  <data name="AddDirectoryButton.AutomationProperties.Name" xml:space="preserve">
+    <value>添加目录匹配器</value>
+  </data>
+  <data name="AddDirectoryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>添加一个递归目录</value>
+  </data>
+  <data name="AddRegexButton.Content" xml:space="preserve">
+    <value>添加正则表达式</value>
+  </data>
+  <data name="AddRegexButton.AutomationProperties.Name" xml:space="preserve">
+    <value>添加正则表达式匹配器</value>
+  </data>
+  <data name="AddRegexButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>添加一个全路径正则表达式</value>
+  </data>
+  <data name="MatchersHint.Text" xml:space="preserve">
+    <value>添加一个或多个应用程序、文件夹或正则表达式。</value>
+  </data>
+  <data name="RemoveMatcherButton.AutomationProperties.Name" xml:space="preserve">
+    <value>移除匹配器</value>
+  </data>
+  <data name="RemoveMatcherButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>移除匹配器</value>
+  </data>
+  <data name="RefreshRegexButton.Content" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="RefreshRegexButton.AutomationProperties.Name" xml:space="preserve">
+    <value>刷新正则表达式匹配</value>
+  </data>
+  <data name="RefreshRegexButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>刷新此正则表达式的匹配结果</value>
+  </data>
+  <data name="CurrentMatchesSection.Text" xml:space="preserve">
+    <value>当前匹配</value>
+  </data>
+  <data name="CurrentMatchesDesc.Text" xml:space="preserve">
+    <value>所有匹配器的合并去重预览。</value>
+  </data>
+  <data name="RefreshPreviewButton.Content" xml:space="preserve">
+    <value>刷新预览</value>
+  </data>
+  <data name="RefreshPreviewButton.AutomationProperties.Name" xml:space="preserve">
+    <value>刷新当前匹配</value>
+  </data>
+  <data name="RefreshPreviewButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>刷新当前运行的应用程序匹配</value>
+  </data>
+
+  <data name="MainVM_StatusStopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="MainVM_StatusRunning" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="MainVM_StatusStarting" xml:space="preserve">
+    <value>正在启动</value>
+  </data>
+  <data name="MainVM_StatusStopping" xml:space="preserve">
+    <value>正在停止</value>
+  </data>
+  <data name="MainVM_StatusCleaningDriver" xml:space="preserve">
+    <value>正在清理驱动</value>
+  </data>
+  <data name="MainVM_StatusError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="MainVM_ActionStart" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="MainVM_ActionStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="MainVM_ActionRetry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="MainVM_ActionStarting" xml:space="preserve">
+    <value>正在启动...</value>
+  </data>
+  <data name="MainVM_ActionStopping" xml:space="preserve">
+    <value>正在停止...</value>
+  </data>
+  <data name="MainVM_ActionCleaning" xml:space="preserve">
+    <value>正在清理驱动...</value>
+  </data>
+  <data name="MainVM_TooltipStart" xml:space="preserve">
+    <value>启动数据包过滤</value>
+  </data>
+  <data name="MainVM_TooltipStop" xml:space="preserve">
+    <value>停止数据包过滤</value>
+  </data>
+  <data name="MainVM_TooltipRetry" xml:space="preserve">
+    <value>重试数据包过滤</value>
+  </data>
+  <data name="MainVM_TooltipStarting" xml:space="preserve">
+    <value>正在启动数据包过滤</value>
+  </data>
+  <data name="MainVM_TooltipStopping" xml:space="preserve">
+    <value>正在停止数据包过滤</value>
+  </data>
+  <data name="MainVM_AdminRequired" xml:space="preserve">
+    <value>需要管理员权限</value>
+  </data>
+  <data name="MainVM_AdminRequiredMessage" xml:space="preserve">
+    <value>数据包过滤需要安装和控制 AppTun 网络驱动。请以管理员身份重启 AppTun 以继续。</value>
+  </data>
+  <data name="MainVM_RestartAsAdmin" xml:space="preserve">
+    <value>以管理员身份重启</value>
+  </data>
+  <data name="MainVM_StartFailed" xml:space="preserve">
+    <value>启动失败</value>
+  </data>
+  <data name="MainVM_StopFailed" xml:space="preserve">
+    <value>停止失败</value>
+  </data>
+  <data name="MainVM_StartingFiltering" xml:space="preserve">
+    <value>正在启动数据包过滤...</value>
+  </data>
+  <data name="MainVM_StoppingFiltering" xml:space="preserve">
+    <value>正在停止数据包过滤...</value>
+  </data>
+  <data name="MainVM_NoServerSelected" xml:space="preserve">
+    <value>未选择服务器</value>
+  </data>
+  <data name="MainVM_ProxyUrlError" xml:space="preserve">
+    <value>无法从服务器设置构建代理 URL。</value>
+  </data>
+  <data name="MainVM_ShellOpened" xml:space="preserve">
+    <value>全局代理 {0} 已打开，使用 {1} 代理“{2}”</value>
+  </data>
+
+  <data name="ServersVM_Testing" xml:space="preserve">
+    <value>测试中...</value>
+  </data>
+  <data name="TestServerButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用当前未保存的字段测试此服务器</value>
+  </data>
+  <data name="ServersVM_TestProxy" xml:space="preserve">
+    <value>测试代理</value>
+  </data>
+  <data name="ServersVM_TestingConnection" xml:space="preserve">
+    <value>正在测试代理连接</value>
+  </data>
+  <data name="ServersVM_TestSuccess" xml:space="preserve">
+    <value>代理连接成功</value>
+  </data>
+  <data name="ServersVM_TestTimeout" xml:space="preserve">
+    <value>连接超时</value>
+  </data>
+  <data name="ServersVM_TestCanceled" xml:space="preserve">
+    <value>代理测试已取消</value>
+  </data>
+  <data name="ServersVM_TestFailed" xml:space="preserve">
+    <value>代理连接失败</value>
+  </data>
+  <data name="ServersVM_ServerSaved" xml:space="preserve">
+    <value>服务器已保存。</value>
+  </data>
+  <data name="ServersVM_ServerDeleted" xml:space="preserve">
+    <value>服务器已删除。</value>
+  </data>
+  <data name="ServersVM_ChangesDiscarded" xml:space="preserve">
+    <value>更改已放弃。</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesSelect" xml:space="preserve">
+    <value>在选择其他服务器之前，请先保存或放弃当前更改。</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesBack" xml:space="preserve">
+    <value>在返回服务器列表之前，请先保存或放弃当前更改。</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesSwitch" xml:space="preserve">
+    <value>此服务器有未保存的更改。请在切换前保存或放弃。</value>
+  </data>
+  <data name="ServersVM_DeleteTitle" xml:space="preserve">
+    <value>删除服务器？</value>
+  </data>
+  <data name="ServersVM_DeleteMessage" xml:space="preserve">
+    <value>删除{0}？此操作无法撤销。</value>
+  </data>
+  <data name="ServersVM_DeleteButton" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="ServersVM_ServerInUse" xml:space="preserve">
+    <value>此服务器被 {0} 条规则使用：{1}。请先将这些规则分配给其他服务器。</value>
+  </data>
+  <data name="ServersVM_NewServer" xml:space="preserve">
+    <value>新服务器</value>
+  </data>
+  <data name="ServersVM_NewServerN" xml:space="preserve">
+    <value>新服务器 {0}</value>
+  </data>
+  <data name="ServersVM_PortValidation" xml:space="preserve">
+    <value>代理端口必须是 1 到 65535 之间的整数。</value>
+  </data>
+  <data name="ServersVM_AuthFailed" xml:space="preserve">
+    <value>身份验证失败</value>
+  </data>
+  <data name="ServersVM_CheckSettings" xml:space="preserve">
+    <value>检查服务器设置</value>
+  </data>
+  <data name="ServersVM_Unreachable" xml:space="preserve">
+    <value>无法连接到代理服务器</value>
+  </data>
+  <data name="ServersVM_ConnectionRefused" xml:space="preserve">
+    <value>服务器拒绝了连接。请验证主机和端口。</value>
+  </data>
+  <data name="ServersVM_CurrentlyUnreachable" xml:space="preserve">
+    <value>服务器当前不可达。</value>
+  </data>
+  <data name="ServersVM_TimeoutMessage" xml:space="preserve">
+    <value>服务器在超时前未响应。</value>
+  </data>
+
+  <data name="RulesVM_ZeroRules" xml:space="preserve">
+    <value>0 条规则</value>
+  </data>
+  <data name="RulesVM_Summary" xml:space="preserve">
+    <value>{0} 条规则 {1} 条已启用 顶部规则优先</value>
+  </data>
+  <data name="RulesVM_SelectHint" xml:space="preserve">
+    <value>选择一条或多条规则。列表上方的规则优先级更高。</value>
+  </data>
+  <data name="RulesVM_EditHint" xml:space="preserve">
+    <value>选择规则以启用、禁用、编辑或删除。</value>
+  </data>
+  <data name="RulesVM_StopToEdit" xml:space="preserve">
+    <value>在更改规则前请先停止 AppTun。</value>
+  </data>
+  <data name="RulesVM_SelectOneToEdit" xml:space="preserve">
+    <value>请仅选择一条规则进行编辑。</value>
+  </data>
+  <data name="RulesVM_EditSelectedRule" xml:space="preserve">
+    <value>编辑所选规则</value>
+  </data>
+  <data name="RulesVM_DeleteTitle" xml:space="preserve">
+    <value>删除规则？</value>
+  </data>
+  <data name="RulesVM_DeleteMessage" xml:space="preserve">
+    <value>删除{0}？此操作无法撤销。</value>
+  </data>
+  <data name="RulesVM_DeleteSelectedMessage" xml:space="preserve">
+    <value>删除 {0} 条所选规则？此操作无法撤销。</value>
+  </data>
+  <data name="RulesVM_DeleteButton" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="RulesVM_AddServerFirst" xml:space="preserve">
+    <value>请先添加并保存服务器，然后再创建规则。</value>
+  </data>
+  <data name="RulesVM_RuleNotFound" xml:space="preserve">
+    <value>所选规则已不存在。</value>
+  </data>
+  <data name="RulesVM_RuleNotAdded" xml:space="preserve">
+    <value>规则未添加</value>
+  </data>
+  <data name="RulesVM_RuleNotUpdated" xml:space="preserve">
+    <value>规则未更新</value>
+  </data>
+  <data name="RulesVM_RuleNotChanged" xml:space="preserve">
+    <value>规则状态未更改</value>
+  </data>
+  <data name="RulesVM_RuleNotDeleted" xml:space="preserve">
+    <value>规则未删除</value>
+  </data>
+  <data name="RulesVM_RulesNotLoaded" xml:space="preserve">
+    <value>规则加载失败</value>
+  </data>
+  <data name="RulesVM_MatcherExe" xml:space="preserve">
+    <value>可执行文件</value>
+  </data>
+  <data name="RulesVM_MatcherDirectory" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="RulesVM_MatcherRegex" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="RulesVM_MatcherUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="RulesVM_ServerUnavailable" xml:space="preserve">
+    <value>服务器不可用</value>
+  </data>
+  <data name="RulesVM_UnavailablePaths" xml:space="preserve">
+    <value>{0} 个路径不可用</value>
+  </data>
+  <data name="RulesVM_HealthReady" xml:space="preserve">
+    <value>就绪</value>
+  </data>
+  <data name="RulesVM_MatchersCount" xml:space="preserve">
+    <value>{0} 个匹配器 {1}</value>
+  </data>
+  <data name="RulesVM_MissingServer" xml:space="preserve">
+    <value>缺失服务器</value>
+  </data>
+  <data name="RulesVM_NewRule" xml:space="preserve">
+    <value>新规则</value>
+  </data>
+  <data name="RulesVM_NewRuleN" xml:space="preserve">
+    <value>新规则 {0}</value>
+  </data>
+
+  <data name="SettingsVM_Saved" xml:space="preserve">
+    <value>设置已保存。</value>
+  </data>
+  <data name="SettingsVM_LoadError" xml:space="preserve">
+    <value>设置加载失败：{0}</value>
+  </data>
+  <data name="SettingsVM_SaveError" xml:space="preserve">
+    <value>设置未保存：{0}</value>
+  </data>
+  <data name="SettingsVM_SaveErrorTitle" xml:space="preserve">
+    <value>设置未保存</value>
+  </data>
+  <data name="SettingsVM_ExportSuccess" xml:space="preserve">
+    <value>配置已导出到 {0}</value>
+  </data>
+  <data name="SettingsVM_ExportFailed" xml:space="preserve">
+    <value>导出失败</value>
+  </data>
+  <data name="SettingsVM_ImportLegacyTitle" xml:space="preserve">
+    <value>导入旧版配置</value>
+  </data>
+  <data name="SettingsVM_ImportLegacyMessage" xml:space="preserve">
+    <value>请输入此加密旧版备份的密码。</value>
+  </data>
+  <data name="SettingsVM_ImportReplaceTitle" xml:space="preserve">
+    <value>替换当前配置？</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryServers" xml:space="preserve">
+    <value>服务器：{0}</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryRules" xml:space="preserve">
+    <value>规则：{0}（{1} 条已启用）</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryMatchers" xml:space="preserve">
+    <value>应用程序匹配器：{0}</value>
+  </data>
+  <data name="SettingsVM_ImportReplaceMessage" xml:space="preserve">
+    <value>当前的服务器、规则和网络配置将被替换。</value>
+  </data>
+  <data name="SettingsVM_ImportButton" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="SettingsVM_ImportSuccess" xml:space="preserve">
+    <value>配置导入成功。</value>
+  </data>
+  <data name="SettingsVM_ImportFailed" xml:space="preserve">
+    <value>导入失败</value>
+  </data>
+  <data name="SettingsVM_ImportFailedMessage" xml:space="preserve">
+    <value>导入失败，当前配置未更改：{0}</value>
+  </data>
+  <data name="SettingsVM_RangeValidation" xml:space="preserve">
+    <value>{0} 必须是 {1} 到 {2} 之间的整数。</value>
+  </data>
+
+  <data name="LogsVM_ExpertDescription" xml:space="preserve">
+    <value>运行时诊断 专家模式：所有消息，包括连接详情</value>
+  </data>
+  <data name="LogsVM_NormalDescription" xml:space="preserve">
+    <value>运行时诊断 普通模式：仅警告和错误</value>
+  </data>
+
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Dialog_Continue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="Dialog_BackupPassword" xml:space="preserve">
+    <value>备份密码</value>
+  </data>
+
+  <data name="Picker_ChooseExecutable" xml:space="preserve">
+    <value>选择可执行文件</value>
+  </data>
+  <data name="Picker_ChooseExecutables" xml:space="preserve">
+    <value>选择可执行文件</value>
+  </data>
+  <data name="Picker_ChooseFolder" xml:space="preserve">
+    <value>选择应用程序文件夹</value>
+  </data>
+  <data name="Picker_ImportConfig" xml:space="preserve">
+    <value>导入 AppTun 配置</value>
+  </data>
+  <data name="Picker_ExportConfig" xml:space="preserve">
+    <value>导出 AppTun 配置</value>
+  </data>
+  <data name="Picker_ExportLogs" xml:space="preserve">
+    <value>导出日志</value>
+  </data>
+  <data name="Picker_Select" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="Picker_Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Picker_Import" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Picker_Export" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Picker_ConfigFileType" xml:space="preserve">
+    <value>AppTun 配置</value>
+  </data>
+  <data name="Picker_LogFileType" xml:space="preserve">
+    <value>日志文件</value>
+  </data>
+  <data name="Picker_TextFileType" xml:space="preserve">
+    <value>文本文件</value>
+  </data>
+  <data name="Picker_ConfigFileName" xml:space="preserve">
+    <value>AppTun 配置</value>
+  </data>
+  <data name="Picker_LogFileName" xml:space="preserve">
+    <value>AppTun-{0}.log</value>
+  </data>
+
+  <data name="RuleEditor_AddTitle" xml:space="preserve">
+    <value>添加规则</value>
+  </data>
+  <data name="RuleEditor_EditTitle" xml:space="preserve">
+    <value>编辑规则</value>
+  </data>
+  <data name="RuleEditor_MatcherApplication" xml:space="preserve">
+    <value>应用程序</value>
+  </data>
+  <data name="RuleEditor_MatcherFolder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="RuleEditor_MatcherRegex" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="RuleEditor_MatcherSubfolders" xml:space="preserve">
+    <value>包含子文件夹中的应用程序</value>
+  </data>
+  <data name="RuleEditor_MatcherFullPath" xml:space="preserve">
+    <value>匹配完整可执行文件路径</value>
+  </data>
+  <data name="RuleEditor_MatcherThisPath" xml:space="preserve">
+    <value>匹配此可执行文件路径</value>
+  </data>
+  <data name="RuleEditor_Available" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="RuleEditor_FileUnavailable" xml:space="preserve">
+    <value>文件当前不可用</value>
+  </data>
+  <data name="RuleEditor_DirUnavailable" xml:space="preserve">
+    <value>目录当前不可用</value>
+  </data>
+  <data name="RuleEditor_ServerGone" xml:space="preserve">
+    <value>先前选择的服务器已不可用。请在保存前选择一个服务器。</value>
+  </data>
+  <data name="RuleEditor_NameRequired" xml:space="preserve">
+    <value>规则名称为必填项。</value>
+  </data>
+  <data name="RuleEditor_NameUnique" xml:space="preserve">
+    <value>规则名称必须唯一。</value>
+  </data>
+  <data name="RuleEditor_SelectServer" xml:space="preserve">
+    <value>请选择一个有效的服务器。</value>
+  </data>
+  <data name="RuleEditor_AddMatcher" xml:space="preserve">
+    <value>请至少添加一个可执行文件、目录或正则表达式。</value>
+  </data>
+  <data name="RuleEditor_DuplicateExe" xml:space="preserve">
+    <value>此可执行文件已包含在内。</value>
+  </data>
+  <data name="RuleEditor_DuplicateMatcher" xml:space="preserve">
+    <value>此应用程序匹配器已包含在内。</value>
+  </data>
+  <data name="RuleEditor_DirCoveredBy" xml:space="preserve">
+    <value>此目录已被覆盖：{0}</value>
+  </data>
+  <data name="RuleEditor_ParentCovers" xml:space="preserve">
+    <value>此父目录覆盖了 {0} 个现有匹配器。请先移除更窄的匹配器。</value>
+  </data>
+  <data name="RuleEditor_ValidPattern" xml:space="preserve">
+    <value>有效模式</value>
+  </data>
+  <data name="RuleEditor_InvalidPattern" xml:space="preserve">
+    <value>无效模式：{0}</value>
+  </data>
+  <data name="RuleEditor_EmptyPattern" xml:space="preserve">
+    <value>空模式</value>
+  </data>
+  <data name="RuleEditor_EnterRegex" xml:space="preserve">
+    <value>请输入正则表达式</value>
+  </data>
+  <data name="RuleEditor_PatternTimeout" xml:space="preserve">
+    <value>模式匹配超时。请简化此正则表达式。</value>
+  </data>
+  <data name="RuleEditor_LoadingMatches" xml:space="preserve">
+    <value>正在加载匹配...</value>
+  </data>
+  <data name="RuleEditor_NoPatternMatches" xml:space="preserve">
+    <value>当前没有运行中的应用程序匹配此模式。</value>
+  </data>
+  <data name="RuleEditor_PatternMatchCount" xml:space="preserve">
+    <value>找到 {0} 个匹配</value>
+  </data>
+  <data name="RuleEditor_AddMatcherToPreview" xml:space="preserve">
+    <value>添加匹配器以预览当前运行的应用程序。</value>
+  </data>
+  <data name="RuleEditor_NoRuleMatches" xml:space="preserve">
+    <value>当前没有运行中的应用程序匹配此规则。</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailable" xml:space="preserve">
+    <value>预览不可用：{0}</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailableTitle" xml:space="preserve">
+    <value>预览不可用</value>
+  </data>
+  <data name="RuleEditor_InspectionSkipped" xml:space="preserve">
+    <value>某些受保护的进程无法检查（已跳过 {0} 个）。</value>
+  </data>
+  <data name="RuleEditor_AllInspected" xml:space="preserve">
+    <value>所有可访问的运行中应用程序均已检查。</value>
+  </data>
+  <data name="RuleEditor_RegexLabel" xml:space="preserve">
+    <value>正则表达式 {0}</value>
+  </data>
+  <data name="RuleEditor_ValidationFailed" xml:space="preserve">
+    <value>规则验证失败：{0}</value>
+  </data>
+  <data name="RuleEditor_PerformanceWarning" xml:space="preserve">
+    <value>性能警告</value>
+  </data>
+
+  <data name="Unit_Bytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="Unit_KiB" xml:space="preserve">
+    <value>KiB</value>
+  </data>
+  <data name="Unit_MiB" xml:space="preserve">
+    <value>MiB</value>
+  </data>
+  <data name="Unit_GiB" xml:space="preserve">
+    <value>GiB</value>
+  </data>
+  <data name="Unit_TiB" xml:space="preserve">
+    <value>TiB</value>
+  </data>
+  <data name="Unit_PerSecond" xml:space="preserve">
+    <value>/s</value>
+  </data>
+  <data name="Common_OperationFailed" xml:space="preserve">
+    <value>操作未能完成。详细信息请查看日志。</value>
+  </data>
+  <data name="MainVM_RelayFailed" xml:space="preserve">
+    <value>无法启动 SOCKS5 中继。</value>
+  </data>
+  <data name="ServersVM_SaveFailed" xml:space="preserve">
+    <value>未能保存服务器。</value>
+  </data>
+  <data name="ServersVM_DeleteFailed" xml:space="preserve">
+    <value>未能删除服务器。</value>
+  </data>
+  <data name="ServersVM_TestConnectingMessage" xml:space="preserve">
+    <value>正在使用当前服务器字段连接“设置”中的测试目标。</value>
+  </data>
+  <data name="ServersVM_TestConnectedMessage" xml:space="preserve">
+    <value>已通过 {0}:{1} 连接 {2}:{3}，耗时 {4} 毫秒。</value>
+  </data>
+  <data name="ServersVM_TestCanceledMessage" xml:space="preserve">
+    <value>连接测试已取消。</value>
+  </data>
+  <data name="ServersVM_PasswordDecryptFailed" xml:space="preserve">
+    <value>无法读取已保存的密码。请重新输入后再保存。</value>
+  </data>
+  <data name="ServersVM_AuthFailedMessage" xml:space="preserve">
+    <value>请检查服务器用户名和密码，然后重试。</value>
+  </data>
+  <data name="ServersVM_InvalidSettingsMessage" xml:space="preserve">
+    <value>请检查输入的服务器设置，然后重试。</value>
+  </data>
+  <data name="ServersVM_GenericFailureMessage" xml:space="preserve">
+    <value>请检查服务器设置，然后重试。</value>
+  </data>
+  <data name="RulesVM_Priority" xml:space="preserve">
+    <value>优先级</value>
+  </data>
+  <data name="RulesVM_SelectedCount" xml:space="preserve">
+    <value>已选择 {0} 项</value>
+  </data>
+  <data name="RulesVM_Enabled" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="RulesVM_Disabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="SettingsVM_LoadErrorGeneric" xml:space="preserve">
+    <value>无法加载设置。详细信息请查看日志。</value>
+  </data>
+  <data name="SettingsVM_LanguageSaveFailedGeneric" xml:space="preserve">
+    <value>无法保存语言偏好。详细信息请查看日志。</value>
+  </data>
+  <data name="SettingsVM_ImportFailedMessageGeneric" xml:space="preserve">
+    <value>导入失败，当前配置未发生更改。</value>
+  </data>
+  <data name="SettingsVM_ConnectTimeout" xml:space="preserve">
+    <value>连接超时</value>
+  </data>
+  <data name="SettingsVM_IdleTimeout" xml:space="preserve">
+    <value>空闲超时</value>
+  </data>
+  <data name="SettingsVM_ServerTestPort" xml:space="preserve">
+    <value>服务器测试端口</value>
+  </data>
+  <data name="Tray_ShutdownFailed" xml:space="preserve">
+    <value>AppTun 未能完成驱动清理。请打开应用并再次尝试退出。</value>
+  </data>
+  <data name="RuleEditor_NotRefreshed" xml:space="preserve">
+    <value>尚未刷新</value>
+  </data>
+  <data name="RuleEditor_DraftRepaired" xml:space="preserve">
+    <value>部分旧版规则数据已修复以便编辑。保存前请检查规则。</value>
+  </data>
+  <data name="RuleEditor_InvalidPatternGeneric" xml:space="preserve">
+    <value>表达式无效</value>
+  </data>
+  <data name="RuleEditor_ValidNoMatches" xml:space="preserve">
+    <value>表达式有效 · 当前无匹配项</value>
+  </data>
+  <data name="RuleEditor_ValidMatches" xml:space="preserve">
+    <value>表达式有效 · 当前有 {0} 个匹配项</value>
+  </data>
+  <data name="RuleEditor_MatchedBy" xml:space="preserve">
+    <value>匹配来源：{0}</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailableGeneric" xml:space="preserve">
+    <value>预览不可用。详细信息请查看日志。</value>
+  </data>
+  <data name="RuleEditor_PreviewStillAvailable" xml:space="preserve">
+    <value>编辑器仍可使用。请修正无效匹配条件或刷新预览。</value>
+  </data>
+  <data name="RuleEditor_ValidationFailedGeneric" xml:space="preserve">
+    <value>无法验证规则。请检查输入内容。</value>
+  </data>
+  <data name="StartupSection.Text" xml:space="preserve">
+    <value>系统启动</value>
+  </data>
+  <data name="StartWithWindows.Text" xml:space="preserve">
+    <value>登录 Windows 时自动启动</value>
+  </data>
+  <data name="StartWithWindowsDesc.Text" xml:space="preserve">
+    <value>以管理员权限启动到通知区域，并自动应用所选规则。</value>
+  </data>
+  <data name="StartupRuleMode.Text" xml:space="preserve">
+    <value>启动时应用的规则</value>
+  </data>
+  <data name="StartupRuleModeDesc.Text" xml:space="preserve">
+    <value>使用全部已启用规则，或选择仅在自动启动时使用的规则子集。</value>
+  </data>
+  <data name="StartupRuleSelectionHint.Text" xml:space="preserve">
+    <value>已禁用的规则不可选择。</value>
+  </data>
+  <data name="ConnectionSection.Text" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectTimeoutDesc.Text" xml:space="preserve">
+    <value>等待代理连接建立的最长时间。</value>
+  </data>
+  <data name="IdleTimeoutDesc.Text" xml:space="preserve">
+    <value>已建立的 TCP 代理连接双向均无数据传输达到该时长后自动断开。</value>
+  </data>
+  <data name="ServerTestHost.Text" xml:space="preserve">
+    <value>服务器测试主机</value>
+  </data>
+  <data name="ServerTestHostDesc.Text" xml:space="preserve">
+    <value>仅在手动测试服务器时使用的目标地址。</value>
+  </data>
+  <data name="ServerTestHostInput.PlaceholderText" xml:space="preserve">
+    <value>example.com</value>
+  </data>
+  <data name="ServerTestPort.Text" xml:space="preserve">
+    <value>服务器测试端口</value>
+  </data>
+  <data name="ServerTestPortDesc.Text" xml:space="preserve">
+    <value>仅供手动服务器测试使用的 TCP 端口。</value>
+  </data>
+  <data name="ServerTestPortInput.AutomationProperties.Name" xml:space="preserve">
+    <value>服务器测试端口</value>
+  </data>
+  <data name="StartupRules_AllEnabled" xml:space="preserve">
+    <value>全部已启用规则</value>
+  </data>
+  <data name="StartupRules_Selected" xml:space="preserve">
+    <value>自定义已启用规则</value>
+  </data>
+  <data name="Startup_AdminTitle" xml:space="preserve">
+    <value>需要管理员权限</value>
+  </data>
+  <data name="Startup_AdminMessage" xml:space="preserve">
+    <value>Windows 将确认一次权限，用于创建提升权限的登录任务。以后自动启动会直接获得管理员权限，不再重复提示。</value>
+  </data>
+  <data name="Startup_ConfigureButton" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Startup_EnabledStatus" xml:space="preserve">
+    <value>已启用自动启动。</value>
+  </data>
+  <data name="Startup_DisabledStatus" xml:space="preserve">
+    <value>已关闭自动启动。</value>
+  </data>
+  <data name="Startup_UacCanceled" xml:space="preserve">
+    <value>已取消管理员权限请求。</value>
+  </data>
+  <data name="Startup_ConfigureFailed" xml:space="preserve">
+    <value>无法设置自动启动。当前 Windows 账户必须属于管理员。</value>
+  </data>
+  <data name="Startup_SelectRuleRequired" xml:space="preserve">
+    <value>请至少选择一条已启用的启动规则。</value>
+  </data>
+  <data name="Startup_NeedsRepair" xml:space="preserve">
+    <value>自动启动项指向了其他程序位置。请先关闭再重新开启以修复。</value>
+  </data>
+  <data name="Startup_StateUnavailable" xml:space="preserve">
+    <value>暂时无法读取 Windows 启动项状态，其他设置仍可正常使用。</value>
+  </data>
+  <data name="Startup_AdminMissing" xml:space="preserve">
+    <value>缺少管理员权限，未能自动启动过滤。</value>
+  </data>
+  <data name="Startup_FilteringFailed" xml:space="preserve">
+    <value>无法自动启动过滤。详细信息请查看日志。</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>打开 AppTun</value>
+  </data>
+  <data name="Tray_Start" xml:space="preserve">
+    <value>启动过滤</value>
+  </data>
+  <data name="Tray_Stop" xml:space="preserve">
+    <value>停止过滤</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Tray_ToolTip" xml:space="preserve">
+    <value>AppTun</value>
+  </data>
+  <data name="Tray_StartupFailed" xml:space="preserve">
+    <value>自动启动过滤失败。请打开 AppTun 查看详情。</value>
+  </data>
+  <data name="StartupRetryCount.Text" xml:space="preserve">
+    <value>失败后重试次数</value>
+  </data>
+  <data name="StartupRetryCountDesc.Text" xml:space="preserve">
+    <value>仅用于开机自动启动过滤；首次失败后最多重试 0–10 次。</value>
+  </data>
+  <data name="SettingsVM_StartupRetryCount" xml:space="preserve">
+    <value>开机启动重试次数</value>
+  </data>
+  <data name="MainVM_EnabledRulesTitle" xml:space="preserve">
+    <value>当前启用规则</value>
+  </data>
+  <data name="MainVM_ActiveRulesTitle" xml:space="preserve">
+    <value>本次应用规则</value>
+  </data>
+  <data name="MainVM_RuleCount" xml:space="preserve">
+    <value>{0} 条</value>
+  </data>
+  <data name="MainVM_NoEnabledRules" xml:space="preserve">
+    <value>尚未启用规则</value>
+  </data>
+  <data name="MainVM_MoreRules" xml:space="preserve">
+    <value>+{0} 条</value>
+  </data>
+  <data name="ProxyTerminalTitle.Text" xml:space="preserve">
+    <value>使用代理开启终端</value>
+  </data>
+  <data name="Startup_Attempting" xml:space="preserve">
+    <value>开机启动：正在尝试 {0}/{1}</value>
+  </data>
+  <data name="Startup_AttemptSucceeded" xml:space="preserve">
+    <value>开机启动已在第 {0}/{1} 次尝试后成功。</value>
+  </data>
+  <data name="Startup_RetryScheduled" xml:space="preserve">
+    <value>启动失败，将在 {0} 秒后重试（下一次 {1}/{2}）。</value>
+  </data>
+  <data name="Startup_AttemptsExhausted" xml:space="preserve">
+    <value>开机启动过滤失败，已完成 {0} 次尝试。详细信息请查看日志。</value>
+  </data>
+  <data name="Startup_RuleSelectionNeedsAttention" xml:space="preserve">
+    <value>开机启动未执行：自定义启动规则已失效，请在设置中重新选择。</value>
+  </data>
+  <data name="SettingsVM_ImportStartupImpact" xml:space="preserve">
+    <value>开机启动自定义规则：将保留 {0}/{1} 条</value>
+  </data>
+  <data name="SettingsVM_ImportSuccessStartupAttention" xml:space="preserve">
+    <value>配置已导入。开机启动的自定义规则已失效，请重新选择后保存。</value>
+  </data>
+  <data name="SettingsVM_ImportSuccessStartupReconcileFailed" xml:space="preserve">
+    <value>配置已导入，但未能更新开机启动规则。请检查设置和日志。</value>
+  </data>
+  <data name="SettingsVM_ImportPostCommitFailure" xml:space="preserve">
+    <value>配置已写入，但后续界面刷新未完成。请重新打开设置并查看日志。</value>
+  </data>
+</root>

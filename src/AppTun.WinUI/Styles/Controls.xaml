@@ -1,0 +1,163 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Thickness x:Key="PageContentPadding">24</Thickness>
+    <Style x:Key="PageTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+    </Style>
+    <Style x:Key="SectionTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+        <Setter Property="Margin" Value="4,2,4,8" />
+    </Style>
+    <Style x:Key="PrimaryTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+    </Style>
+    <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource SecondaryTextBrush}" />
+    </Style>
+    <Style x:Key="TertiaryTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource TertiaryTextBrush}" />
+    </Style>
+    <Style x:Key="DisabledTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource DisabledTextBrush}" />
+    </Style>
+    <Style x:Key="PrimaryMetadataTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="SecondaryMetadataTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="MetricCaptionStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+    </Style>
+    <Style x:Key="MetricValueStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="SummaryValueStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PrimaryTextBrush}" />
+    </Style>
+    <Style x:Key="MetricCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="18" />
+    </Style>
+    <Style x:Key="CompactCardStyle" TargetType="Border" BasedOn="{StaticResource MetricCardStyle}">
+        <Setter Property="Padding" Value="16,13" />
+    </Style>
+    <Style x:Key="InsetCardStyle" TargetType="Border" BasedOn="{StaticResource MetricCardStyle}">
+        <Setter Property="Background" Value="{ThemeResource ElevatedCardBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style x:Key="StatusPillStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ContentBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="SuccessStatusPillStyle" TargetType="Border" BasedOn="{StaticResource StatusPillStyle}">
+        <Setter Property="Background" Value="{ThemeResource SuccessBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SuccessBrush}" />
+    </Style>
+    <Style x:Key="NeutralStatusPillStyle" TargetType="Border" BasedOn="{StaticResource StatusPillStyle}">
+        <Setter Property="Background" Value="{ThemeResource DisabledStateBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DisabledStateBrush}" />
+    </Style>
+    <Style x:Key="ProgressStatusPillStyle" TargetType="Border" BasedOn="{StaticResource StatusPillStyle}">
+        <Setter Property="Background" Value="{ThemeResource SelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentBrush}" />
+    </Style>
+    <Style x:Key="WarningStatusPillStyle" TargetType="Border" BasedOn="{StaticResource StatusPillStyle}">
+        <Setter Property="Background" Value="{ThemeResource WarningBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource WarningBrush}" />
+    </Style>
+    <Style x:Key="ErrorStatusPillStyle" TargetType="Border" BasedOn="{StaticResource StatusPillStyle}">
+        <Setter Property="Background" Value="{ThemeResource ErrorBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ErrorBrush}" />
+    </Style>
+    <Style x:Key="CompactSuccessStatusPillStyle" TargetType="Border" BasedOn="{StaticResource SuccessStatusPillStyle}">
+        <Setter Property="MinWidth" Value="108" />
+    </Style>
+    <Style x:Key="CompactNeutralStatusPillStyle" TargetType="Border" BasedOn="{StaticResource NeutralStatusPillStyle}">
+        <Setter Property="MinWidth" Value="108" />
+    </Style>
+    <Style x:Key="CompactHealthSuccessStyle" TargetType="Border" BasedOn="{StaticResource SuccessStatusPillStyle}">
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="CompactHealthWarningStyle" TargetType="Border" BasedOn="{StaticResource WarningStatusPillStyle}">
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="CompactHealthErrorStyle" TargetType="Border" BasedOn="{StaticResource ErrorStatusPillStyle}">
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="SuccessStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SuccessBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="NeutralStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource DisabledStateBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="WarningStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource WarningBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="ErrorStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource ErrorBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="SettingsGroupStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style x:Key="SettingsRowStyle" TargetType="Grid">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="ColumnSpacing" Value="16" />
+        <Setter Property="Padding" Value="4,3" />
+    </Style>
+    <Style x:Key="LogSurfaceStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style x:Key="DangerButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{ThemeResource ErrorBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ErrorBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ErrorBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="CompactIconButtonStyle" TargetType="Button">
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+</ResourceDictionary>

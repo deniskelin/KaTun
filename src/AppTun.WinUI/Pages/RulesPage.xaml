@@ -1,0 +1,228 @@
+<Page
+    x:Class="AppTun.WinUI.Pages.RulesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:AppTun.WinUI.Converters">
+    <Page.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
+    <Grid Padding="{StaticResource PageContentPadding}" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Uid="RulesPage_Title" Style="{StaticResource PageTitleTextStyle}" />
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{Binding Summary}" />
+            </StackPanel>
+            <Button
+                x:Uid="AddRuleButton"
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                Command="{Binding AddCommand}"
+                Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Add" />
+                    <TextBlock x:Uid="AddRuleButton_Content" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource LogSurfaceStyle}">
+            <Grid>
+                <ListView
+                    x:Name="RulesList"
+                    HorizontalContentAlignment="Stretch"
+                    IsMultiSelectCheckBoxEnabled="True"
+                    ItemsSource="{Binding Items}"
+                    SelectionChanged="OnSelectionChanged"
+                    SelectionMode="Multiple"
+                    Visibility="{Binding HasRules, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <ListView.Header>
+                        <Grid Padding="10,7" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Uid="RuleHeader"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SecondaryTextStyle}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button
+                                    x:Uid="SelectAllButton"
+                                    Click="OnSelectAll" />
+                                <Button
+                                    x:Uid="ClearSelectionButton"
+                                    Click="OnClearSelection" />
+                            </StackPanel>
+                        </Grid>
+                    </ListView.Header>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid MinHeight="64" Padding="0,7,8,7" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" MinWidth="160" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border
+                                    x:Uid="EnabledRule"
+                                    Width="4"
+                                    Margin="0,-7,0,-7"
+                                    Background="{ThemeResource SuccessBrush}"
+                                    Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                <Border
+                                    x:Uid="DisabledRule"
+                                    Width="4"
+                                    Margin="0,-7,0,-7"
+                                    Background="{ThemeResource DisabledStateBrush}"
+                                    Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Style="{StaticResource PrimaryMetadataTextStyle}" Text="{Binding Name}" />
+                                    <TextBlock
+                                        Style="{StaticResource SecondaryMetadataTextStyle}"
+                                        Text="{Binding Kind}" />
+                                    <TextBlock
+                                        Style="{StaticResource SecondaryMetadataTextStyle}"
+                                        Text="{Binding Target}"
+                                        ToolTipService.ToolTip="{Binding Target}" />
+                                </StackPanel>
+                                <Border
+                                    x:Uid="RuleStatusEnabled"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CompactSuccessStatusPillStyle}"
+                                    Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon
+                                            x:Uid="EnabledIcon"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource SuccessBrush}"
+                                            Glyph="&#xE73E;" />
+                                        <TextBlock x:Uid="EnabledText" Style="{StaticResource SuccessStatusTextStyle}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border
+                                    x:Uid="RuleStatusDisabled"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CompactNeutralStatusPillStyle}"
+                                    Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon
+                                            x:Uid="DisabledIcon"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource DisabledStateBrush}"
+                                            Glyph="&#xE711;" />
+                                        <TextBlock x:Uid="DisabledText" Style="{StaticResource NeutralStatusTextStyle}" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock x:Uid="HealthLabel" Style="{StaticResource SecondaryTextStyle}" />
+                                    <Grid Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <Border
+                                            Style="{StaticResource CompactHealthSuccessStyle}"
+                                            Visibility="{Binding IsHealthy, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <FontIcon FontSize="10" Foreground="{ThemeResource SuccessBrush}" Glyph="&#xE73E;" />
+                                                <TextBlock FontSize="12" Style="{StaticResource SuccessStatusTextStyle}" Text="{Binding HealthStatus}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border
+                                            Style="{StaticResource CompactHealthWarningStyle}"
+                                            Visibility="{Binding HasHealthWarning, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <FontIcon FontSize="10" Foreground="{ThemeResource WarningBrush}" Glyph="&#xE171;" />
+                                                <TextBlock FontSize="12" Style="{StaticResource WarningStatusTextStyle}" Text="{Binding HealthStatus}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border
+                                            Style="{StaticResource CompactHealthErrorStyle}"
+                                            Visibility="{Binding HasHealthError, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <FontIcon FontSize="10" Foreground="{ThemeResource ErrorBrush}" Glyph="&#xE711;" />
+                                                <TextBlock FontSize="12" Style="{StaticResource ErrorStatusTextStyle}" Text="{Binding HealthStatus}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Opacity="0.55"
+                                        Spacing="4"
+                                        Visibility="{Binding Enabled, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                                        <FontIcon FontSize="9" Foreground="{ThemeResource DisabledStateBrush}" Glyph="&#xE73E;" />
+                                        <TextBlock FontSize="11" Foreground="{ThemeResource DisabledStateBrush}" Text="{Binding HealthStatus}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10"
+                    Visibility="{Binding HasRules, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                    <FontIcon FontSize="28" Glyph="&#xE8FD;" Foreground="{ThemeResource SecondaryTextBrush}" />
+                    <TextBlock
+                        x:Uid="NoRules"
+                        HorizontalAlignment="Center"
+                        FontWeight="SemiBold" />
+                    <TextBlock
+                        x:Uid="NoRulesHint"
+                        MaxWidth="360"
+                        Style="{StaticResource SecondaryTextStyle}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                VerticalAlignment="Center"
+                AutomationProperties.HelpText="{Binding EditHelpText}"
+                Style="{StaticResource SecondaryTextStyle}"
+                Text="{Binding EditabilityHint}" />
+            <Grid
+                Grid.Row="1"
+                Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="SemiBold"
+                    Text="{Binding SelectionSummary}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button x:Uid="EnableSelectedButton" Command="{Binding EnableCommand}" />
+                    <Button x:Uid="DisableSelectedButton" Command="{Binding DisableCommand}" />
+                    <Button
+                        x:Uid="EditButton"
+                        AutomationProperties.HelpText="{Binding EditHelpText}"
+                        Command="{Binding EditCommand}"
+                        ToolTipService.ToolTip="{Binding EditToolTip}" />
+                    <Button
+                        x:Uid="DeleteRuleButton"
+                        Margin="12,0,0,0"
+                        Command="{Binding DeleteCommand}"
+                        Style="{StaticResource DangerButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

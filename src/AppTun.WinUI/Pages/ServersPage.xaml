@@ -1,0 +1,212 @@
+<Page
+    x:Class="AppTun.WinUI.Pages.ServersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AppTun.WinUI.Controls"
+    xmlns:converters="using:AppTun.WinUI.Converters">
+    <Page.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
+    <Grid Padding="{StaticResource PageContentPadding}" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Uid="ServersPage_Title" Style="{StaticResource PageTitleTextStyle}" />
+            </StackPanel>
+            <Button
+                x:Uid="AddServerButton"
+                x:Name="AddServerButton"
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                Click="OnAddServerClick"
+                Command="{Binding AddCommand}"
+                Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Add" />
+                    <TextBlock x:Uid="AddServerButton_Content" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <InfoBar
+            Grid.Row="1"
+            IsClosable="True"
+            IsOpen="{Binding StatusOpen, Mode=TwoWay}"
+            Message="{Binding StatusMessage}"
+            Severity="{Binding StatusSeverity}" />
+
+        <Grid x:Name="ContentLayout" Grid.Row="2" ColumnSpacing="14" RowSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListColumn" Width="260" MinWidth="0" />
+                <ColumnDefinition x:Name="EditorColumn" Width="*" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition x:Name="EditorRow" Height="0" />
+            </Grid.RowDefinitions>
+
+            <Border x:Name="ServerListSurface" Style="{StaticResource LogSurfaceStyle}">
+                <Grid>
+                    <ListView
+                        x:Name="ServerList"
+                        HorizontalContentAlignment="Stretch"
+                        IsItemClickEnabled="True"
+                        ItemClick="OnServerItemClick"
+                        ItemsSource="{Binding Items}"
+                        KeyDown="OnServerListKeyDown"
+                        SelectedItem="{Binding SelectedServer, Mode=OneWay}"
+                        SelectionChanged="OnServerSelectionChanged"
+                        SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="8,6" Spacing="2">
+                                    <TextBlock
+                                        Style="{StaticResource PrimaryMetadataTextStyle}"
+                                        Text="{Binding Name}"
+                                        ToolTipService.ToolTip="{Binding Name}" />
+                                    <TextBlock Style="{StaticResource SecondaryMetadataTextStyle}" Text="{Binding Protocol}" />
+                                    <TextBlock
+                                        Style="{StaticResource SecondaryMetadataTextStyle}"
+                                        Text="{Binding Endpoint}"
+                                        ToolTipService.ToolTip="{Binding Endpoint}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8"
+                        Visibility="{Binding HasServers, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                        <FontIcon FontSize="28" Glyph="&#xE968;" Foreground="{ThemeResource SecondaryTextBrush}" />
+                        <TextBlock x:Uid="NoServers" FontWeight="SemiBold" />
+                        <TextBlock x:Uid="NoServersHint" Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer
+                x:Name="EditorSurface"
+                Grid.Column="1"
+                HorizontalContentAlignment="Stretch"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource SettingsGroupStyle}">
+                    <StackPanel Spacing="12">
+                        <Button
+                            x:Uid="BackToServersButton"
+                            x:Name="BackToServersButton"
+                            HorizontalAlignment="Left"
+                            Click="OnBackToServers"
+                            Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <SymbolIcon Symbol="Back" />
+                                <TextBlock x:Uid="BackToServersButton_Content" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Uid="SelectedServer" Style="{StaticResource SectionTitleTextStyle}" />
+                        <TextBlock
+                            x:Uid="UnsavedChanges"
+                            Foreground="{ThemeResource WarningBrush}"
+                            Visibility="{Binding IsDirty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <TextBox
+                            x:Uid="ServerName"
+                            IsEnabled="{Binding IsEditable}"
+                            MaxLength="64"
+                            Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <controls:ScrollSafeComboBox
+                            x:Uid="ServerProtocol"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding IsEditable}"
+                            ItemsSource="{Binding Protocols}"
+                            SelectedItem="{Binding SelectedProtocol, Mode=TwoWay}" />
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Uid="ServerHost"
+                                IsEnabled="{Binding IsEditable}"
+                                Text="{Binding Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <NumberBox
+                                x:Uid="ServerPort"
+                                Grid.Column="1"
+                                IsEnabled="{Binding IsEditable}"
+                                Maximum="65535"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Hidden"
+                                Value="{Binding Port, Mode=TwoWay}" />
+                        </Grid>
+                        <ToggleSwitch
+                            x:Uid="ServerAuth"
+                            IsEnabled="{Binding IsEditable}"
+                            IsOn="{Binding AuthenticationEnabled, Mode=TwoWay}" />
+                        <TextBox
+                            x:Uid="ServerUsername"
+                            IsEnabled="{Binding AuthenticationFieldsEnabled}"
+                            Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <PasswordBox
+                            x:Uid="ServerPassword"
+                            IsEnabled="{Binding AuthenticationFieldsEnabled}"
+                            Password="{Binding Password, Mode=TwoWay}"
+                            PasswordRevealMode="Peek" />
+                        <TextBox
+                            x:Uid="ServerNotes"
+                            AcceptsReturn="True"
+                            IsEnabled="{Binding IsEditable}"
+                            MaxLength="1024"
+                            Text="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            TextWrapping="Wrap" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ProgressRing
+                                    x:Uid="TestingProgress"
+                                    Width="20"
+                                    Height="20"
+                                    IsActive="{Binding IsTesting}"
+                                    Visibility="{Binding IsTesting, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                <Button
+                                    x:Uid="TestServerButton"
+                                    AutomationProperties.Name="{Binding TestButtonText}"
+                                    Command="{Binding TestCommand}"
+                                    Content="{Binding TestButtonText}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button
+                                    x:Uid="DeleteButton"
+                                    Command="{Binding DeleteCommand}"
+                                    Style="{StaticResource DangerButtonStyle}" />
+                                <Button x:Uid="DiscardButton" Command="{Binding DiscardCommand}" />
+                                <Button x:Uid="SaveButton" Command="{Binding SaveCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <InfoBar
+                            x:Name="TestResultInfoBar"
+                            AutomationProperties.Name="{Binding TestAccessibleText}"
+                            IsClosable="False"
+                            IsOpen="{Binding IsTestStatusVisible}"
+                            Message="{Binding TestMessage}"
+                            Severity="{Binding TestSeverity}"
+                            Title="{Binding TestTitle}" />
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

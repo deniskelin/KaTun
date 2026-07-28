@@ -1,0 +1,73 @@
+# AppTun.WinUI
+
+`AppTun.WinUI` is the unpackaged WinUI 3 desktop application and composition root. It targets `net8.0-windows10.0.19041.0`, runs as `win-x64`, uses Windows App SDK `2.2.0`, and references [AppTun.Core](../AppTun.Core/README.md).
+
+## Responsibilities and internal modules
+
+| Path | Responsibility |
+|---|---|
+| `App.xaml(.cs)` | Applies the saved language before resource initialization, handles elevated helper commands, enforces one instance and launches the window |
+| `AppServices.cs` | Detects green/installed paths and creates all Core, startup and logging services |
+| `MainWindow.xaml(.cs)` | Navigation shell, theme/title bar, tray behavior, automatic start and awaited shutdown |
+| `Pages/` | Page lifecycle, selection and viewport plumbing |
+| `ViewModels/` | UI state, commands and orchestration against service contracts |
+| `Dialogs/` | Rule editing and validation UI |
+| `Services/` | Dialogs, clipboard, pickers, privilege restart, task scheduler, startup preferences, single instance, tray and localization |
+| `Infrastructure/` | UI dispatcher abstraction |
+| `Controls/`, `Converters/` | Small reusable presentation helpers |
+| `Styles/`, `Themes/` | Shared control styles and semantic theme resources |
+| `Strings/en/`, `Strings/zh-Hans/` | Localized `.resw` resource sets |
+| `Assets/` | Maintained icons and application artwork |
+
+Pages should not acquire driver or persistence dependencies directly. View models use interfaces provided by `AppServices`; UI-thread updates flow through `IUiDispatcher`.
+Page empty states keep their icon, title, and supporting hint visually centered even
+when wrapped supporting text determines the container width.
+
+## Startup and shutdown flow
+
+1. `App` reads the initial configuration and applies the saved language override.
+2. Elevated `--configure-startup` helper invocations update the per-user scheduled task and exit.
+3. The primary process acquires the per-user mutex; later processes signal it to reveal the existing window.
+4. `AppServices` starts monitoring and logging, then `MainWindow` composes pages and the notification-area icon.
+5. `--autostart` hides the window and starts the saved rule scope with bounded retries.
+6. Closing while filtering is active or transitioning hides to the tray. Closing while `Stopped` or `Faulted`, or choosing tray Exit, stops any remaining work and awaits cleanup. Services and pages are disposed only after cleanup succeeds; a failure keeps the UI available for another Exit attempt.
+
+Language changes are saved immediately but take effect after restart. English and Simplified Chinese must expose identical resource keys and format placeholders.
+
+## Configuration and platform dependencies
+
+The UI reads and writes `data/config.json`, `data/startup.json`, and
+`data/window-placement.json` through services. The program root comes from the real
+`AppTun.exe` process path, not the .NET single-file extraction directory. A
+`portable.flag` beside `AppTun.exe` places these files and `logs/app.log` under the
+executable directory; otherwise their root is `%LOCALAPPDATA%\AppTun`. The main config
+includes the manual server-test target shown in Settings; filtering startup does not run
+that test. The optional `APPTUN_NETFILTER_DIR` override is consumed by `AppServices` when
+it constructs the Core SDK adapter.
+
+The elevated sign-in task targets the current executable and verifies its working
+directory. Moving a green edition therefore reports **Needs repair** until the user
+re-enables startup from Settings; an installer upgrade keeps the path stable.
+
+The project depends on Windows App SDK, Task Scheduler COM, Win32 notification-area/window APIs, Windows credential protection through Core, and Windows App SDK file pickers. It has no packaged-AppX deployment.
+
+## Build and run
+
+```powershell
+dotnet build .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
+dotnet run --project .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
+```
+
+Supported product packages are created through `scripts/publish-release.ps1`; direct
+contents of `bin/` are development output and are not a release layout.
+
+## Common changes and risks
+
+- Add visible strings through both `.resw` files and use `x:Uid` or `Loc.GetString`; avoid hard-coded XAML feedback.
+- Keep localized placeholder sets identical and remember that language switching requires restart.
+- Use shared brushes/styles; direct color or opacity changes can break Light, Dark and High Contrast behavior.
+- Keep long-running commands asynchronous, serialized where necessary, cancellable, and routed through the error boundary.
+- Changes to close, tray, startup or elevation paths can strand the driver or terminate before cleanup; verify every exit route.
+- Keep resource and icon content declarations synchronized with the project file.
+
+Return to the [source guide](../README.md), [user-interface guide](../../docs/USER-INTERFACE.md), or [project agent guide](../../AGENT.md).

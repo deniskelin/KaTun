@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+artifacts/
+.ai-work/
+*.user
+*.suo

@@ -1,0 +1,139 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without the leading v
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if ($env:EVENT_NAME -eq 'workflow_dispatch') {
+            $version = $env:INPUT_VERSION
+          } else {
+            $version = $env:REF_NAME.TrimStart('v')
+          }
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$') {
+            throw "Invalid release version: $version"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore AppTun.slnx
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet build AppTun.slnx -c Release --no-restore
+
+      - name: Verify native runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = 'vendor\netfilter\x64'
+          $expected = @{
+            "$directory\nfapi.dll" = 'F0519B24F076F52F12353D955EF89863963B5988130233673F2F4A4445E842CC'
+            "$directory\app_tun_nf.sys" = '4AF6F672119F4F13E33B8914630EEDEA97D299B5C92C2105A4015DD0CA6E933E'
+          }
+          foreach ($item in $expected.GetEnumerator()) {
+            if (-not (Test-Path -LiteralPath $item.Key -PathType Leaf)) {
+              throw "Required native file is missing: $($item.Key)"
+            }
+            $actual = (Get-FileHash -LiteralPath $item.Key -Algorithm SHA256).Hash
+            if ($actual -ne $item.Value) {
+              throw "Hash mismatch for $($item.Key): $actual"
+            }
+          }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --version=6.7.1 --no-progress --yes
+
+      - name: Install Simplified Chinese installer language
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $url = 'https://raw.githubusercontent.com/jrsoftware/issrc/cfdf48923178df4b4f040e038b423aa555a61ffc/Files/Languages/Unofficial/ChineseSimplified.isl'
+          $languageDirectory = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\Languages'
+          $destination = Join-Path $languageDirectory 'ChineseSimplified.isl'
+          New-Item -ItemType Directory -Path $languageDirectory -Force | Out-Null
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $destination
+
+          $expected = '7D544B9BB1D142CFA11F2E5D3CC8ABE2E55F8E066C5124E3772675AA236E1278'
+          $actual = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+          if ($actual -ne $expected) {
+            throw "Hash mismatch for ChineseSimplified.isl: $actual"
+          }
+
+      - name: Build portable and installer packages
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: .\scripts\publish-release.ps1 -Version $env:APP_VERSION -RequireInstaller
+
+      - name: Write checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts\release\AppTun-* -File |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            } |
+            Set-Content artifacts\release\SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppTun-${{ steps.version.outputs.version }}
+          path: |
+            artifacts/release/AppTun-${{ steps.version.outputs.version }}-portable.zip
+            artifacts/release/AppTun-${{ steps.version.outputs.version }}-setup.exe
+            artifacts/release/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          $files = @(
+            "artifacts\release\AppTun-$env:APP_VERSION-portable.zip",
+            "artifacts\release\AppTun-$env:APP_VERSION-setup.exe",
+            'artifacts\release\SHA256SUMS.txt'
+          )
+          gh release create $env:RELEASE_TAG $files --verify-tag --generate-notes --title "AppTun $env:APP_VERSION"

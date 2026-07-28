@@ -1,0 +1,1313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="0" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- MainWindow Navigation -->
+  <data name="Nav_Overview.Content" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Nav_Overview.AutomationProperties.Name" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Nav_Servers.Content" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Nav_Servers.AutomationProperties.Name" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Nav_Servers.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="Nav_Rules.Content" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Nav_Rules.AutomationProperties.Name" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Nav_Logs.Content" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="Nav_Logs.AutomationProperties.Name" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="Nav_Settings.Content" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Nav_Settings.AutomationProperties.Name" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+
+  <!-- MainPage -->
+  <data name="MainPage_Title.Text" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="StatusRunning.AutomationProperties.Name" xml:space="preserve">
+    <value>Service status: Running</value>
+  </data>
+  <data name="StatusChanging.AutomationProperties.Name" xml:space="preserve">
+    <value>Service status is changing</value>
+  </data>
+  <data name="StatusStopped.AutomationProperties.Name" xml:space="preserve">
+    <value>Service status: Stopped</value>
+  </data>
+  <data name="StatusError.AutomationProperties.Name" xml:space="preserve">
+    <value>Service status: Error</value>
+  </data>
+  <data name="OperationInProgress.AutomationProperties.Name" xml:space="preserve">
+    <value>Session operation in progress</value>
+  </data>
+  <data name="DownloadLabel.Text" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="UploadLabel.Text" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="SessionTotal.Text" xml:space="preserve">
+    <value>Session total</value>
+  </data>
+  <data name="SessionLabel.Text" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="Uptime.Text" xml:space="preserve">
+    <value>Uptime</value>
+  </data>
+  <data name="TcpConnections.Text" xml:space="preserve">
+    <value>TCP connections</value>
+  </data>
+  <data name="UdpSessions.Text" xml:space="preserve">
+    <value>UDP sessions</value>
+  </data>
+  <data name="ProxyServerPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Proxy server</value>
+  </data>
+  <data name="CmdButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open CMD with all traffic proxied through selected server</value>
+  </data>
+  <data name="CmdButton_Content.Text" xml:space="preserve">
+    <value>CMD</value>
+  </data>
+  <data name="PowerShellButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open PowerShell with all traffic proxied through selected server</value>
+  </data>
+  <data name="PowerShellButton_Content.Text" xml:space="preserve">
+    <value>PowerShell</value>
+  </data>
+  <data name="ProxyPrinciple.Text" xml:space="preserve">
+    <value>Principle: Proxy is implemented by setting environment variables (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY). Some programs may not follow these environment variables.</value>
+  </data>
+
+  <!-- ServersPage -->
+  <data name="ServersPage_Title.Text" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="AddServerButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Add server</value>
+  </data>
+  <data name="AddServerButton_Content.Text" xml:space="preserve">
+    <value>Add server</value>
+  </data>
+  <data name="NoServers.Text" xml:space="preserve">
+    <value>No servers</value>
+  </data>
+  <data name="NoServersHint.Text" xml:space="preserve">
+    <value>Add a server to get started.</value>
+  </data>
+  <data name="BackToServersButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Back to servers</value>
+  </data>
+  <data name="BackToServersButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Back to servers</value>
+  </data>
+  <data name="BackToServersButton_Content.Text" xml:space="preserve">
+    <value>Back to servers</value>
+  </data>
+  <data name="SelectedServer.Text" xml:space="preserve">
+    <value>Selected server</value>
+  </data>
+  <data name="UnsavedChanges.Text" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="ServerName.Header" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ServerName.AutomationProperties.Name" xml:space="preserve">
+    <value>Server name</value>
+  </data>
+  <data name="ServerProtocol.Header" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="ServerProtocol.AutomationProperties.Name" xml:space="preserve">
+    <value>Server protocol</value>
+  </data>
+  <data name="ServerHost.Header" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="ServerHost.AutomationProperties.Name" xml:space="preserve">
+    <value>Server host</value>
+  </data>
+  <data name="ServerPort.Header" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ServerPort.AutomationProperties.Name" xml:space="preserve">
+    <value>Server port</value>
+  </data>
+  <data name="ServerAuth.Header" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="ServerAuth.AutomationProperties.Name" xml:space="preserve">
+    <value>Proxy authentication</value>
+  </data>
+  <data name="ServerAuth.OffContent" xml:space="preserve">
+    <value>Not used</value>
+  </data>
+  <data name="ServerAuth.OnContent" xml:space="preserve">
+    <value>Username and password</value>
+  </data>
+  <data name="ServerUsername.Header" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="ServerUsername.AutomationProperties.Name" xml:space="preserve">
+    <value>Proxy username</value>
+  </data>
+  <data name="ServerPassword.Header" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ServerPassword.AutomationProperties.Name" xml:space="preserve">
+    <value>Proxy password</value>
+  </data>
+  <data name="ServerNotes.Header" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="ServerNotes.AutomationProperties.Name" xml:space="preserve">
+    <value>Server notes</value>
+  </data>
+  <data name="TestingProgress.AutomationProperties.Name" xml:space="preserve">
+    <value>Testing proxy connection</value>
+  </data>
+  <data name="DeleteButton.Content" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Delete selected server</value>
+  </data>
+  <data name="DiscardButton.Content" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>Save</value>
+  </data>
+
+  <!-- RulesPage -->
+  <data name="RulesPage_Title.Text" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="AddRuleButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="AddRuleButton_Content.Text" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="RuleHeader.Text" xml:space="preserve">
+    <value>Rule, enabled state, and health</value>
+  </data>
+  <data name="SelectAllButton.Content" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="SelectAllButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Select all rules</value>
+  </data>
+  <data name="SelectAllButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Select all rules</value>
+  </data>
+  <data name="ClearSelectionButton.Content" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="ClearSelectionButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Clear rule selection</value>
+  </data>
+  <data name="ClearSelectionButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Clear rule selection</value>
+  </data>
+  <data name="EnabledRule.AutomationProperties.Name" xml:space="preserve">
+    <value>Enabled rule</value>
+  </data>
+  <data name="DisabledRule.AutomationProperties.Name" xml:space="preserve">
+    <value>Disabled rule</value>
+  </data>
+  <data name="RuleStatusEnabled.AutomationProperties.Name" xml:space="preserve">
+    <value>Rule status: Enabled</value>
+  </data>
+  <data name="EnabledIcon.AutomationProperties.Name" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="EnabledText.Text" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="RuleStatusDisabled.AutomationProperties.Name" xml:space="preserve">
+    <value>Rule status: Disabled</value>
+  </data>
+  <data name="DisabledIcon.AutomationProperties.Name" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="DisabledText.Text" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="HealthLabel.Text" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="NoRules.Text" xml:space="preserve">
+    <value>No rules yet</value>
+  </data>
+  <data name="NoRulesHint.Text" xml:space="preserve">
+    <value>Add a rule, then choose one or more applications, folders, or regular expressions.</value>
+  </data>
+  <data name="EnableSelectedButton.Content" xml:space="preserve">
+    <value>Enable selected</value>
+  </data>
+  <data name="DisableSelectedButton.Content" xml:space="preserve">
+    <value>Disable selected</value>
+  </data>
+  <data name="EditButton.Content" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Edit selected rule</value>
+  </data>
+  <data name="DeleteRuleButton.Content" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteRuleButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Delete selected rules</value>
+  </data>
+
+  <!-- LogsPage -->
+  <data name="LogsPage_Title.Text" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="ExpertModeToggle.Content" xml:space="preserve">
+    <value>Expert mode</value>
+  </data>
+  <data name="ExpertModeToggle.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Show all messages including connection details</value>
+  </data>
+  <data name="CopyAllMenu.Text" xml:space="preserve">
+    <value>Copy all</value>
+  </data>
+  <data name="ClearMenu.Text" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="NoLogEntries.Text" xml:space="preserve">
+    <value>No log entries</value>
+  </data>
+  <data name="NoLogEntriesHint.Text" xml:space="preserve">
+    <value>Runtime messages will appear here automatically.</value>
+  </data>
+  <data name="FollowHint.Text" xml:space="preserve">
+    <value>New entries follow only while the view is already at the bottom.</value>
+  </data>
+  <data name="ClearButton.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="CopyAllButton.Content" xml:space="preserve">
+    <value>Copy all</value>
+  </data>
+  <data name="ExportButton.Content" xml:space="preserve">
+    <value>Export</value>
+  </data>
+
+  <!-- SettingsPage -->
+  <data name="SettingsPage_Title.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="AppearanceSection.Text" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="ColorMode.Text" xml:space="preserve">
+    <value>Color mode</value>
+  </data>
+  <data name="ColorModeDesc.Text" xml:space="preserve">
+    <value>Light, dark, or the Windows preference</value>
+  </data>
+  <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>Color mode</value>
+  </data>
+  <data name="Language.Text" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageHint.Text" xml:space="preserve">
+    <value>Restart required to apply language changes</value>
+  </data>
+  <data name="LanguageSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Language_FollowSystem" xml:space="preserve">
+    <value>Follow system</value>
+  </data>
+  <data name="SettingsVM_LanguageRestartRequired" xml:space="preserve">
+    <value>Language changes will take effect after restarting AppTun.</value>
+  </data>
+  <data name="SettingsVM_LanguageSaveFailed" xml:space="preserve">
+    <value>The language preference could not be saved: {0}</value>
+  </data>
+  <data name="DnsUdpSection.Text" xml:space="preserve">
+    <value>DNS and UDP</value>
+  </data>
+  <data name="DnsProvider.Text" xml:space="preserve">
+    <value>DNS provider</value>
+  </data>
+  <data name="DnsProviderSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>DNS provider</value>
+  </data>
+  <data name="Socks5DnsRoute.Text" xml:space="preserve">
+    <value>SOCKS5 DNS route</value>
+  </data>
+  <data name="Socks5DnsRouteSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>SOCKS5 DNS route</value>
+  </data>
+  <data name="HttpConnectUdp.Text" xml:space="preserve">
+    <value>HTTP CONNECT UDP</value>
+  </data>
+  <data name="HttpConnectUdpSelector.AutomationProperties.Name" xml:space="preserve">
+    <value>HTTP CONNECT UDP policy</value>
+  </data>
+  <data name="Socks5UdpPolicy.Text" xml:space="preserve">
+    <value>SOCKS5 UDP policy</value>
+  </data>
+  <data name="Socks5UdpPolicySelector.AutomationProperties.Name" xml:space="preserve">
+    <value>SOCKS5 UDP policy</value>
+  </data>
+  <data name="CustomDns.Text" xml:space="preserve">
+    <value>Custom DNS servers</value>
+  </data>
+  <data name="CustomDnsHint.Text" xml:space="preserve">
+    <value>Comma-separated IP addresses</value>
+  </data>
+  <data name="CustomDnsInput.AutomationProperties.Name" xml:space="preserve">
+    <value>Custom DNS servers</value>
+  </data>
+  <data name="ConnectTimeout.Text" xml:space="preserve">
+    <value>Connect timeout (seconds)</value>
+  </data>
+  <data name="IdleTimeout.Text" xml:space="preserve">
+    <value>Idle timeout (seconds)</value>
+  </data>
+  <data name="PortableHint.Text" xml:space="preserve">
+    <value>Exports contain readable proxy credentials. Store them securely. Appearance and Windows startup state are not exported.</value>
+  </data>
+  <data name="SettingsImportButton.Content" xml:space="preserve">
+    <value>Import...</value>
+  </data>
+  <data name="SettingsExportButton.Content" xml:space="preserve">
+    <value>Export...</value>
+  </data>
+  <data name="SaveSettingsButton.Content" xml:space="preserve">
+    <value>Save settings</value>
+  </data>
+
+  <!-- RuleEditorDialog -->
+  <data name="RuleEditorDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RuleEditorDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="GeneralSection.Text" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="RuleNameBox.Header" xml:space="preserve">
+    <value>Rule name</value>
+  </data>
+  <data name="RuleNameBox.PlaceholderText" xml:space="preserve">
+    <value>A unique rule name</value>
+  </data>
+  <data name="RuleNameBox.AutomationProperties.Name" xml:space="preserve">
+    <value>Rule name</value>
+  </data>
+  <data name="ServerBox.Header" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ServerBox.AutomationProperties.Name" xml:space="preserve">
+    <value>Server used by this rule</value>
+  </data>
+  <data name="EnabledSwitch.Header" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="EnabledSwitch.OffContent" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="EnabledSwitch.OnContent" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="EnabledSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>Rule enabled state</value>
+  </data>
+  <data name="MatchConditionsSection.Text" xml:space="preserve">
+    <value>Match conditions</value>
+  </data>
+  <data name="MatchConditionDesc.Text" xml:space="preserve">
+    <value>Applications matching any condition below use this server (OR).</value>
+  </data>
+  <data name="AddExecutableButton.Content" xml:space="preserve">
+    <value>Add executable</value>
+  </data>
+  <data name="AddExecutableButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Add executable matcher</value>
+  </data>
+  <data name="AddExecutableButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add one or more executable files</value>
+  </data>
+  <data name="AddDirectoryButton.Content" xml:space="preserve">
+    <value>Add directory</value>
+  </data>
+  <data name="AddDirectoryButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Add directory matcher</value>
+  </data>
+  <data name="AddDirectoryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add a recursive directory</value>
+  </data>
+  <data name="AddRegexButton.Content" xml:space="preserve">
+    <value>Add regular expression</value>
+  </data>
+  <data name="AddRegexButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Add regular expression matcher</value>
+  </data>
+  <data name="AddRegexButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Add a full-path regular expression</value>
+  </data>
+  <data name="MatchersHint.Text" xml:space="preserve">
+    <value>Add one or more applications, folders, or regular expressions.</value>
+  </data>
+  <data name="RemoveMatcherButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Remove matcher</value>
+  </data>
+  <data name="RemoveMatcherButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove matcher</value>
+  </data>
+  <data name="RefreshRegexButton.Content" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="RefreshRegexButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh regular expression matches</value>
+  </data>
+  <data name="RefreshRegexButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh matches for this regular expression</value>
+  </data>
+  <data name="CurrentMatchesSection.Text" xml:space="preserve">
+    <value>Current matches</value>
+  </data>
+  <data name="CurrentMatchesDesc.Text" xml:space="preserve">
+    <value>Combined, deduplicated preview across all matchers.</value>
+  </data>
+  <data name="RefreshPreviewButton.Content" xml:space="preserve">
+    <value>Refresh preview</value>
+  </data>
+  <data name="RefreshPreviewButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh current matches</value>
+  </data>
+  <data name="RefreshPreviewButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh currently running application matches</value>
+  </data>
+
+  <!-- MainViewModel C# strings -->
+  <data name="MainVM_StatusStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="MainVM_StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="MainVM_StatusStarting" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="MainVM_StatusStopping" xml:space="preserve">
+    <value>Stopping</value>
+  </data>
+  <data name="MainVM_StatusCleaningDriver" xml:space="preserve">
+    <value>Cleaning driver</value>
+  </data>
+  <data name="MainVM_StatusError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="MainVM_ActionStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="MainVM_ActionStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="MainVM_ActionRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="MainVM_ActionStarting" xml:space="preserve">
+    <value>Starting...</value>
+  </data>
+  <data name="MainVM_ActionStopping" xml:space="preserve">
+    <value>Stopping...</value>
+  </data>
+  <data name="MainVM_ActionCleaning" xml:space="preserve">
+    <value>Cleaning driver...</value>
+  </data>
+  <data name="MainVM_TooltipStart" xml:space="preserve">
+    <value>Start packet filtering</value>
+  </data>
+  <data name="MainVM_TooltipStop" xml:space="preserve">
+    <value>Stop packet filtering</value>
+  </data>
+  <data name="MainVM_TooltipRetry" xml:space="preserve">
+    <value>Retry packet filtering</value>
+  </data>
+  <data name="MainVM_TooltipStarting" xml:space="preserve">
+    <value>Starting packet filtering</value>
+  </data>
+  <data name="MainVM_TooltipStopping" xml:space="preserve">
+    <value>Stopping packet filtering</value>
+  </data>
+  <data name="MainVM_AdminRequired" xml:space="preserve">
+    <value>Administrator permission required</value>
+  </data>
+  <data name="MainVM_AdminRequiredMessage" xml:space="preserve">
+    <value>Packet filtering installs and controls the AppTun network driver. Restart AppTun as administrator to continue.</value>
+  </data>
+  <data name="MainVM_RestartAsAdmin" xml:space="preserve">
+    <value>Restart as administrator</value>
+  </data>
+  <data name="MainVM_StartFailed" xml:space="preserve">
+    <value>Start failed</value>
+  </data>
+  <data name="MainVM_StopFailed" xml:space="preserve">
+    <value>Stop failed</value>
+  </data>
+  <data name="MainVM_StartingFiltering" xml:space="preserve">
+    <value>Starting packet filtering...</value>
+  </data>
+  <data name="MainVM_StoppingFiltering" xml:space="preserve">
+    <value>Stopping packet filtering...</value>
+  </data>
+  <data name="MainVM_NoServerSelected" xml:space="preserve">
+    <value>No server selected</value>
+  </data>
+  <data name="MainVM_ProxyUrlError" xml:space="preserve">
+    <value>Could not build proxy URL from server settings.</value>
+  </data>
+  <data name="MainVM_ShellOpened" xml:space="preserve">
+    <value>Global Proxy {0} opened with {1} proxy '{2}'</value>
+  </data>
+
+  <!-- ServersViewModel C# strings -->
+  <data name="ServersVM_Testing" xml:space="preserve">
+    <value>Testing...</value>
+  </data>
+  <data name="TestServerButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Test this server using the current unsaved fields</value>
+  </data>
+  <data name="ServersVM_TestProxy" xml:space="preserve">
+    <value>Test Proxy</value>
+  </data>
+  <data name="ServersVM_TestingConnection" xml:space="preserve">
+    <value>Testing proxy connection</value>
+  </data>
+  <data name="ServersVM_TestSuccess" xml:space="preserve">
+    <value>Proxy connection successful</value>
+  </data>
+  <data name="ServersVM_TestTimeout" xml:space="preserve">
+    <value>Connection timed out</value>
+  </data>
+  <data name="ServersVM_TestCanceled" xml:space="preserve">
+    <value>Proxy test canceled</value>
+  </data>
+  <data name="ServersVM_TestFailed" xml:space="preserve">
+    <value>Proxy connection failed</value>
+  </data>
+  <data name="ServersVM_ServerSaved" xml:space="preserve">
+    <value>Server saved.</value>
+  </data>
+  <data name="ServersVM_ServerDeleted" xml:space="preserve">
+    <value>Server deleted.</value>
+  </data>
+  <data name="ServersVM_ChangesDiscarded" xml:space="preserve">
+    <value>Changes discarded.</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesSelect" xml:space="preserve">
+    <value>Save or discard the current changes before selecting another server.</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesBack" xml:space="preserve">
+    <value>Save or discard the current changes before returning to the server list.</value>
+  </data>
+  <data name="ServersVM_UnsavedChangesSwitch" xml:space="preserve">
+    <value>This server has unsaved changes. Save or discard them before switching.</value>
+  </data>
+  <data name="ServersVM_DeleteTitle" xml:space="preserve">
+    <value>Delete server?</value>
+  </data>
+  <data name="ServersVM_DeleteMessage" xml:space="preserve">
+    <value>Delete "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="ServersVM_DeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ServersVM_ServerInUse" xml:space="preserve">
+    <value>This server is used by {0} rule(s): {1}. Assign those rules to another server before deleting it.</value>
+  </data>
+  <data name="ServersVM_NewServer" xml:space="preserve">
+    <value>New server</value>
+  </data>
+  <data name="ServersVM_NewServerN" xml:space="preserve">
+    <value>New server {0}</value>
+  </data>
+  <data name="ServersVM_PortValidation" xml:space="preserve">
+    <value>Proxy port must be a whole number between 1 and 65535.</value>
+  </data>
+  <data name="ServersVM_AuthFailed" xml:space="preserve">
+    <value>Authentication failed</value>
+  </data>
+  <data name="ServersVM_CheckSettings" xml:space="preserve">
+    <value>Check server settings</value>
+  </data>
+  <data name="ServersVM_Unreachable" xml:space="preserve">
+    <value>Unable to reach proxy server</value>
+  </data>
+  <data name="ServersVM_ConnectionRefused" xml:space="preserve">
+    <value>The server refused the connection. Verify the host and port.</value>
+  </data>
+  <data name="ServersVM_CurrentlyUnreachable" xml:space="preserve">
+    <value>The server is currently unreachable.</value>
+  </data>
+  <data name="ServersVM_TimeoutMessage" xml:space="preserve">
+    <value>The server did not respond before the timeout.</value>
+  </data>
+
+  <!-- RulesViewModel C# strings -->
+  <data name="RulesVM_ZeroRules" xml:space="preserve">
+    <value>0 rules</value>
+  </data>
+  <data name="RulesVM_Summary" xml:space="preserve">
+    <value>{0} rules · {1} enabled · top rule wins</value>
+  </data>
+  <data name="RulesVM_SelectHint" xml:space="preserve">
+    <value>Select one or more rules. Rules higher in the list take priority.</value>
+  </data>
+  <data name="RulesVM_EditHint" xml:space="preserve">
+    <value>Select rules to enable, disable, edit, or delete them.</value>
+  </data>
+  <data name="RulesVM_StopToEdit" xml:space="preserve">
+    <value>Stop AppTun before changing rules.</value>
+  </data>
+  <data name="RulesVM_SelectOneToEdit" xml:space="preserve">
+    <value>Select exactly one rule to edit.</value>
+  </data>
+  <data name="RulesVM_EditSelectedRule" xml:space="preserve">
+    <value>Edit selected rule</value>
+  </data>
+  <data name="RulesVM_DeleteTitle" xml:space="preserve">
+    <value>Delete rule?</value>
+  </data>
+  <data name="RulesVM_DeleteMessage" xml:space="preserve">
+    <value>Delete "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="RulesVM_DeleteSelectedMessage" xml:space="preserve">
+    <value>Delete {0} selected rules? This cannot be undone.</value>
+  </data>
+  <data name="RulesVM_DeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="RulesVM_AddServerFirst" xml:space="preserve">
+    <value>Add and save a server before creating rules.</value>
+  </data>
+  <data name="RulesVM_RuleNotFound" xml:space="preserve">
+    <value>The selected rule no longer exists.</value>
+  </data>
+  <data name="RulesVM_RuleNotAdded" xml:space="preserve">
+    <value>Rule was not added</value>
+  </data>
+  <data name="RulesVM_RuleNotUpdated" xml:space="preserve">
+    <value>Rule was not updated</value>
+  </data>
+  <data name="RulesVM_RuleNotChanged" xml:space="preserve">
+    <value>Rule state was not changed</value>
+  </data>
+  <data name="RulesVM_RuleNotDeleted" xml:space="preserve">
+    <value>Rule was not deleted</value>
+  </data>
+  <data name="RulesVM_RulesNotLoaded" xml:space="preserve">
+    <value>Rules could not be loaded</value>
+  </data>
+  <data name="RulesVM_MatcherExe" xml:space="preserve">
+    <value>EXE</value>
+  </data>
+  <data name="RulesVM_MatcherDirectory" xml:space="preserve">
+    <value>Directory</value>
+  </data>
+  <data name="RulesVM_MatcherRegex" xml:space="preserve">
+    <value>Regex</value>
+  </data>
+  <data name="RulesVM_MatcherUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="RulesVM_ServerUnavailable" xml:space="preserve">
+    <value>Server unavailable</value>
+  </data>
+  <data name="RulesVM_UnavailablePaths" xml:space="preserve">
+    <value>{0} unavailable path(s)</value>
+  </data>
+  <data name="RulesVM_HealthReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="RulesVM_MatchersCount" xml:space="preserve">
+    <value>{0} matcher(s) · {1}</value>
+  </data>
+  <data name="RulesVM_MissingServer" xml:space="preserve">
+    <value>Missing server</value>
+  </data>
+  <data name="RulesVM_NewRule" xml:space="preserve">
+    <value>New rule</value>
+  </data>
+  <data name="RulesVM_NewRuleN" xml:space="preserve">
+    <value>New rule {0}</value>
+  </data>
+
+  <!-- SettingsViewModel C# strings -->
+  <data name="SettingsVM_Saved" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="SettingsVM_LoadError" xml:space="preserve">
+    <value>Settings could not be loaded: {0}</value>
+  </data>
+  <data name="SettingsVM_SaveError" xml:space="preserve">
+    <value>Settings were not saved: {0}</value>
+  </data>
+  <data name="SettingsVM_SaveErrorTitle" xml:space="preserve">
+    <value>Settings were not saved</value>
+  </data>
+  <data name="SettingsVM_ExportSuccess" xml:space="preserve">
+    <value>Configuration exported to {0}</value>
+  </data>
+  <data name="SettingsVM_ExportFailed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="SettingsVM_ImportLegacyTitle" xml:space="preserve">
+    <value>Import legacy configuration</value>
+  </data>
+  <data name="SettingsVM_ImportLegacyMessage" xml:space="preserve">
+    <value>Enter the password for this encrypted legacy backup.</value>
+  </data>
+  <data name="SettingsVM_ImportReplaceTitle" xml:space="preserve">
+    <value>Replace current configuration?</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryServers" xml:space="preserve">
+    <value>Servers: {0}</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryRules" xml:space="preserve">
+    <value>Rules: {0} ({1} enabled)</value>
+  </data>
+  <data name="SettingsVM_ImportSummaryMatchers" xml:space="preserve">
+    <value>Application matchers: {0}</value>
+  </data>
+  <data name="SettingsVM_ImportReplaceMessage" xml:space="preserve">
+    <value>The current Servers, Rules, and Network configuration will be replaced.</value>
+  </data>
+  <data name="SettingsVM_ImportButton" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="SettingsVM_ImportSuccess" xml:space="preserve">
+    <value>Configuration imported successfully.</value>
+  </data>
+  <data name="SettingsVM_ImportFailed" xml:space="preserve">
+    <value>Import failed</value>
+  </data>
+  <data name="SettingsVM_ImportFailedMessage" xml:space="preserve">
+    <value>Import failed; the current configuration was not changed: {0}</value>
+  </data>
+  <data name="SettingsVM_RangeValidation" xml:space="preserve">
+    <value>{0} must be a whole number between {1} and {2}.</value>
+  </data>
+
+  <!-- LogsViewModel C# strings -->
+  <data name="LogsVM_ExpertDescription" xml:space="preserve">
+    <value>Runtime diagnostics — Expert: all messages including connections</value>
+  </data>
+  <data name="LogsVM_NormalDescription" xml:space="preserve">
+    <value>Runtime diagnostics — Normal: warnings and errors only</value>
+  </data>
+
+  <!-- AppDialogService C# strings -->
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Dialog_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Dialog_BackupPassword" xml:space="preserve">
+    <value>Backup password</value>
+  </data>
+
+  <!-- WindowsFilePickerService C# strings -->
+  <data name="Picker_ChooseExecutable" xml:space="preserve">
+    <value>Choose an executable</value>
+  </data>
+  <data name="Picker_ChooseExecutables" xml:space="preserve">
+    <value>Choose executables</value>
+  </data>
+  <data name="Picker_ChooseFolder" xml:space="preserve">
+    <value>Choose an application folder</value>
+  </data>
+  <data name="Picker_ImportConfig" xml:space="preserve">
+    <value>Import AppTun configuration</value>
+  </data>
+  <data name="Picker_ExportConfig" xml:space="preserve">
+    <value>Export AppTun configuration</value>
+  </data>
+  <data name="Picker_ExportLogs" xml:space="preserve">
+    <value>Export logs</value>
+  </data>
+  <data name="Picker_Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Picker_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Picker_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Picker_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Picker_ConfigFileType" xml:space="preserve">
+    <value>AppTun configuration</value>
+  </data>
+  <data name="Picker_LogFileType" xml:space="preserve">
+    <value>Log file</value>
+  </data>
+  <data name="Picker_TextFileType" xml:space="preserve">
+    <value>Text file</value>
+  </data>
+  <data name="Picker_ConfigFileName" xml:space="preserve">
+    <value>AppTun configuration</value>
+  </data>
+  <data name="Picker_LogFileName" xml:space="preserve">
+    <value>AppTun-{0}.log</value>
+  </data>
+
+  <!-- RuleEditorDialog.xaml.cs C# strings -->
+  <data name="RuleEditor_AddTitle" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="RuleEditor_EditTitle" xml:space="preserve">
+    <value>Edit rule</value>
+  </data>
+  <data name="RuleEditor_MatcherApplication" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="RuleEditor_MatcherFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="RuleEditor_MatcherRegex" xml:space="preserve">
+    <value>Regular expression</value>
+  </data>
+  <data name="RuleEditor_MatcherSubfolders" xml:space="preserve">
+    <value>Includes applications in subfolders</value>
+  </data>
+  <data name="RuleEditor_MatcherFullPath" xml:space="preserve">
+    <value>Matches the full executable path</value>
+  </data>
+  <data name="RuleEditor_MatcherThisPath" xml:space="preserve">
+    <value>Matches this executable path</value>
+  </data>
+  <data name="RuleEditor_Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="RuleEditor_FileUnavailable" xml:space="preserve">
+    <value>File not currently available</value>
+  </data>
+  <data name="RuleEditor_DirUnavailable" xml:space="preserve">
+    <value>Directory not currently available</value>
+  </data>
+  <data name="RuleEditor_ServerGone" xml:space="preserve">
+    <value>The previously selected server is no longer available. Select a server before saving.</value>
+  </data>
+  <data name="RuleEditor_NameRequired" xml:space="preserve">
+    <value>A rule name is required.</value>
+  </data>
+  <data name="RuleEditor_NameUnique" xml:space="preserve">
+    <value>Rule names must be unique.</value>
+  </data>
+  <data name="RuleEditor_SelectServer" xml:space="preserve">
+    <value>Select a valid server.</value>
+  </data>
+  <data name="RuleEditor_AddMatcher" xml:space="preserve">
+    <value>Add at least one executable, directory, or regular expression.</value>
+  </data>
+  <data name="RuleEditor_DuplicateExe" xml:space="preserve">
+    <value>This executable is already included.</value>
+  </data>
+  <data name="RuleEditor_DuplicateMatcher" xml:space="preserve">
+    <value>This application matcher is already included.</value>
+  </data>
+  <data name="RuleEditor_DirCoveredBy" xml:space="preserve">
+    <value>This directory is already covered by: {0}</value>
+  </data>
+  <data name="RuleEditor_ParentCovers" xml:space="preserve">
+    <value>This parent directory covers {0} existing matcher(s). Remove the narrower matcher(s) before adding it.</value>
+  </data>
+  <data name="RuleEditor_ValidPattern" xml:space="preserve">
+    <value>Valid pattern</value>
+  </data>
+  <data name="RuleEditor_InvalidPattern" xml:space="preserve">
+    <value>Invalid pattern: {0}</value>
+  </data>
+  <data name="RuleEditor_EmptyPattern" xml:space="preserve">
+    <value>Empty pattern</value>
+  </data>
+  <data name="RuleEditor_EnterRegex" xml:space="preserve">
+    <value>Enter a regular expression</value>
+  </data>
+  <data name="RuleEditor_PatternTimeout" xml:space="preserve">
+    <value>Pattern timed out. Simplify this regular expression.</value>
+  </data>
+  <data name="RuleEditor_LoadingMatches" xml:space="preserve">
+    <value>Loading matches...</value>
+  </data>
+  <data name="RuleEditor_NoPatternMatches" xml:space="preserve">
+    <value>No currently running applications match this pattern.</value>
+  </data>
+  <data name="RuleEditor_PatternMatchCount" xml:space="preserve">
+    <value>{0} matches found</value>
+  </data>
+  <data name="RuleEditor_AddMatcherToPreview" xml:space="preserve">
+    <value>Add a matcher to preview currently running applications.</value>
+  </data>
+  <data name="RuleEditor_NoRuleMatches" xml:space="preserve">
+    <value>No currently running applications match this rule.</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailable" xml:space="preserve">
+    <value>Preview unavailable: {0}</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailableTitle" xml:space="preserve">
+    <value>Preview unavailable</value>
+  </data>
+  <data name="RuleEditor_InspectionSkipped" xml:space="preserve">
+    <value>Some protected processes could not be inspected ({0} skipped).</value>
+  </data>
+  <data name="RuleEditor_AllInspected" xml:space="preserve">
+    <value>All accessible running applications were inspected.</value>
+  </data>
+  <data name="RuleEditor_RegexLabel" xml:space="preserve">
+    <value>Regex {0}</value>
+  </data>
+  <data name="RuleEditor_ValidationFailed" xml:space="preserve">
+    <value>The rule could not be validated: {0}</value>
+  </data>
+  <data name="RuleEditor_PerformanceWarning" xml:space="preserve">
+    <value>Performance warning</value>
+  </data>
+
+  <!-- ByteSizeFormatter units -->
+  <data name="Unit_Bytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="Unit_KiB" xml:space="preserve">
+    <value>KiB</value>
+  </data>
+  <data name="Unit_MiB" xml:space="preserve">
+    <value>MiB</value>
+  </data>
+  <data name="Unit_GiB" xml:space="preserve">
+    <value>GiB</value>
+  </data>
+  <data name="Unit_TiB" xml:space="preserve">
+    <value>TiB</value>
+  </data>
+  <data name="Unit_PerSecond" xml:space="preserve">
+    <value>/s</value>
+  </data>
+  <data name="Common_OperationFailed" xml:space="preserve">
+    <value>The operation could not be completed. See the logs for details.</value>
+  </data>
+  <data name="MainVM_RelayFailed" xml:space="preserve">
+    <value>The SOCKS5 relay could not be started.</value>
+  </data>
+  <data name="ServersVM_SaveFailed" xml:space="preserve">
+    <value>The server was not saved.</value>
+  </data>
+  <data name="ServersVM_DeleteFailed" xml:space="preserve">
+    <value>The server was not deleted.</value>
+  </data>
+  <data name="ServersVM_TestConnectingMessage" xml:space="preserve">
+    <value>Connecting to the Settings test target using the current server fields.</value>
+  </data>
+  <data name="ServersVM_TestConnectedMessage" xml:space="preserve">
+    <value>Connected to {2}:{3} through {0}:{1} in {4} ms.</value>
+  </data>
+  <data name="ServersVM_TestCanceledMessage" xml:space="preserve">
+    <value>The connection test was canceled.</value>
+  </data>
+  <data name="ServersVM_PasswordDecryptFailed" xml:space="preserve">
+    <value>The saved password could not be read. Enter it again before saving.</value>
+  </data>
+  <data name="ServersVM_AuthFailedMessage" xml:space="preserve">
+    <value>Check the server username and password, then try again.</value>
+  </data>
+  <data name="ServersVM_InvalidSettingsMessage" xml:space="preserve">
+    <value>Check the entered server settings and try again.</value>
+  </data>
+  <data name="ServersVM_GenericFailureMessage" xml:space="preserve">
+    <value>Check the server settings and try again.</value>
+  </data>
+  <data name="RulesVM_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="RulesVM_SelectedCount" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="RulesVM_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="RulesVM_Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="SettingsVM_LoadErrorGeneric" xml:space="preserve">
+    <value>Settings could not be loaded. See the logs for details.</value>
+  </data>
+  <data name="SettingsVM_LanguageSaveFailedGeneric" xml:space="preserve">
+    <value>The language preference could not be saved. See the logs for details.</value>
+  </data>
+  <data name="SettingsVM_ImportFailedMessageGeneric" xml:space="preserve">
+    <value>Import failed; the current configuration was not changed.</value>
+  </data>
+  <data name="SettingsVM_ConnectTimeout" xml:space="preserve">
+    <value>Connect timeout</value>
+  </data>
+  <data name="SettingsVM_IdleTimeout" xml:space="preserve">
+    <value>Idle timeout</value>
+  </data>
+  <data name="SettingsVM_ServerTestPort" xml:space="preserve">
+    <value>Server test port</value>
+  </data>
+  <data name="Tray_ShutdownFailed" xml:space="preserve">
+    <value>AppTun could not finish driver cleanup. Open the app and try exiting again.</value>
+  </data>
+  <data name="RuleEditor_NotRefreshed" xml:space="preserve">
+    <value>Not refreshed</value>
+  </data>
+  <data name="RuleEditor_DraftRepaired" xml:space="preserve">
+    <value>Some legacy rule data was repaired for editing. Review the rule before saving.</value>
+  </data>
+  <data name="RuleEditor_InvalidPatternGeneric" xml:space="preserve">
+    <value>Invalid pattern</value>
+  </data>
+  <data name="RuleEditor_ValidNoMatches" xml:space="preserve">
+    <value>Valid pattern · No current matches</value>
+  </data>
+  <data name="RuleEditor_ValidMatches" xml:space="preserve">
+    <value>Valid pattern · {0} current match(es)</value>
+  </data>
+  <data name="RuleEditor_MatchedBy" xml:space="preserve">
+    <value>Matched by: {0}</value>
+  </data>
+  <data name="RuleEditor_PreviewUnavailableGeneric" xml:space="preserve">
+    <value>Preview unavailable. See the logs for details.</value>
+  </data>
+  <data name="RuleEditor_PreviewStillAvailable" xml:space="preserve">
+    <value>The editor remains available. Correct invalid matchers or refresh the preview.</value>
+  </data>
+  <data name="RuleEditor_ValidationFailedGeneric" xml:space="preserve">
+    <value>The rule could not be validated. Check the entered values.</value>
+  </data>
+  <data name="StartupSection.Text" xml:space="preserve">
+    <value>System startup</value>
+  </data>
+  <data name="StartWithWindows.Text" xml:space="preserve">
+    <value>Start when I sign in to Windows</value>
+  </data>
+  <data name="StartWithWindowsDesc.Text" xml:space="preserve">
+    <value>Starts in the notification area with administrator permission and applies the selected rules.</value>
+  </data>
+  <data name="StartupRuleMode.Text" xml:space="preserve">
+    <value>Rules to apply</value>
+  </data>
+  <data name="StartupRuleModeDesc.Text" xml:space="preserve">
+    <value>Use every enabled rule or choose a startup-only subset.</value>
+  </data>
+  <data name="StartupRuleSelectionHint.Text" xml:space="preserve">
+    <value>Disabled rules cannot be selected.</value>
+  </data>
+  <data name="ConnectionSection.Text" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="ConnectTimeoutDesc.Text" xml:space="preserve">
+    <value>Maximum time to wait for a proxy connection.</value>
+  </data>
+  <data name="IdleTimeoutDesc.Text" xml:space="preserve">
+    <value>Closes an established TCP proxy connection after no data is transferred in either direction for this many seconds.</value>
+  </data>
+  <data name="ServerTestHost.Text" xml:space="preserve">
+    <value>Server test host</value>
+  </data>
+  <data name="ServerTestHostDesc.Text" xml:space="preserve">
+    <value>Destination used only when you manually test a server.</value>
+  </data>
+  <data name="ServerTestHostInput.PlaceholderText" xml:space="preserve">
+    <value>example.com</value>
+  </data>
+  <data name="ServerTestPort.Text" xml:space="preserve">
+    <value>Server test port</value>
+  </data>
+  <data name="ServerTestPortDesc.Text" xml:space="preserve">
+    <value>TCP port used only by the manual server test.</value>
+  </data>
+  <data name="ServerTestPortInput.AutomationProperties.Name" xml:space="preserve">
+    <value>Server test port</value>
+  </data>
+  <data name="StartupRules_AllEnabled" xml:space="preserve">
+    <value>All enabled rules</value>
+  </data>
+  <data name="StartupRules_Selected" xml:space="preserve">
+    <value>Selected enabled rules</value>
+  </data>
+  <data name="Startup_AdminTitle" xml:space="preserve">
+    <value>Administrator permission required</value>
+  </data>
+  <data name="Startup_AdminMessage" xml:space="preserve">
+    <value>Windows will ask once for permission to create an elevated sign-in task. Future automatic starts will run with administrator permission without another prompt.</value>
+  </data>
+  <data name="Startup_ConfigureButton" xml:space="preserve">
+    <value>Configure</value>
+  </data>
+  <data name="Startup_EnabledStatus" xml:space="preserve">
+    <value>Automatic startup is enabled.</value>
+  </data>
+  <data name="Startup_DisabledStatus" xml:space="preserve">
+    <value>Automatic startup is disabled.</value>
+  </data>
+  <data name="Startup_UacCanceled" xml:space="preserve">
+    <value>The administrator permission request was canceled.</value>
+  </data>
+  <data name="Startup_ConfigureFailed" xml:space="preserve">
+    <value>Automatic startup could not be configured. The current Windows account must be an administrator.</value>
+  </data>
+  <data name="Startup_SelectRuleRequired" xml:space="preserve">
+    <value>Select at least one enabled startup rule.</value>
+  </data>
+  <data name="Startup_NeedsRepair" xml:space="preserve">
+    <value>The automatic startup entry points to a different program location. Turn it off and on again to repair it.</value>
+  </data>
+  <data name="Startup_StateUnavailable" xml:space="preserve">
+    <value>Windows startup status is unavailable. Other settings are still available.</value>
+  </data>
+  <data name="Startup_AdminMissing" xml:space="preserve">
+    <value>Automatic filtering did not start because administrator permission is unavailable.</value>
+  </data>
+  <data name="Startup_FilteringFailed" xml:space="preserve">
+    <value>Automatic filtering could not be started. See the logs for details.</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open AppTun</value>
+  </data>
+  <data name="Tray_Start" xml:space="preserve">
+    <value>Start filtering</value>
+  </data>
+  <data name="Tray_Stop" xml:space="preserve">
+    <value>Stop filtering</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Tray_ToolTip" xml:space="preserve">
+    <value>AppTun</value>
+  </data>
+  <data name="Tray_StartupFailed" xml:space="preserve">
+    <value>Automatic filtering failed. Open AppTun for details.</value>
+  </data>
+  <data name="StartupRetryCount.Text" xml:space="preserve">
+    <value>Retries after failure</value>
+  </data>
+  <data name="StartupRetryCountDesc.Text" xml:space="preserve">
+    <value>Applies only to automatic filtering at sign-in; retry 0–10 times after the first failure.</value>
+  </data>
+  <data name="SettingsVM_StartupRetryCount" xml:space="preserve">
+    <value>startup retry count</value>
+  </data>
+  <data name="MainVM_EnabledRulesTitle" xml:space="preserve">
+    <value>Currently enabled rules</value>
+  </data>
+  <data name="MainVM_ActiveRulesTitle" xml:space="preserve">
+    <value>Rules used by this session</value>
+  </data>
+  <data name="MainVM_RuleCount" xml:space="preserve">
+    <value>{0} rules</value>
+  </data>
+  <data name="MainVM_NoEnabledRules" xml:space="preserve">
+    <value>No rules are enabled</value>
+  </data>
+  <data name="MainVM_MoreRules" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="ProxyTerminalTitle.Text" xml:space="preserve">
+    <value>Open a terminal with proxy</value>
+  </data>
+  <data name="Startup_Attempting" xml:space="preserve">
+    <value>Startup: attempting {0}/{1}</value>
+  </data>
+  <data name="Startup_AttemptSucceeded" xml:space="preserve">
+    <value>Automatic filtering succeeded on attempt {0}/{1}.</value>
+  </data>
+  <data name="Startup_RetryScheduled" xml:space="preserve">
+    <value>Startup failed. Retrying in {0} seconds (next attempt {1}/{2}).</value>
+  </data>
+  <data name="Startup_AttemptsExhausted" xml:space="preserve">
+    <value>Automatic filtering failed after {0} attempt(s). See the logs for details.</value>
+  </data>
+  <data name="Startup_RuleSelectionNeedsAttention" xml:space="preserve">
+    <value>Automatic filtering was skipped because the selected startup rules are no longer valid. Select them again in Settings.</value>
+  </data>
+  <data name="SettingsVM_ImportStartupImpact" xml:space="preserve">
+    <value>Custom startup rules retained: {0}/{1}</value>
+  </data>
+  <data name="SettingsVM_ImportSuccessStartupAttention" xml:space="preserve">
+    <value>Configuration imported. The custom startup rules are no longer valid; select them again and save.</value>
+  </data>
+  <data name="SettingsVM_ImportSuccessStartupReconcileFailed" xml:space="preserve">
+    <value>Configuration imported, but startup rules could not be updated. Check Settings and the logs.</value>
+  </data>
+  <data name="SettingsVM_ImportPostCommitFailure" xml:space="preserve">
+    <value>The configuration was written, but the view did not finish refreshing. Reopen Settings and check the logs.</value>
+  </data>
+</root>

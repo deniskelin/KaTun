@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/AppTun.Core/AppTun.Core.csproj" />
+  <Project Path="src/AppTun.WinUI/AppTun.WinUI.csproj" />
+</Solution>
