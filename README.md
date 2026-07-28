@@ -24,6 +24,20 @@ HTTP 代理，而不需要修改整个系统的代理设置。
 - 代理连接失败时不会偷偷切换成直连。
 - 系统痕迹位置明确、可追踪，并提供完整清理方法。
 
+## 🖼️ 界面预览
+
+### 概览
+
+![AppTun 概览页](docs/images/apptun-overview.png)
+
+### 服务器配置
+
+![AppTun 服务器配置页](docs/images/apptun-servers.png)
+
+### 新增规则
+
+![AppTun 新增规则窗口](docs/images/apptun-add-rule.png)
+
 ## 📦 下载与安装
 
 请从 GitHub Releases 页面下载最新版本：
