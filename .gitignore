@@ -1,6 +1,76 @@
+# Build, package, and test output
 **/bin/
 **/obj/
 artifacts/
+publish/
+out/
+packages/
+AppPackages/
+BundleArtifacts/
+BenchmarkDotNet.Artifacts/
+TestResults/
+coverage/
+.coverage/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.msixupload
+*.appinstaller
+*.trx
+*.coverage
+*.coveragexml
+*.nupkg
+*.snupkg
+
+# Local tools and IDE state
 .ai-work/
+.agents/
+.codex/
+.vs/
+.vscode/
+.idea/
+.fleet/
 *.user
 *.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.pubxml.user
+*.DotSettings.user
+
+# AppTun runtime state and portable exports
+/data/
+/logs/
+/portable.flag
+*.apptun
+*.log
+*.dmp
+*.tmp
+*.bak
+
+# Local environment and secret-bearing files
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.publishsettings
+secrets.json
+appsettings.*.local.json
+
+# Editor and Windows diagnostic leftovers
+*.orig
+*.rej
+*.swp
+*~
+*.etl
+*.wer
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
