@@ -8,6 +8,7 @@ This directory contains architecture and product behavior references. Project-wi
 |---|---|---|
 | Architecture | [Architecture](ARCHITECTURE.md) | Data path, native boundary, configuration and lifecycle decisions |
 | User interface | [User interface](USER-INTERFACE.md) | WinUI shell, workflows, themes, localization, tray and MVVM boundaries |
+| Network behavior | [Terminal process-tree proxy](TERMINAL-PROCESS-TREE-PROXY.md) | Opt-in system rule, Windows Terminal hosting, Job-based process identity, lifecycle and routing |
 | Network behavior | [DNS provider catalog](DNS-PROVIDERS.md) | Built-in classic UDP/53 resolvers and protocol limits |
 | Distribution | [Packaging](../packaging/README.md) | Green ZIP, installer payload and release layout |
 

@@ -11,6 +11,15 @@ public enum ApplicationMatcherType { Executable, Directory, Regex }
 public enum ThemeMode { System, Light, Dark }
 public enum LanguageMode { System, English, SimplifiedChinese }
 public enum RegexScanStatus { NeverScanned, Complete, Canceled, Failed, TooBroad }
+public enum TerminalOpenMode { SystemDefault, WindowsTerminal }
+[Flags]
+public enum TerminalShellKind
+{
+    None = 0,
+    Cmd = 1,
+    WindowsPowerShell = 2,
+    PowerShell7 = 4
+}
 
 public static class LanguageModeExtensions
 {
@@ -25,7 +34,7 @@ public static class LanguageModeExtensions
 
 public sealed class AppConfig
 {
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 8;
     public int Version { get; set; } = CurrentVersion;
     public List<ServerProfile> Servers { get; set; } = [];
     public List<RuleDefinition> Rules { get; set; } = [];
@@ -33,6 +42,7 @@ public sealed class AppConfig
     public DnsSettings Dns { get; set; } = new();
     public AppearanceSettings Appearance { get; set; } = new();
     public ServerTestSettings ServerTest { get; set; } = new();
+    public TerminalProxySettings TerminalProxy { get; set; } = new();
     public int ConnectTimeoutSeconds { get; set; } = 10;
     public int IdleTimeoutSeconds { get; set; } = 120;
 
@@ -75,8 +85,26 @@ public sealed class AppConfig
             Host = ServerTest?.Host ?? "example.com",
             Port = ServerTest?.Port ?? 443
         },
+        TerminalProxy = (TerminalProxy ?? new TerminalProxySettings()).DeepCopy(),
         ConnectTimeoutSeconds = ConnectTimeoutSeconds,
         IdleTimeoutSeconds = IdleTimeoutSeconds
+    };
+}
+
+public sealed class TerminalProxySettings
+{
+    public static readonly Guid SystemRuleId = new("814adf54-8e65-4d8a-960b-65cf9c701cb4");
+
+    public bool Enabled { get; set; }
+    public TerminalShellKind Shells { get; set; } =
+        TerminalShellKind.Cmd | TerminalShellKind.WindowsPowerShell;
+    public TerminalOpenMode OpenMode { get; set; } = TerminalOpenMode.SystemDefault;
+
+    public TerminalProxySettings DeepCopy() => new()
+    {
+        Enabled = Enabled,
+        Shells = Shells,
+        OpenMode = OpenMode
     };
 }
 

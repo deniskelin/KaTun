@@ -4,7 +4,9 @@
 
 For each target TCP connect request, the NetFilter callback allocates a bounded,
 one-shot IPv4 or IPv6 Loopback listener and binds it directly to the original remote
-endpoint plus the server selected by the first matching enabled rule. The rewritten
+endpoint plus the selected server. A connection from an active proxy-terminal Job uses
+the server chosen for that terminal launch; otherwise the first matching enabled ordinary
+rule selects the server. The rewritten
 connection can therefore be accepted in any order without source-port fallback or
 cross-connection collision. Listener exhaustion, callback exceptions, missing server
 state, and expired accepts block the matched connection. The accepted socket performs
@@ -54,6 +56,25 @@ again automatically. After an abnormal exit, the next process observes a five-se
 NetFilter quiescence window before reconnecting and cleans the orphan service on its next
 Stop or normal exit.
 
+When the immutable active snapshot includes the terminal system rule, Core installs a
+coarse all-process filter for the complete Start/Stop cycle. At each TCP or UDP callback,
+the WinUI-owned terminal service opens the connection PID and tests membership against
+each active terminal Job with `IsProcessInJob`. A member uses that Job's server before
+ordinary application-rule matching; a non-member continues through ordinary matching or
+direct reinjection. The coarse filter therefore observes unrelated terminals but does not
+proxy them. Mandatory AppTun and local-network bypasses remain higher priority.
+
+Each terminal launch owns a dedicated Job configured with `KILL_ON_JOB_CLOSE`, and
+descendants inherit its membership. In **System default** mode, AppTun creates the selected
+shell suspended, assigns it to the Job, and then resumes it. In explicit **Windows
+Terminal** mode, AppTun invokes `wt.exe -w new` with a small Windows PowerShell bootstrap.
+The bootstrap authenticates over a current-user-only named pipe with a one-time token,
+waits until AppTun has assigned it to the Job, and only then starts the selected shell.
+`wt.exe` and the Terminal broker are deliberately outside the Job, so tabs, panes, or
+windows that the user later creates in Windows Terminal do not join the proxy session.
+The service polls the Job's active-process count to retain background children after the
+root shell exits and to remove completed sessions.
+
 The WinUI 3 client uses `NavigationView`, native controls, Windows App SDK pickers, and
 `ContentDialog`. View models coordinate shared services; pages contain only view
 lifecycle and selection plumbing. Runtime state updates are marshalled through a UI
@@ -62,15 +83,23 @@ Mica where supported and a solid themed fallback elsewhere, with System/Light/Da
 themes supplied by WinUI resources. English and Simplified Chinese `.resw` sets provide
 localized UI text, and a saved language override is applied before XAML resources initialize.
 The process is single-instance per Windows user. Closing while filtering is active or
-transitioning hides the window to the notification area. Closing while `Stopped` or
-`Faulted`, or choosing tray Exit, is delayed until runtime and driver cleanup complete.
+transitioning hides the window to the notification area. Stop or Exit with active terminal
+Jobs reports their count and requires confirmation; confirmation terminates the Jobs and
+waits for all descendants before driver shutdown, while cancellation leaves the active
+session untouched. Closing while `Stopped` or `Faulted`, or choosing tray Exit, is delayed
+until runtime and driver cleanup complete.
 
-Configuration version 6 retains the version-5 server/rule model and adds a manual
-server-test host and port owned by Settings. Version 5 replaced the single legacy proxy and single matcher per rule with
+Configuration version 8 adds the terminal opening mode. Version 7 added the terminal
+system-rule settings. It is disabled during migration, is identified by a stable system ID
+for sign-in startup scope, and remains outside the ordinary ordered-rule list. Version 6
+retained the version-5 server/rule model
+and added a manual server-test host and port owned by Settings. Version 5 replaced the single legacy proxy and single matcher per rule with
 named server profiles plus ordered rules. Each rule selects a `ServerId` and owns an
 ordered matcher list with OR semantics; the first enabled matching rule wins. Version 2-4
 files receive stable server, rule, and matcher identifiers during migration, version 5
-receives the default test target, and all are validated before an atomic save. Rule,
+receives the default test target, version 6 receives disabled terminal settings, and
+version 7 receives the system-default terminal opening mode. All are validated before an
+atomic save. Rule,
 server, and settings edits run as storage-locked read-modify-write transactions.
 `RuleMaterializer` supplies coarse executable/directory
 filters to the native adapter. If any enabled regex matcher needs dynamic evaluation, it
@@ -80,15 +109,17 @@ timeout, a 128-matcher configuration limit, first-hit short circuiting, and a bo
 normalized-path cache. UI preview scans are
 cancellable, skip reparse points and inaccessible entries, search fixed local disks when
 no literal prefix is available, and stop at 5,000 results. Edits become active only after
-the next Stop/Start.
+the next Stop/Start. Terminal settings obey the same immutable snapshot boundary.
 
-`ConfigTransferService` serializes servers, rules, matchers, network settings, and the
-manual test target. Current portable format v4 is passwordless so it remains usable
+`ConfigTransferService` serializes servers, rules, matchers, network settings, the manual
+test target, and terminal settings in version-8 payloads. Current portable format v4 is passwordless so it remains usable
 across Windows accounts and computers; proxy
 credentials are consequently readable in the exported file, while the local internal
 configuration continues to use DPAPI. A SHA-256 payload checksum detects corruption but
 is not presented as authentication. Legacy PBKDF2-SHA256/AES-256-GCM format-v1 backups
-and passwordless format-v3 backups remain readable; v3 receives `example.com:443`.
+and passwordless format-v3 backups remain readable; v3 receives `example.com:443`, a
+version-6 format-v4 payload receives disabled terminal settings, and a version-7 payload
+receives the system-default terminal opening mode.
 Import rejects missing, duplicate, or unknown
 fields and invalid versions, names, enums, endpoints, limits, paths, matchers, references,
 and logical duplicates before `ConfigStore` performs an atomic save with a `.bak` copy.
@@ -118,7 +149,7 @@ keeps PDBs, caches, local configuration, and logs out of both packages.
 ## Explicit v0.2 exclusions
 
 There is no TUN/TAP/Wintun, route or DNS manipulation, system proxy, automatic
-multi-proxy balancing, IP/domain/port split routing, process-tree inheritance, Windows
+multi-proxy balancing, IP/domain/port split routing, WSL process-tree guarantee, Windows
 service, updater, ARM64 build, or public signing workflow.
 TCP DNS, DoH/DoQ, and Fake-IP are also excluded.
 

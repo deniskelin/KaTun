@@ -92,6 +92,47 @@ public sealed class ConfigTransferService
     private static AppConfig ImportPasswordlessV4(byte[] bytes, AppearanceSettings appearance)
     {
         ValidatePasswordlessV4Shape(bytes);
+        using var document = JsonDocument.Parse(bytes);
+        var configurationVersion = document.RootElement.GetProperty("ConfigurationVersion").GetInt32();
+        if (configurationVersion == 6)
+        {
+            PortableEnvelopeV4V6 legacyEnvelope;
+            try
+            {
+                legacyEnvelope = JsonSerializer.Deserialize<PortableEnvelopeV4V6>(bytes, StrictJson)
+                                 ?? throw new InvalidDataException("Configuration file is empty.");
+            }
+            catch (JsonException ex)
+            {
+                throw new InvalidDataException("Configuration file format is invalid.", ex);
+            }
+            if (legacyEnvelope.Magic != Magic || legacyEnvelope.FormatVersion != 4 ||
+                legacyEnvelope.ConfigurationVersion != 6)
+                throw new InvalidDataException("Unsupported passwordless .apptun version.");
+            ValidatePortablePayloadV4V6(legacyEnvelope.Payload);
+            VerifyChecksum(legacyEnvelope.Payload, legacyEnvelope.PayloadSha256);
+            return FromPortableV4(ToCurrentPortableV4(legacyEnvelope.Payload), appearance);
+        }
+        if (configurationVersion == 7)
+        {
+            PortableEnvelopeV4V7 legacyEnvelope;
+            try
+            {
+                legacyEnvelope = JsonSerializer.Deserialize<PortableEnvelopeV4V7>(bytes, StrictJson)
+                                 ?? throw new InvalidDataException("Configuration file is empty.");
+            }
+            catch (JsonException ex)
+            {
+                throw new InvalidDataException("Configuration file format is invalid.", ex);
+            }
+            if (legacyEnvelope.Magic != Magic || legacyEnvelope.FormatVersion != 4 ||
+                legacyEnvelope.ConfigurationVersion != 7)
+                throw new InvalidDataException("Unsupported passwordless .apptun version.");
+            ValidatePortablePayloadV4V7(legacyEnvelope.Payload);
+            VerifyChecksum(legacyEnvelope.Payload, legacyEnvelope.PayloadSha256);
+            return FromPortableV4(ToCurrentPortableV4(legacyEnvelope.Payload), appearance);
+        }
+
         PortableEnvelopeV4 envelope;
         try { envelope = JsonSerializer.Deserialize<PortableEnvelopeV4>(bytes, StrictJson) ?? throw new InvalidDataException("Configuration file is empty."); }
         catch (JsonException ex) { throw new InvalidDataException("Configuration file format is invalid.", ex); }
@@ -294,6 +335,7 @@ public sealed class ConfigTransferService
             new(config.Udp.Socks5Policy, config.Udp.HttpConnectPolicy),
             new(config.Dns.Provider, config.Dns.Socks5Transport, config.Dns.CustomServers.ToArray()),
             new(config.ServerTest.Host, config.ServerTest.Port),
+            new(config.TerminalProxy.Enabled, config.TerminalProxy.Shells, config.TerminalProxy.OpenMode),
             config.ConnectTimeoutSeconds,
             config.IdleTimeoutSeconds,
             config.Rules.Select(rule => new PortableRuleV3(
@@ -373,6 +415,14 @@ public sealed class ConfigTransferService
         Udp = new() { Socks5Policy = payload.Udp.Socks5Policy, HttpConnectPolicy = payload.Udp.HttpConnectPolicy },
         Dns = new() { Provider = payload.Dns.Provider, Socks5Transport = payload.Dns.Socks5Transport, CustomServers = payload.Dns.CustomServers.ToList() },
         ServerTest = new() { Host = payload.ServerTest.Host, Port = payload.ServerTest.Port },
+        TerminalProxy = payload.TerminalProxy is null
+            ? new TerminalProxySettings()
+            : new TerminalProxySettings
+            {
+                Enabled = payload.TerminalProxy.Enabled,
+                Shells = payload.TerminalProxy.Shells,
+                OpenMode = payload.TerminalProxy.OpenMode
+            },
         ConnectTimeoutSeconds = payload.ConnectTimeoutSeconds,
         IdleTimeoutSeconds = payload.IdleTimeoutSeconds,
         Appearance = new() { Theme = appearance.Theme, Language = appearance.Language },
@@ -476,6 +526,14 @@ public sealed class ConfigTransferService
         RequireProperties(root, "configuration envelope", "Magic", "FormatVersion", "ConfigurationVersion", "Payload", "PayloadSha256");
         var payload = root.GetProperty("Payload");
         RequireProperties(payload, "configuration payload", "Servers", "Udp", "Dns", "ServerTest", "ConnectTimeoutSeconds", "IdleTimeoutSeconds", "Rules");
+        var configurationVersion = root.GetProperty("ConfigurationVersion").GetInt32();
+        if (configurationVersion >= 7)
+        {
+            RequireProperties(payload, "configuration payload", "TerminalProxy");
+            RequireProperties(payload.GetProperty("TerminalProxy"), "terminal proxy settings", "Enabled", "Shells");
+        }
+        if (configurationVersion >= 8)
+            RequireProperties(payload.GetProperty("TerminalProxy"), "terminal proxy settings", "OpenMode");
         var servers = payload.GetProperty("Servers");
         if (servers.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Servers must be an array.");
         foreach (var server in servers.EnumerateArray())
@@ -566,9 +624,49 @@ public sealed class ConfigTransferService
     {
         if (payload?.Servers is null || payload.Udp is null || payload.Dns is null ||
             payload.Dns.CustomServers is null || payload.ServerTest is null || payload.Rules is null ||
+            payload.TerminalProxy is null ||
             payload.Rules.Any(rule => rule is null || rule.Matchers is null))
             throw new InvalidDataException("Configuration payload is missing required fields.");
     }
+
+    private static void ValidatePortablePayloadV4V6(PortablePayloadV4V6? payload)
+    {
+        if (payload?.Servers is null || payload.Udp is null || payload.Dns is null ||
+            payload.Dns.CustomServers is null || payload.ServerTest is null || payload.Rules is null ||
+            payload.Rules.Any(rule => rule is null || rule.Matchers is null))
+            throw new InvalidDataException("Configuration payload is missing required fields.");
+    }
+
+    private static void ValidatePortablePayloadV4V7(PortablePayloadV4V7? payload)
+    {
+        if (payload?.Servers is null || payload.Udp is null || payload.Dns is null ||
+            payload.Dns.CustomServers is null || payload.ServerTest is null || payload.TerminalProxy is null ||
+            payload.Rules is null || payload.Rules.Any(rule => rule is null || rule.Matchers is null))
+            throw new InvalidDataException("Configuration payload is missing required fields.");
+    }
+
+    private static PortablePayloadV4 ToCurrentPortableV4(PortablePayloadV4V6 payload) => new(
+        payload.Servers,
+        payload.Udp,
+        payload.Dns,
+        payload.ServerTest,
+        null,
+        payload.ConnectTimeoutSeconds,
+        payload.IdleTimeoutSeconds,
+        payload.Rules);
+
+    private static PortablePayloadV4 ToCurrentPortableV4(PortablePayloadV4V7 payload) => new(
+        payload.Servers,
+        payload.Udp,
+        payload.Dns,
+        payload.ServerTest,
+        new PortableTerminalProxy(
+            payload.TerminalProxy.Enabled,
+            payload.TerminalProxy.Shells,
+            TerminalOpenMode.SystemDefault),
+        payload.ConnectTimeoutSeconds,
+        payload.IdleTimeoutSeconds,
+        payload.Rules);
 
     private static ConfigImportSummary Summarize(AppConfig candidate) => new(
         candidate.Rules.Count,
@@ -629,13 +727,19 @@ public sealed class ConfigTransferService
 
     private enum PortableFormat { Unknown, PasswordlessV4, PasswordlessV3, PasswordlessV2, LegacyEncryptedV1 }
     private sealed record PortableEnvelopeV4(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4 Payload, string PayloadSha256);
-    private sealed record PortablePayloadV4(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
+    private sealed record PortablePayloadV4(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, PortableTerminalProxy? TerminalProxy, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
+    private sealed record PortableEnvelopeV4V6(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4V6 Payload, string PayloadSha256);
+    private sealed record PortablePayloadV4V6(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
+    private sealed record PortableEnvelopeV4V7(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4V7 Payload, string PayloadSha256);
+    private sealed record PortablePayloadV4V7(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, PortableTerminalProxyV7 TerminalProxy, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
     private sealed record PortableEnvelopeV3(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV3 Payload, string PayloadSha256);
     private sealed record PortablePayloadV3(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
     private sealed record PortableServer(Guid Id, string Name, ProxyProtocol Protocol, string Host, int Port, bool AuthenticationEnabled, string Username, string Password, string Notes);
     private sealed record PortableRuleV3(Guid Id, string Name, Guid ServerId, bool Enabled, PortableMatcher[] Matchers);
     private sealed record PortableMatcher(Guid Id, ApplicationMatcherType Type, string Value, bool Recursive);
     private sealed record PortableServerTest(string Host, int Port);
+    private sealed record PortableTerminalProxy(bool Enabled, TerminalShellKind Shells, TerminalOpenMode OpenMode);
+    private sealed record PortableTerminalProxyV7(bool Enabled, TerminalShellKind Shells);
     private sealed record PortableEnvelopeV2(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayload Payload, string PayloadSha256);
     private sealed record PortablePayload(PortableProxy Proxy, PortableUdp Udp, PortableDns Dns, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRule[] Rules);
     private sealed record PortableProxy(ProxyProtocol Protocol, string Host, int Port, string Username, string Password);

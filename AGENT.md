@@ -93,7 +93,7 @@ Major directory guides:
 
 | Module | Responsibility | Important dependencies |
 |---|---|---|
-| `AppTun.Core.Configuration` | Version `6` models, v2-v5 migration, validation, atomic JSON storage, DPAPI secrets, portable transfer, server service | Rules and networking validation |
+| `AppTun.Core.Configuration` | Version `8` models, v2-v7 migration, validation, atomic JSON storage, DPAPI secrets, portable transfer, server service | Rules and networking validation |
 | `AppTun.Core.Rules` | Ordered rule/matcher evaluation, regex scans, materialization, directory monitoring, rule persistence service | Configuration and runtime editing state |
 | `AppTun.Core.Driver` | Managed driver contract, packed native callback table, SDK adapter, service cleanup | Licensed NetFilter SDK and Windows SCM |
 | `AppTun.Core.Networking` | SOCKS5, HTTP CONNECT, UDP codec/association, DNS tracking, stream pumps | Configuration models and .NET sockets |
@@ -110,7 +110,7 @@ Do not move Windows UI concepts into Core or call SDK exports outside the driver
 
 ```mermaid
 flowchart TD
-    Start["User or sign-in task starts filtering"] --> Load["Load, migrate, and validate config v6"]
+    Start["User or sign-in task starts filtering"] --> Load["Load, migrate, and validate config v8"]
     Load --> Materialize["Materialize enabled ordered matchers"]
     Materialize --> Activate["Register driver and install rules"]
     Activate --> Callback{"NetFilter callback"}
@@ -138,11 +138,33 @@ flowchart LR
     Snapshot --> Disk
 ```
 
-Configuration version `6` stores server profiles separately and adds the Settings-owned manual server-test target. Each rule selects a `ServerId` and contains ordered matchers with OR semantics; the first matching enabled rule wins. Server, rule, and settings services update the graph through atomic read-modify-write transactions. Portable `.apptun` format `4` carries servers, matchers, rules, UDP/DNS settings, the test target, and readable credentials for cross-account portability. Its SHA-256 checksum detects corruption but does not authenticate the file; format `3` remains importable with the default test target.
+Configuration version `8` adds the terminal open mode: follow the Windows default or
+explicitly open a new Windows Terminal window without changing that default. Version `7`
+added the disabled-by-default terminal system rule and its CMD, Windows PowerShell, and
+PowerShell 7 selection. Version `6` introduced the
+Settings-owned manual server-test target. Each ordinary rule selects a `ServerId` and
+contains ordered matchers with OR semantics; the first matching enabled rule wins. The
+terminal system rule is outside that ordering and is captured in the same immutable
+Start/Stop snapshot. Server, rule, and settings services update the graph through atomic
+read-modify-write transactions. Portable `.apptun` format `4` carries servers, matchers,
+rules, UDP/DNS settings, the test target, terminal settings for version-7/8 payloads, and
+readable credentials for cross-account portability. Its SHA-256 checksum detects
+corruption but does not authenticate the file; version-6 and version-7 format-4 payloads
+and format `3` remain importable with safe defaults.
 
 ### Application lifecycle
 
-The first process acquires a per-user single-instance mutex and listens for activation requests. A second process signals the primary instance and exits. Closing while filtering is active or transitioning hides the window to the notification area; closing while `Stopped` or `Faulted`, or choosing tray Exit, runs the awaited, retryable shutdown path. A per-user elevated Task Scheduler entry launches `--autostart`, hides the window, applies the saved enabled-rule scope, and uses bounded retry delays. Its executable and working directory must still match the current program directory; moving a green edition requires repairing the task.
+The first process acquires a per-user single-instance mutex and listens for activation
+requests. A second process signals the primary instance and exits. Closing while filtering
+is active or transitioning hides the window to the notification area. Stop or tray Exit
+with active proxy-terminal Jobs first reports their count; cancel leaves filtering and the
+process trees running, while confirmation closes the entire Jobs and waits for zero active
+processes before driver cleanup. Closing while `Stopped` or `Faulted`, or choosing tray
+Exit, otherwise runs the awaited, retryable shutdown path. A per-user elevated Task
+Scheduler entry launches `--autostart`, hides the window, applies the saved enabled-rule
+scope (including the terminal system rule when selected), and uses bounded retry delays.
+Its executable and working directory must still match the current program directory;
+moving a green edition requires repairing the task.
 
 ## Configuration and sensitive information
 

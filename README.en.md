@@ -61,6 +61,8 @@ implementation and configuration.
 - Match executable files, directories, or regular expressions.
 - Configure multiple proxy servers and select a different server for each rule.
 - Evaluate rules in order; the first enabled matching rule wins.
+- Optionally enable the permanent **Proxy terminals** system rule to proxy
+  only AppTun-launched CMD, Windows PowerShell, or PowerShell 7 and their descendants.
 - Apply server and rule edits after filtering is stopped and started again.
 
 ### Network capabilities
@@ -121,6 +123,14 @@ wizard. Upgrading does not overwrite settings stored under `%LOCALAPPDATA%\AppTu
 5. Return to Overview and select **Start filtering**.
 6. Allow the Windows permission prompt.
 
+For proxy terminals, enable **Proxy terminals** in Rules and select one or
+more shells. After filtering starts, select a server on Overview and open the corresponding
+shell. The open mode can follow the Windows default or explicitly use Windows Terminal;
+explicit mode does not change the system default. Only the tab opened by AppTun and its
+child processes are proxied. Tabs, panes, or windows created manually in Terminal remain
+outside the proxy. Stop or Exit reports active proxy-terminal process trees and asks before
+closing their terminals and background descendants; cancel keeps them and filtering running.
+
 After filtering starts, applications matched by an enabled rule use the selected proxy.
 Other applications keep their original network connection. Closing the AppTun window
 while filtering is active hides it in the system tray. To exit completely, stop filtering
@@ -147,6 +157,8 @@ normally.
 - HTTP CONNECT supports TCP only. Use a SOCKS5 server with UDP ASSOCIATE for UDP traffic.
 - SOCKS5 UDP also depends on the proxy server implementing and allowing UDP ASSOCIATE.
 - A filtering session uses the configuration snapshot captured when it starts. Stop and start filtering after editing servers, rules, or settings.
+- Proxy terminals have no independent driver state. They are available only inside an
+  Overview filtering session whose immutable snapshot includes the terminal system rule.
 - Matched traffic never switches automatically to a direct connection after proxy failure.
 - Exported `.apptun` files may contain readable proxy passwords. Store and transfer them securely.
 
@@ -162,6 +174,13 @@ AppTun does not change the Windows system proxy.
 
 No. Applications that do not match a rule keep their original network connection. AppTun
 itself and reserved destinations such as LAN addresses also remain direct.
+
+### Does a proxy terminal affect other CMD or PowerShell windows?
+
+No. A dedicated Windows Job identifies the shell opened by AppTun and its descendants;
+AppTun does not globally match process names such as `cmd.exe`, `powershell.exe`, or
+`go.exe`. Terminals opened from Start, Run, or another application stay outside that Job
+unless an ordinary application rule separately matches them.
 
 ### Does AppTun support UDP?
 

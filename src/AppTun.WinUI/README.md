@@ -12,7 +12,7 @@
 | `Pages/` | Page lifecycle, selection and viewport plumbing |
 | `ViewModels/` | UI state, commands and orchestration against service contracts |
 | `Dialogs/` | Rule editing and validation UI |
-| `Services/` | Dialogs, clipboard, pickers, privilege restart, task scheduler, startup preferences, single instance, tray and localization |
+| `Services/` | Dialogs, clipboard, pickers, privilege restart, task scheduler, startup preferences, single instance, tray, localization and Windows terminal Job ownership |
 | `Infrastructure/` | UI dispatcher abstraction |
 | `Controls/`, `Converters/` | Small reusable presentation helpers |
 | `Styles/`, `Themes/` | Shared control styles and semantic theme resources |
@@ -30,7 +30,13 @@ when wrapped supporting text determines the container width.
 3. The primary process acquires the per-user mutex; later processes signal it to reveal the existing window.
 4. `AppServices` starts monitoring and logging, then `MainWindow` composes pages and the notification-area icon.
 5. `--autostart` hides the window and starts the saved rule scope with bounded retries.
-6. Closing while filtering is active or transitioning hides to the tray. Closing while `Stopped` or `Faulted`, or choosing tray Exit, stops any remaining work and awaits cleanup. Services and pages are disposed only after cleanup succeeds; a failure keeps the UI available for another Exit attempt.
+6. Closing while filtering is active or transitioning hides to the tray. Stop or tray Exit
+   with active proxy-terminal Jobs first reports their count. Cancel keeps the Jobs and
+   filtering running; confirmation terminates each process tree and waits for zero active
+   processes before runtime cleanup. Closing while `Stopped` or `Faulted`, or choosing
+   tray Exit, otherwise stops any remaining work and awaits cleanup. Services and pages
+   are disposed only after cleanup succeeds; a failure keeps the UI available for another
+   Exit attempt.
 
 Language changes are saved immediately but take effect after restart. English and Simplified Chinese must expose identical resource keys and format placeholders.
 
@@ -41,15 +47,27 @@ The UI reads and writes `data/config.json`, `data/startup.json`, and
 `AppTun.exe` process path, not the .NET single-file extraction directory. A
 `portable.flag` beside `AppTun.exe` places these files and `logs/app.log` under the
 executable directory; otherwise their root is `%LOCALAPPDATA%\AppTun`. The main config
-includes the manual server-test target shown in Settings; filtering startup does not run
-that test. The optional `APPTUN_NETFILTER_DIR` override is consumed by `AppServices` when
+includes the manual server-test target shown in Settings and the terminal system-rule
+selection; filtering startup does not run the server test. The optional
+`APPTUN_NETFILTER_DIR` override is consumed by `AppServices` when
 it constructs the Core SDK adapter.
 
 The elevated sign-in task targets the current executable and verifies its working
 directory. Moving a green edition therefore reports **Needs repair** until the user
 re-enables startup from Settings; an installer upgrade keeps the path stable.
 
-The project depends on Windows App SDK, Task Scheduler COM, Win32 notification-area/window APIs, Windows credential protection through Core, and Windows App SDK file pickers. It has no packaged-AppX deployment.
+`WindowsTerminalProcessTreeService` gives every launch a dedicated kill-on-close Job. In
+system-default mode it creates the selected shell suspended, assigns it, and resumes it. In
+explicit Windows Terminal mode it opens a new Terminal window with a Windows PowerShell
+bootstrap that authenticates over a current-user-only named pipe, waits for Job assignment,
+and only then starts the selected shell. `wt.exe` and Terminal's broker remain outside the
+Job, so manually created tabs, panes, and windows do not become proxy sessions. Connection
+PID routing uses `IsProcessInJob`, and active-process counts retain background descendants
+after the shell exits.
+
+The project depends on Windows App SDK, Task Scheduler COM, Win32 notification-area/window
+and process/Job APIs, Windows credential protection through Core, and Windows App SDK file
+pickers. It has no packaged-AppX deployment.
 
 ## Build and run
 
@@ -68,6 +86,8 @@ contents of `bin/` are development output and are not a release layout.
 - Use shared brushes/styles; direct color or opacity changes can break Light, Dark and High Contrast behavior.
 - Keep long-running commands asynchronous, serialized where necessary, cancellable, and routed through the error boundary.
 - Changes to close, tray, startup or elevation paths can strand the driver or terminate before cleanup; verify every exit route.
+- Terminal changes must preserve assign-before-resume, connection-time Job membership,
+  strict containment, immutable Start/Stop snapshots, and close-before-driver-stop order.
 - Keep resource and icon content declarations synchronized with the project file.
 
 Return to the [source guide](../README.md), [user-interface guide](../../docs/USER-INTERFACE.md), or [project agent guide](../../AGENT.md).

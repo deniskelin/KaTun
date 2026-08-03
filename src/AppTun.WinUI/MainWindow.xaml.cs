@@ -60,7 +60,7 @@ public sealed partial class MainWindow : Window
             services.NetworkMonitor,
             services.Session,
             services.Servers,
-            services.Rules,
+            services.Settings,
             dialogs,
             _privilegeService,
             services.Logs,
@@ -86,6 +86,8 @@ public sealed partial class MainWindow : Window
         var rulesViewModel = new RulesViewModel(
             services.Rules,
             services.Servers,
+            services.Settings,
+            services.Session,
             services.NetworkMonitor,
             pickers,
             dialogs,
@@ -208,12 +210,14 @@ public sealed partial class MainWindow : Window
         if (_mainViewModel.RuntimeState is RuntimeState.Stopped or RuntimeState.Faulted &&
             !_privilegeService.IsAdministrator)
             ShowFromTray();
+        if (_mainViewModel.HasActiveTerminalSessions) ShowFromTray();
         try { await _mainViewModel.ToggleFromTrayAsync(); }
         catch (Exception ex) { _services.Logs.Write(Core.Logging.AppLogLevel.Error, "Tray", ex.Message); }
     }
 
     private void OnTrayExitRequested()
     {
+        if (_mainViewModel.HasActiveTerminalSessions) ShowFromTray();
         _exitRequested = true;
         Close();
     }
@@ -411,6 +415,13 @@ public sealed partial class MainWindow : Window
         if (Interlocked.Exchange(ref _shutdownStarted, 1) != 0) return;
         try
         {
+            if (!await _mainViewModel.PrepareForShutdownAsync())
+            {
+                _exitRequested = false;
+                Interlocked.Exchange(ref _shutdownStarted, 0);
+                ShowFromTray();
+                return;
+            }
             if (_normalPlacement is not null)
             {
                 try { _windowPlacementStore.Save(_normalPlacement); }

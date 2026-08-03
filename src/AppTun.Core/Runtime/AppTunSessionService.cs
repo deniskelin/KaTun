@@ -8,11 +8,22 @@ public interface IAppTunSessionService
     RuntimeState State { get; }
     bool CanModifyConfiguration { get; }
     IReadOnlyList<ActiveRuleInfo> ActiveRules { get; }
+    TerminalProxySettings ActiveTerminalProxy { get; }
+    IReadOnlyList<ServerProfile> ActiveTerminalServers { get; }
+    int ActiveTerminalSessionCount { get; }
+    bool IsWindowsTerminalAvailable { get; }
+    event EventHandler<int>? ActiveTerminalSessionCountChanged;
+    bool IsTerminalShellAvailable(TerminalShellKind shell);
     Task StartAsync(CancellationToken cancellationToken = default);
     Task StartAsync(
         IReadOnlyCollection<Guid> ruleIds,
         CancellationToken cancellationToken = default);
     Task StopAsync(CancellationToken cancellationToken = default);
+    Task LaunchTerminalAsync(
+        TerminalShellKind shell,
+        Guid serverId,
+        CancellationToken cancellationToken = default);
+    Task CloseTerminalSessionsAsync(CancellationToken cancellationToken = default);
     Task<ProxyTestResult> TestProxyAsync(
         ProxySettings proxy,
         string password,
@@ -24,13 +35,31 @@ public sealed record ProxyTestResult(string TargetHost, int TargetPort);
 
 public sealed class AppTunSessionService(
     AppTunRuntime runtime,
-    ISettingsService settings) : IAppTunSessionService
+    ISettingsService settings,
+    ITerminalProcessTreeService? terminalProcesses = null) : IAppTunSessionService
 {
+    private ITerminalProcessTreeService TerminalProcesses =>
+        terminalProcesses ?? NullTerminalProcessTreeService.Instance;
     private ActiveRuleInfo[] _activeRules = [];
+    private TerminalProxySettings _activeTerminalProxy = new();
+    private ServerProfile[] _activeTerminalServers = [];
 
     public RuntimeState State => runtime.State;
     public bool CanModifyConfiguration => State is RuntimeState.Stopped or RuntimeState.Faulted;
     public IReadOnlyList<ActiveRuleInfo> ActiveRules => Volatile.Read(ref _activeRules);
+    public TerminalProxySettings ActiveTerminalProxy => Volatile.Read(ref _activeTerminalProxy).DeepCopy();
+    public IReadOnlyList<ServerProfile> ActiveTerminalServers =>
+        Volatile.Read(ref _activeTerminalServers).Select(server => server.DeepCopy()).ToArray();
+    public int ActiveTerminalSessionCount => TerminalProcesses.ActiveSessionCount;
+    public bool IsWindowsTerminalAvailable => TerminalProcesses.IsWindowsTerminalAvailable;
+    public event EventHandler<int>? ActiveTerminalSessionCountChanged
+    {
+        add => TerminalProcesses.ActiveSessionCountChanged += value;
+        remove => TerminalProcesses.ActiveSessionCountChanged -= value;
+    }
+
+    public bool IsTerminalShellAvailable(TerminalShellKind shell) =>
+        TerminalProcesses.IsShellAvailable(shell);
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -50,20 +79,53 @@ public sealed class AppTunSessionService(
         configuration.Rules = configuration.Rules
             .Where(rule => requested.Contains(rule.Id))
             .ToList();
-        if (!configuration.Rules.Any(rule => rule.Enabled))
+        configuration.TerminalProxy.Enabled &= requested.Contains(TerminalProxySettings.SystemRuleId);
+        if (!configuration.Rules.Any(rule => rule.Enabled) && !configuration.TerminalProxy.Enabled)
             throw new InvalidDataException("No enabled startup rules are available.");
         await StartCoreAsync(configuration, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
+        if (TerminalProcesses.ActiveSessionCount > 0)
+            throw new InvalidOperationException("Close active proxy terminals before stopping AppTun.");
         await runtime.StopAsync(cancellationToken).ConfigureAwait(false);
         Volatile.Write(ref _activeRules, []);
+        Volatile.Write(ref _activeTerminalProxy, new TerminalProxySettings());
+        Volatile.Write(ref _activeTerminalServers, []);
     }
+
+    public async Task LaunchTerminalAsync(
+        TerminalShellKind shell,
+        Guid serverId,
+        CancellationToken cancellationToken = default)
+    {
+        if (State != RuntimeState.Running)
+            throw new InvalidOperationException("Start filtering before opening a proxy terminal.");
+        var terminal = Volatile.Read(ref _activeTerminalProxy);
+        if (!terminal.Enabled || (terminal.Shells & shell) == 0)
+            throw new InvalidOperationException("The selected shell is not enabled in the active terminal rule.");
+        var server = Volatile.Read(ref _activeTerminalServers)
+            .SingleOrDefault(candidate => candidate.Id == serverId)
+            ?? throw new InvalidOperationException("The selected server is not available in the active session.");
+        if (terminal.OpenMode == TerminalOpenMode.WindowsTerminal &&
+            !TerminalProcesses.IsWindowsTerminalAvailable)
+            throw new InvalidOperationException("Windows Terminal is not installed or its command alias is unavailable.");
+        if (!TerminalProcesses.IsShellAvailable(shell))
+            throw new InvalidOperationException("The selected shell is not installed.");
+        await TerminalProcesses.LaunchAsync(
+            new TerminalLaunchRequest(shell, terminal.OpenMode, server.Id, server.Name),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public Task CloseTerminalSessionsAsync(CancellationToken cancellationToken = default) =>
+        TerminalProcesses.CloseAllAsync(cancellationToken);
 
     private async Task StartCoreAsync(AppConfig configuration, CancellationToken cancellationToken)
     {
         Volatile.Write(ref _activeRules, []);
+        Volatile.Write(ref _activeTerminalProxy, new TerminalProxySettings());
+        Volatile.Write(ref _activeTerminalServers, []);
         await runtime.StartAsync(configuration, cancellationToken).ConfigureAwait(false);
         Volatile.Write(
             ref _activeRules,
@@ -71,6 +133,12 @@ public sealed class AppTunSessionService(
                 .Where(rule => rule.Enabled)
                 .Select(rule => new ActiveRuleInfo(rule.Id, rule.Name))
                 .ToArray());
+        Volatile.Write(ref _activeTerminalProxy, configuration.TerminalProxy.DeepCopy());
+        Volatile.Write(
+            ref _activeTerminalServers,
+            configuration.TerminalProxy.Enabled
+                ? configuration.Servers.Select(server => server.DeepCopy()).ToArray()
+                : []);
     }
 
     public async Task<ProxyTestResult> TestProxyAsync(
