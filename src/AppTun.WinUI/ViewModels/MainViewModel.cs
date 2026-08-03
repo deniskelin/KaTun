@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows.Input;
 using AppTun.Core.Configuration;
 using AppTun.Core.Logging;
@@ -16,7 +15,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly INetworkMonitorService _monitor;
     private readonly IAppTunSessionService _session;
     private readonly IServerService _servers;
-    private readonly IRuleService _rules;
+    private readonly ISettingsService _settings;
     private readonly IAppDialogService _dialogs;
     private readonly IPrivilegeService _privileges;
     private readonly ILogService _logs;
@@ -24,6 +23,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly AsyncRelayCommand _primaryCommand;
     private readonly AsyncRelayCommand _openCmdCommand;
     private readonly AsyncRelayCommand _openPowerShellCommand;
+    private readonly AsyncRelayCommand _openPowerShell7Command;
     private CancellationTokenSource? _statusCloseCts;
     private bool _subscribed;
     private bool _operationActive;
@@ -50,13 +50,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private string _ruleNamesText = Loc.GetString("MainVM_NoEnabledRules");
     private string _ruleNamesToolTip = Loc.GetString("MainVM_NoEnabledRules");
     private bool _hasEnabledRules;
-    private Socks5AuthRelay? _activeRelay;
+    private TerminalProxySettings _configuredTerminalProxy = new();
+    private bool _showTerminalCard;
+    private bool _showCmdButton;
+    private bool _showWindowsPowerShellButton;
+    private bool _showPowerShell7Button;
+    private string _activeTerminalSessionsText = Loc.GetString("MainVM_TerminalSessions", 0);
+    private string _terminalOpenModeText = Loc.GetString("MainVM_TerminalOpenModeSystemDefault");
 
     public MainViewModel(
         INetworkMonitorService monitor,
         IAppTunSessionService session,
         IServerService servers,
-        IRuleService rules,
+        ISettingsService settings,
         IAppDialogService dialogs,
         IPrivilegeService privileges,
         ILogService logs,
@@ -65,14 +71,21 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         _monitor = monitor;
         _session = session;
         _servers = servers;
-        _rules = rules;
+        _settings = settings;
         _dialogs = dialogs;
         _privileges = privileges;
         _logs = logs;
         _dispatcher = dispatcher;
         _primaryCommand = new AsyncRelayCommand(ToggleSessionAsync, () => PrimaryActionEnabled);
-        _openCmdCommand = new AsyncRelayCommand(OpenCmdAsync, () => GlobalProxyCmdEnabled);
-        _openPowerShellCommand = new AsyncRelayCommand(OpenPowerShellAsync, () => GlobalProxyCmdEnabled);
+        _openCmdCommand = new AsyncRelayCommand(
+            () => OpenTerminalAsync(TerminalShellKind.Cmd),
+            () => CanOpenTerminal(TerminalShellKind.Cmd));
+        _openPowerShellCommand = new AsyncRelayCommand(
+            () => OpenTerminalAsync(TerminalShellKind.WindowsPowerShell),
+            () => CanOpenTerminal(TerminalShellKind.WindowsPowerShell));
+        _openPowerShell7Command = new AsyncRelayCommand(
+            () => OpenTerminalAsync(TerminalShellKind.PowerShell7),
+            () => CanOpenTerminal(TerminalShellKind.PowerShell7));
     }
 
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
@@ -130,6 +143,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand PrimaryCommand => _primaryCommand;
     public ICommand OpenCmdCommand => _openCmdCommand;
     public ICommand OpenPowerShellCommand => _openPowerShellCommand;
+    public ICommand OpenPowerShell7Command => _openPowerShell7Command;
     public IReadOnlyList<ServerProfile> AvailableServers { get => _availableServers; private set => SetProperty(ref _availableServers, value); }
     public ServerProfile? SelectedGlobalProxyServer
     {
@@ -140,11 +154,17 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             {
                 _openCmdCommand.RaiseCanExecuteChanged();
                 _openPowerShellCommand.RaiseCanExecuteChanged();
+                _openPowerShell7Command.RaiseCanExecuteChanged();
             }
         }
     }
-    public bool GlobalProxyCmdEnabled =>
-        SelectedGlobalProxyServer is not null && !_operationActive;
+    public bool ShowTerminalCard { get => _showTerminalCard; private set => SetProperty(ref _showTerminalCard, value); }
+    public bool ShowCmdButton { get => _showCmdButton; private set => SetProperty(ref _showCmdButton, value); }
+    public bool ShowWindowsPowerShellButton { get => _showWindowsPowerShellButton; private set => SetProperty(ref _showWindowsPowerShellButton, value); }
+    public bool ShowPowerShell7Button { get => _showPowerShell7Button; private set => SetProperty(ref _showPowerShell7Button, value); }
+    public string ActiveTerminalSessionsText { get => _activeTerminalSessionsText; private set => SetProperty(ref _activeTerminalSessionsText, value); }
+    public string TerminalOpenModeText { get => _terminalOpenModeText; private set => SetProperty(ref _terminalOpenModeText, value); }
+    public bool HasActiveTerminalSessions => _session.ActiveTerminalSessionCount > 0;
     public string RuleSummaryTitle { get => _ruleSummaryTitle; private set => SetProperty(ref _ruleSummaryTitle, value); }
     public string RuleCountText { get => _ruleCountText; private set => SetProperty(ref _ruleCountText, value); }
     public string RuleNamesText { get => _ruleNamesText; private set => SetProperty(ref _ruleNamesText, value); }
@@ -157,6 +177,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             _subscribed = true;
             _monitor.SnapshotAvailable += OnSnapshotAvailable;
+            _session.ActiveTerminalSessionCountChanged += OnActiveTerminalSessionCountChanged;
             ApplySnapshot(_monitor.Current);
         }
         _ = LoadServersAsync();
@@ -170,6 +191,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             _subscribed = false;
             _monitor.SnapshotAvailable -= OnSnapshotAvailable;
+            _session.ActiveTerminalSessionCountChanged -= OnActiveTerminalSessionCountChanged;
         }
     }
 
@@ -221,7 +243,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(PrimaryActionAutomationName));
         OnPropertyChanged(nameof(UsesDangerActionStyle));
         if (state is RuntimeState.Running or RuntimeState.Stopped or RuntimeState.Faulted)
+        {
             _ = RefreshRuleSummaryAsync();
+            _ = LoadServersAsync();
+        }
     }
 
     private async Task ToggleSessionAsync()
@@ -234,6 +259,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (stopping)
             {
+                if (!await ConfirmAndCloseTerminalSessionsAsync()) return;
                 ShowStatus(Loc.GetString("MainVM_StoppingFiltering"));
                 await _session.StopAsync();
                 await RefreshRuleSummaryAsync();
@@ -251,6 +277,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 }
                 ShowStatus(Loc.GetString("MainVM_StartingFiltering"));
                 await _session.StartAsync();
+                // The runtime may publish Running just before the session service exposes
+                // its immutable terminal-server snapshot, so refresh again after Start returns.
+                await LoadServersAsync();
                 await RefreshRuleSummaryAsync();
             }
         }
@@ -299,6 +328,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             ShowStatus(Loc.GetString("Startup_Attempting", attempt, totalAttempts));
             if (ruleIds is null) await _session.StartAsync(cancellationToken);
             else await _session.StartAsync(ruleIds, cancellationToken);
+            // Keep automatic start consistent with an interactive start.
+            await LoadServersAsync();
             await RefreshRuleSummaryAsync();
             _logs.Write(
                 AppLogLevel.Information,
@@ -359,6 +390,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public Task ToggleFromTrayAsync() => ToggleSessionAsync();
 
+    public Task<bool> PrepareForShutdownAsync() => ConfirmAndCloseTerminalSessionsAsync();
+
     private void UpdateActions()
     {
         PrimaryActionText = _runtimeState switch
@@ -376,6 +409,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             !_operationActive;
         _openCmdCommand.RaiseCanExecuteChanged();
         _openPowerShellCommand.RaiseCanExecuteChanged();
+        _openPowerShell7Command.RaiseCanExecuteChanged();
     }
 
     private void ShowStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
@@ -427,8 +461,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         try
         {
-            AvailableServers = await _servers.GetServersAsync();
-            SelectedGlobalProxyServer ??= AvailableServers.FirstOrDefault();
+            var servers = _runtimeState == RuntimeState.Running
+                ? _session.ActiveTerminalServers
+                : await _servers.GetServersAsync();
+            var selectedId = SelectedGlobalProxyServer?.Id;
+            AvailableServers = servers;
+            SelectedGlobalProxyServer = servers.FirstOrDefault(server => server.Id == selectedId)
+                                        ?? servers.FirstOrDefault();
         }
         catch { }
     }
@@ -437,14 +476,20 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var rules = await _rules.GetRulesAsync();
-            var configured = rules
+            var configuration = ConfigMigration.ToCurrent(await _settings.LoadAsync());
+            var configured = configuration.Rules
                 .Where(rule => rule.Enabled)
                 .Select(rule => new ActiveRuleInfo(rule.Id, rule.Name))
-                .ToArray();
+                .ToList();
+            if (configuration.TerminalProxy.Enabled)
+                configured.Add(new ActiveRuleInfo(
+                    TerminalProxySettings.SystemRuleId,
+                    Loc.GetString("RulesVM_TerminalRuleName")));
             void Apply()
             {
                 _configuredEnabledRules = configured;
+                _configuredTerminalProxy = configuration.TerminalProxy.DeepCopy();
+                ApplyTerminalPresentation();
                 ApplyRuleSummary();
             }
             if (_dispatcher.HasThreadAccess) Apply();
@@ -458,8 +503,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private void ApplyRuleSummary()
     {
-        var usesActiveRules = _runtimeState == RuntimeState.Running && _session.ActiveRules.Count > 0;
-        var rules = usesActiveRules ? _session.ActiveRules : _configuredEnabledRules;
+        var usesActiveRules = _runtimeState == RuntimeState.Running;
+        var rules = usesActiveRules
+            ? _session.ActiveRules.ToList()
+            : _configuredEnabledRules.ToList();
+        if (usesActiveRules && _session.ActiveTerminalProxy.Enabled)
+            rules.Add(new ActiveRuleInfo(
+                TerminalProxySettings.SystemRuleId,
+                Loc.GetString("RulesVM_TerminalRuleName")));
         RuleSummaryTitle = Loc.GetString(
             usesActiveRules ? "MainVM_ActiveRulesTitle" : "MainVM_EnabledRulesTitle");
         RuleCountText = Loc.GetString("MainVM_RuleCount", rules.Count);
@@ -479,125 +530,98 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         RuleNamesToolTip = string.Join(Environment.NewLine, names);
     }
 
-    // Launch the shell client directly. Windows 11 delegates console clients to
-    // the user's configured default terminal host; hard-coding wt.exe would not.
-    private Task OpenCmdAsync() => OpenGlobalProxyShellAsync("cmd.exe");
-    private Task OpenPowerShellAsync() => OpenGlobalProxyShellAsync("powershell.exe");
-
-    private async Task OpenGlobalProxyShellAsync(string shellExe)
+    private void ApplyTerminalPresentation()
     {
-        if (SelectedGlobalProxyServer is not { } server)
+        var terminal = _runtimeState == RuntimeState.Running
+            ? _session.ActiveTerminalProxy
+            : _configuredTerminalProxy;
+        ShowTerminalCard = terminal.Enabled;
+        ShowCmdButton = terminal.Enabled && (terminal.Shells & TerminalShellKind.Cmd) != 0;
+        ShowWindowsPowerShellButton = terminal.Enabled &&
+                                      (terminal.Shells & TerminalShellKind.WindowsPowerShell) != 0;
+        ShowPowerShell7Button = terminal.Enabled &&
+                                (terminal.Shells & TerminalShellKind.PowerShell7) != 0;
+        TerminalOpenModeText = Loc.GetString(
+            terminal.OpenMode == TerminalOpenMode.WindowsTerminal
+                ? "MainVM_TerminalOpenModeWindowsTerminal"
+                : "MainVM_TerminalOpenModeSystemDefault");
+        UpdateActions();
+    }
+
+    private bool CanOpenTerminal(TerminalShellKind shell)
+    {
+        if (_operationActive || _runtimeState != RuntimeState.Running ||
+            SelectedGlobalProxyServer is null)
+            return false;
+        var terminal = _session.ActiveTerminalProxy;
+        if (terminal.OpenMode == TerminalOpenMode.WindowsTerminal &&
+            !_session.IsWindowsTerminalAvailable)
+            return false;
+        return shell switch
         {
-            _logs.Write(AppLogLevel.Warning, "GlobalProxyCmd", "No server selected");
-            ShowStatus(Loc.GetString("MainVM_NoServerSelected"), InfoBarSeverity.Warning);
-            return;
-        }
+            TerminalShellKind.Cmd => ShowCmdButton && _session.IsTerminalShellAvailable(shell),
+            TerminalShellKind.WindowsPowerShell => ShowWindowsPowerShellButton && _session.IsTerminalShellAvailable(shell),
+            TerminalShellKind.PowerShell7 => ShowPowerShell7Button && _session.IsTerminalShellAvailable(shell),
+            _ => false
+        };
+    }
 
-        var shellName = string.Equals(shellExe, "powershell.exe", StringComparison.OrdinalIgnoreCase) ? "PowerShell" : "CMD";
-
+    private async Task OpenTerminalAsync(TerminalShellKind shell)
+    {
+        if (_operationActive || SelectedGlobalProxyServer is not { } server) return;
+        _operationActive = true;
+        UpdateActions();
         try
         {
-            var proxyUrl = BuildProxyUrl(server);
-            if (proxyUrl is null)
-            {
-                _logs.Write(AppLogLevel.Error, "GlobalProxyCmd", $"Could not build proxy URL: invalid host for server '{server.Name}'");
-                ShowStatus(Loc.GetString("MainVM_ProxyUrlError"), InfoBarSeverity.Error);
-                return;
-            }
-
-            Socks5AuthRelay? relay = null;
-
-            if (server.Protocol == ProxyProtocol.Socks5 && server.AuthenticationEnabled && !string.IsNullOrEmpty(server.Username))
-            {
-                _logs.Write(AppLogLevel.Information, "GlobalProxyCmd", $"Starting SOCKS5 relay for {server.Name}");
-                try
-                {
-                    var password = UserSecretProtector.Unprotect(server.ProtectedPassword);
-                    relay = new Socks5AuthRelay(_logs, server.ToProxySettings(), password ?? "");
-                    relay.Start();
-                    _logs.Write(AppLogLevel.Information, "GlobalProxyCmd", $"SOCKS5 relay listening on 127.0.0.1:{relay.LocalPort}");
-                    proxyUrl = $"socks5://127.0.0.1:{relay.LocalPort}";
-                }
-                catch (Exception ex)
-                {
-                    _logs.Write(AppLogLevel.Error, "GlobalProxyCmd", $"SOCKS5 relay failed: {ex.Message}");
-                    ShowStatus(Loc.GetString("MainVM_RelayFailed"), InfoBarSeverity.Error);
-                    relay?.Dispose();
-                    return;
-                }
-            }
-
-            var psi = new ProcessStartInfo
-            {
-                FileName = shellExe,
-                UseShellExecute = false,
-                CreateNoWindow = false,
-            };
-            if (relay is not null)
-            {
-                var httpUrl = $"http://127.0.0.1:{relay.LocalPort}";
-                psi.Environment["HTTP_PROXY"] = httpUrl;
-                psi.Environment["http_proxy"] = httpUrl;
-                psi.Environment["HTTPS_PROXY"] = httpUrl;
-                psi.Environment["https_proxy"] = httpUrl;
-            }
-            else
-            {
-                psi.Environment["HTTP_PROXY"] = proxyUrl;
-                psi.Environment["http_proxy"] = proxyUrl;
-                psi.Environment["HTTPS_PROXY"] = proxyUrl;
-                psi.Environment["https_proxy"] = proxyUrl;
-            }
-            psi.Environment["ALL_PROXY"] = proxyUrl;
-            psi.Environment["all_proxy"] = proxyUrl;
-
-            var proc = Process.Start(psi);
-            if (proc is not null && relay is not null)
-            {
-                var capturedRelay = relay;
-                _ = proc.WaitForExitAsync().ContinueWith(_ =>
-                {
-                    capturedRelay.Dispose();
-                    _logs.Write(AppLogLevel.Information, "GlobalProxyCmd", "SOCKS5 relay closed");
-                });
-            }
-
-            _logs.Write(
-                AppLogLevel.Information,
-                "GlobalProxyCmd",
-                $"Opened {shellName} with {server.Protocol} proxy '{server.Name}' at {server.Host}:{server.Port}");
-            ShowStatus(Loc.GetString("MainVM_ShellOpened", shellName, server.Protocol, server.Name));
+            await _session.LaunchTerminalAsync(shell, server.Id);
+            _logs.Write(AppLogLevel.Information, "TerminalProxy",
+                $"Opened {shell} process-tree session in {_session.ActiveTerminalProxy.OpenMode} mode " +
+                $"with server '{server.Name}'.");
+            ShowStatus(Loc.GetString("MainVM_TerminalOpened", server.Name), InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
-            _logs.Write(AppLogLevel.Error, "GlobalProxyCmd", ex.Message);
-            ShowStatus(Loc.GetString("Common_OperationFailed"), InfoBarSeverity.Error);
+            _logs.Write(AppLogLevel.Error, "TerminalProxy", ex.Message);
+            ShowStatus(
+                _session.ActiveTerminalProxy.OpenMode != TerminalOpenMode.WindowsTerminal ||
+                _session.IsWindowsTerminalAvailable
+                    ? Loc.GetString("MainVM_TerminalOpenFailed")
+                    : Loc.GetString("MainVM_WindowsTerminalRequired"),
+                InfoBarSeverity.Error);
+        }
+        finally
+        {
+            _operationActive = false;
+            UpdateActions();
         }
     }
 
-    private static string? BuildProxyUrl(ServerProfile server)
+    private async Task<bool> ConfirmAndCloseTerminalSessionsAsync()
     {
-        try
+        var count = _session.ActiveTerminalSessionCount;
+        if (count == 0) return true;
+        var confirmed = await _dialogs.ConfirmAsync(
+            Loc.GetString("MainVM_CloseTerminalsTitle"),
+            Loc.GetString("MainVM_CloseTerminalsMessage", count),
+            Loc.GetString("MainVM_CloseTerminalsButton"));
+        if (!confirmed) return false;
+        await _session.CloseTerminalSessionsAsync();
+        return _session.ActiveTerminalSessionCount == 0;
+    }
+
+    private void OnActiveTerminalSessionCountChanged(object? sender, int count)
+    {
+        void Apply()
         {
-            var scheme = server.Protocol == ProxyProtocol.Socks5 ? "socks5" : "http";
-            var host = server.Host?.Trim();
-            if (string.IsNullOrEmpty(host)) return null;
-            if (server.AuthenticationEnabled && !string.IsNullOrEmpty(server.Username))
-            {
-                var password = UserSecretProtector.Unprotect(server.ProtectedPassword);
-                var user = Uri.EscapeDataString(server.Username);
-                var pass = Uri.EscapeDataString(password ?? "");
-                return $"{scheme}://{user}:{pass}@{host}:{server.Port}";
-            }
-            return $"{scheme}://{host}:{server.Port}";
+            ActiveTerminalSessionsText = Loc.GetString("MainVM_TerminalSessions", count);
+            OnPropertyChanged(nameof(HasActiveTerminalSessions));
         }
-        catch { return null; }
+        if (_dispatcher.HasThreadAccess) Apply();
+        else _dispatcher.Enqueue(Apply);
     }
 
     public void Dispose()
     {
         Deactivate();
-        _activeRelay?.Dispose();
-        _activeRelay = null;
     }
 }

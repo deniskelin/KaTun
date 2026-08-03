@@ -375,10 +375,12 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         {
             var preferencesTask = _startupPreferences.LoadAsync();
             var rulesTask = _rules.GetRulesAsync();
-            await Task.WhenAll(preferencesTask, rulesTask);
+            var configurationTask = _settings.LoadAsync();
+            await Task.WhenAll(preferencesTask, rulesTask, configurationTask);
             ApplyStartupConfiguration(
                 await preferencesTask,
                 await rulesTask,
+                ConfigMigration.ToCurrent(await configurationTask).TerminalProxy,
                 _startupTasks.GetState());
         }
         catch (Exception ex)
@@ -410,7 +412,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             _dispatcher.Enqueue(() =>
             {
                 ApplyConfiguration(configuration);
-                ApplyStartupConfiguration(preferences, rules, startupState);
+                ApplyStartupConfiguration(preferences, rules, configuration.TerminalProxy, startupState);
             });
         }
         catch (Exception ex)
@@ -550,6 +552,8 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                 .Where(rule => rule.Enabled)
                 .Select(rule => rule.Id)
                 .ToHashSet();
+            if (imported.Configuration.TerminalProxy.Enabled)
+                importedEnabledIds.Add(TerminalProxySettings.SystemRuleId);
             var retainedStartupRules = startupPreferences.SelectedRuleIds.Count(importedEnabledIds.Contains);
             var summary = imported.Summary;
             var startupImpact = startupPreferences.RuleMode == StartupRuleMode.Selected
@@ -577,7 +581,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             try
             {
                 startupNeedsAttention = await ReconcileStartupPreferencesAfterImportAsync(
-                    imported.Configuration.Rules);
+                    imported.Configuration);
             }
             catch (Exception reconciliationException)
             {
@@ -676,13 +680,16 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         _startupPreferences.SaveAsync(BuildStartupPreferences());
 
     private async Task<bool> ReconcileStartupPreferencesAfterImportAsync(
-        IReadOnlyList<RuleDefinition> importedRules)
+        AppConfig importedConfiguration)
     {
         var preferences = await _startupPreferences.LoadAsync();
         if (preferences.RuleMode != StartupRuleMode.Selected) return false;
-        var validIds = importedRules
+        var validIds = importedConfiguration.Rules
             .Where(rule => rule.Enabled)
-            .Select(rule => rule.Id);
+            .Select(rule => rule.Id)
+            .ToHashSet();
+        if (importedConfiguration.TerminalProxy.Enabled)
+            validIds.Add(TerminalProxySettings.SystemRuleId);
         var removed = preferences.RetainSelectedRuleIds(validIds);
         await _startupPreferences.SaveAsync(preferences);
         if (removed > 0)
@@ -732,6 +739,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     private void ApplyStartupConfiguration(
         StartupPreferences preferences,
         IReadOnlyList<RuleDefinition> rules,
+        TerminalProxySettings terminalProxy,
         StartupTaskState state)
     {
         _startupInitialized = false;
@@ -739,6 +747,11 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         StartupRetryCount = preferences.RetryCount;
         var selected = preferences.SelectedRuleIds.ToHashSet();
         StartupRules.Clear();
+        StartupRules.Add(new StartupRuleOption(
+            TerminalProxySettings.SystemRuleId,
+            Loc.GetString("RulesVM_TerminalRuleName"),
+            terminalProxy.Enabled,
+            terminalProxy.Enabled && selected.Contains(TerminalProxySettings.SystemRuleId)));
         foreach (var rule in rules)
         {
             StartupRules.Add(new StartupRuleOption(

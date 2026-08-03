@@ -302,11 +302,35 @@
             <Border
                 Grid.Row="5"
                 Padding="18,16"
-                Style="{StaticResource MetricCardStyle}">
+                Style="{StaticResource MetricCardStyle}"
+                Visibility="{Binding ShowTerminalCard, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Spacing="10">
-                    <TextBlock
-                        x:Uid="ProxyTerminalTitle"
-                        Style="{StaticResource SectionTitleTextStyle}" />
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Uid="ProxyTerminalTitle"
+                            Style="{StaticResource SectionTitleTextStyle}" />
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            VerticalAlignment="Center">
+                            <Border
+                                Padding="8,3"
+                                Style="{StaticResource NeutralStatusPillStyle}">
+                                <TextBlock
+                                    Style="{StaticResource NeutralStatusTextStyle}"
+                                    Text="{Binding TerminalOpenModeText}" />
+                            </Border>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Style="{StaticResource TertiaryTextStyle}"
+                                Text="{Binding ActiveTerminalSessionsText}" />
+                        </StackPanel>
+                    </Grid>
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -333,7 +357,8 @@
                             <Button
                                 x:Uid="CmdButton"
                                 VerticalAlignment="Center"
-                                Command="{Binding OpenCmdCommand}">
+                                Command="{Binding OpenCmdCommand}"
+                                Visibility="{Binding ShowCmdButton, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal" Spacing="7">
                                     <FontIcon Glyph="&#xE756;" />
                                     <TextBlock x:Uid="CmdButton_Content" />
@@ -342,10 +367,21 @@
                             <Button
                                 x:Uid="PowerShellButton"
                                 VerticalAlignment="Center"
-                                Command="{Binding OpenPowerShellCommand}">
+                                Command="{Binding OpenPowerShellCommand}"
+                                Visibility="{Binding ShowWindowsPowerShellButton, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal" Spacing="7">
                                     <FontIcon Glyph="&#xE756;" />
                                     <TextBlock x:Uid="PowerShellButton_Content" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Uid="PowerShell7Button"
+                                VerticalAlignment="Center"
+                                Command="{Binding OpenPowerShell7Command}"
+                                Visibility="{Binding ShowPowerShell7Button, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <FontIcon Glyph="&#xE756;" />
+                                    <TextBlock x:Uid="PowerShell7Button_Content" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>

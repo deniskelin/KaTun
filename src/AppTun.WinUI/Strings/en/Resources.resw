@@ -119,19 +119,19 @@
     <value>Proxy server</value>
   </data>
   <data name="CmdButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Open CMD with all traffic proxied through selected server</value>
+    <value>Open CMD with the selected proxy</value>
   </data>
   <data name="CmdButton_Content.Text" xml:space="preserve">
     <value>CMD</value>
   </data>
   <data name="PowerShellButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Open PowerShell with all traffic proxied through selected server</value>
+    <value>Open Windows PowerShell with the selected proxy</value>
   </data>
   <data name="PowerShellButton_Content.Text" xml:space="preserve">
     <value>PowerShell</value>
   </data>
   <data name="ProxyPrinciple.Text" xml:space="preserve">
-    <value>Principle: Proxy is implemented by setting environment variables (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY). Some programs may not follow these environment variables.</value>
+    <value>Terminals opened here and their child processes use the selected proxy; other terminals are unaffected.</value>
   </data>
 
   <!-- ServersPage -->
@@ -294,10 +294,10 @@
     <value>Health</value>
   </data>
   <data name="NoRules.Text" xml:space="preserve">
-    <value>No rules yet</value>
+    <value>No application rules yet</value>
   </data>
   <data name="NoRulesHint.Text" xml:space="preserve">
-    <value>Add a rule, then choose one or more applications, folders, or regular expressions.</value>
+    <value>Add an application rule, then choose one or more applications, folders, or regular expressions.</value>
   </data>
   <data name="EnableSelectedButton.Content" xml:space="preserve">
     <value>Enable selected</value>
@@ -1281,7 +1281,7 @@
     <value>+{0} more</value>
   </data>
   <data name="ProxyTerminalTitle.Text" xml:space="preserve">
-    <value>Open a terminal with proxy</value>
+    <value>Proxy terminals</value>
   </data>
   <data name="Startup_Attempting" xml:space="preserve">
     <value>Startup: attempting {0}/{1}</value>
@@ -1309,5 +1309,89 @@
   </data>
   <data name="SettingsVM_ImportPostCommitFailure" xml:space="preserve">
     <value>The configuration was written, but the view did not finish refreshing. Reopen Settings and check the logs.</value>
+  </data>
+  <data name="RulesVM_TerminalRuleName" xml:space="preserve">
+    <value>Proxy terminals</value>
+  </data>
+  <data name="RulesVM_TerminalRulePrinciple" xml:space="preserve">
+    <value>Proxies only terminals opened from AppTun Overview and their child processes; other terminals are unaffected.</value>
+  </data>
+  <data name="RulesVM_TerminalRuleWindowsTerminalNote" xml:space="preserve">
+    <value>Windows Terminal does not need to be the system default. Only the tab opened by AppTun and its child processes are proxied; manually created tabs, panes, and windows are not. Changes made while running apply the next time filtering starts.</value>
+  </data>
+  <data name="RulesVM_TerminalRuleSystemDefaultNote" xml:space="preserve">
+    <value>Opens with the Windows default terminal application. This system rule cannot be deleted or reordered; changes made while running apply the next time filtering starts.</value>
+  </data>
+  <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
+    <value>System rule</value>
+  </data>
+  <data name="TerminalRuleToggle.Header" xml:space="preserve">
+    <value>Enable proxy terminals</value>
+  </data>
+  <data name="TerminalRuleToggle.OnContent" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="TerminalRuleToggle.OffContent" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="TerminalShellSelectionLabel.Text" xml:space="preserve">
+    <value>Show on Overview</value>
+  </data>
+  <data name="TerminalOpenModeLabel.Text" xml:space="preserve">
+    <value>Open with</value>
+  </data>
+  <data name="TerminalOpenModeSystemDefault.Content" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="TerminalOpenModeWindowsTerminal.Content" xml:space="preserve">
+    <value>Windows Terminal</value>
+  </data>
+  <data name="TerminalOpenModeWindowsTerminal.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Requires Windows Terminal with the wt.exe app execution alias enabled</value>
+  </data>
+  <data name="TerminalWindowsTerminalUnavailable.Text" xml:space="preserve">
+    <value>Not detected</value>
+  </data>
+  <data name="TerminalCmdOption.Content" xml:space="preserve">
+    <value>CMD</value>
+  </data>
+  <data name="TerminalWindowsPowerShellOption.Content" xml:space="preserve">
+    <value>Windows PowerShell</value>
+  </data>
+  <data name="TerminalPowerShell7Option.Content" xml:space="preserve">
+    <value>PowerShell 7</value>
+  </data>
+  <data name="PowerShell7Button.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open PowerShell 7 with the selected proxy</value>
+  </data>
+  <data name="PowerShell7Button_Content.Text" xml:space="preserve">
+    <value>PowerShell 7</value>
+  </data>
+  <data name="MainVM_TerminalSessions" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="MainVM_TerminalOpenModeSystemDefault" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="MainVM_TerminalOpenModeWindowsTerminal" xml:space="preserve">
+    <value>Windows Terminal</value>
+  </data>
+  <data name="MainVM_TerminalOpened" xml:space="preserve">
+    <value>Proxy terminal opened through {0}.</value>
+  </data>
+  <data name="MainVM_TerminalOpenFailed" xml:space="preserve">
+    <value>The proxy terminal could not be opened. See the logs for details.</value>
+  </data>
+  <data name="MainVM_WindowsTerminalRequired" xml:space="preserve">
+    <value>Windows Terminal was not found. Confirm that it is installed and its wt.exe app execution alias is enabled.</value>
+  </data>
+  <data name="MainVM_CloseTerminalsTitle" xml:space="preserve">
+    <value>Close proxy terminals?</value>
+  </data>
+  <data name="MainVM_CloseTerminalsMessage" xml:space="preserve">
+    <value>{0} proxy terminal(s) are still open. Stopping filtering will close them and their background child processes.</value>
+  </data>
+  <data name="MainVM_CloseTerminalsButton" xml:space="preserve">
+    <value>Close and stop</value>
   </data>
 </root>

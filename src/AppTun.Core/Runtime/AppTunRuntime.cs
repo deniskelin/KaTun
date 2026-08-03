@@ -21,10 +21,14 @@ public sealed record RuntimeDiagnosticsSnapshot(
     long ProxyFailures);
 public sealed record RuntimeLogMessage(string Text, AppLogLevel Level = AppLogLevel.Information);
 
-public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents, IAsyncDisposable
+public sealed class AppTunRuntime(
+    INetFilterAdapter adapter,
+    ITerminalProcessTreeService? terminalProcesses = null) : INetFilterEvents, IAsyncDisposable
 {
     private const int MaximumPendingTcpConnections = 1_024;
     private INetFilterAdapter Adapter => adapter;
+    private ITerminalProcessTreeService TerminalProcesses =>
+        terminalProcesses ?? NullTerminalProcessTreeService.Instance;
     private readonly ConcurrentDictionary<ulong, UdpContext> _udp = new();
     private readonly ConcurrentDictionary<int, Task> _tcpTasks = new();
     private CancellationTokenSource? _runCts;
@@ -62,13 +66,25 @@ public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents,
                 // never change active TCP, UDP, DNS, credentials, or driver matching behavior.
                 var runConfig = ConfigMigration.ToCurrent(config);
                 ValidateConfig(runConfig);
-                var concreteRules = RuleMaterializer.Materialize(runConfig.Rules);
+                var concreteRules = runConfig.TerminalProxy.Enabled
+                    ? new[]
+                    {
+                        new RuleDefinition
+                        {
+                            Kind = RuleKind.Executable,
+                            Path = RuleMaterializer.AllProcessesWildcard,
+                            Enabled = true
+                        }
+                    }
+                    : RuleMaterializer.Materialize(runConfig.Rules);
                 var errors = adapter.ValidateDistribution();
                 if (errors.Count > 0)
                     throw new InvalidDataException(string.Join(Environment.NewLine, errors));
                 _config = runConfig;
                 _matcher = new ApplicationMatcherService(runConfig.Rules);
-                var usedServerIds = runConfig.Rules.Where(rule => rule.Enabled).Select(rule => rule.ServerId).ToHashSet();
+                var usedServerIds = runConfig.TerminalProxy.Enabled
+                    ? runConfig.Servers.Select(server => server.Id).ToHashSet()
+                    : runConfig.Rules.Where(rule => rule.Enabled).Select(rule => rule.ServerId).ToHashSet();
                 _servers = runConfig.Servers
                     .Where(server => usedServerIds.Contains(server.Id))
                     .ToDictionary(
@@ -189,20 +205,30 @@ public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents,
             Interlocked.Increment(ref _blockedTcpConnections);
             return TcpConnectDecision.Block;
         }
-        RuleMatch match;
-        try
+        Guid serverId;
+        if (_config?.TerminalProxy.Enabled == true &&
+            TerminalProcesses.TryGetServerId(request.ProcessId, out var terminalServerId))
         {
-            if (!_matcher.TryMatch(request.ProcessPath, out match))
-                return TcpConnectDecision.Direct;
+            serverId = terminalServerId;
         }
-        catch (RegexMatchTimeoutException ex)
+        else
         {
-            Interlocked.Increment(ref _matcherFailures);
-            Interlocked.Increment(ref _blockedTcpConnections);
-            WriteLog($"TCP matcher timed out; connection blocked: {ex.Message}", AppLogLevel.Warning);
-            return TcpConnectDecision.Block;
+            RuleMatch match;
+            try
+            {
+                if (!_matcher.TryMatch(request.ProcessPath, out match))
+                    return TcpConnectDecision.Direct;
+            }
+            catch (RegexMatchTimeoutException ex)
+            {
+                Interlocked.Increment(ref _matcherFailures);
+                Interlocked.Increment(ref _blockedTcpConnections);
+                WriteLog($"TCP matcher timed out; connection blocked: {ex.Message}", AppLogLevel.Warning);
+                return TcpConnectDecision.Block;
+            }
+            serverId = match.ServerId;
         }
-        if (!_servers.ContainsKey(match.ServerId))
+        if (!_servers.ContainsKey(serverId))
         {
             Interlocked.Increment(ref _blockedTcpConnections);
             return TcpConnectDecision.Block;
@@ -228,7 +254,7 @@ public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents,
                 listener.Server.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, true);
             listener.Start(1);
             var destination = (IPEndPoint)listener.LocalEndpoint;
-            var pending = new PendingDestination(request.Remote, match.ServerId);
+            var pending = new PendingDestination(request.Remote, serverId);
             var id = Interlocked.Increment(ref _taskId);
             var task = AcceptRedirectedTcpAsync(listener, pending, _runCts!.Token);
             _tcpTasks[id] = task;
@@ -256,19 +282,28 @@ public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents,
         var failClosed = false;
         if (socket.ProcessId != Environment.ProcessId && _matcher is not null)
         {
-            try
+            if (_config?.TerminalProxy.Enabled == true &&
+                TerminalProcesses.TryGetServerId(socket.ProcessId, out var terminalServerId))
             {
-                if (_matcher.TryMatch(socket.ProcessPath, out var match))
-                {
-                    if (_servers.ContainsKey(match.ServerId)) serverId = match.ServerId;
-                    else failClosed = true;
-                }
+                if (_servers.ContainsKey(terminalServerId)) serverId = terminalServerId;
+                else failClosed = true;
             }
-            catch (RegexMatchTimeoutException ex)
+            else
             {
-                failClosed = true;
-                Interlocked.Increment(ref _matcherFailures);
-                WriteLog($"UDP matcher timed out; endpoint {socket.EndpointId} remains blocked: {ex.Message}", AppLogLevel.Warning);
+                try
+                {
+                    if (_matcher.TryMatch(socket.ProcessPath, out var match))
+                    {
+                        if (_servers.ContainsKey(match.ServerId)) serverId = match.ServerId;
+                        else failClosed = true;
+                    }
+                }
+                catch (RegexMatchTimeoutException ex)
+                {
+                    failClosed = true;
+                    Interlocked.Increment(ref _matcherFailures);
+                    WriteLog($"UDP matcher timed out; endpoint {socket.EndpointId} remains blocked: {ex.Message}", AppLogLevel.Warning);
+                }
             }
         }
         var replacement = new UdpContext(socket, this, serverId, failClosed);
@@ -476,8 +511,9 @@ public sealed class AppTunRuntime(INetFilterAdapter adapter) : INetFilterEvents,
         if (config.Udp.HttpConnectPolicy == UdpPolicy.Proxy) throw new InvalidDataException("HTTP CONNECT UDP policy must be Direct or Block.");
         _ = DnsProviderCatalog.Resolve(config.Dns);
         ConfigValidator.Validate(config);
-        if (!config.Rules.Any(rule => rule.Enabled && rule.Matchers.Count > 0))
-            throw new InvalidDataException("At least one enabled rule with an application matcher is required.");
+        if (!config.TerminalProxy.Enabled &&
+            !config.Rules.Any(rule => rule.Enabled && rule.Matchers.Count > 0))
+            throw new InvalidDataException("At least one enabled application rule or the terminal system rule is required.");
     }
     private void SetState(RuntimeState state)
     {

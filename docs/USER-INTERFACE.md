@@ -68,9 +68,17 @@ system resources at runtime.
   state arrives), while warnings and errors remain until dismissed or replaced.
   A compact rule card shows the enabled rule count and names while stopped, and the exact
   rule subset owned by the active session while running. Long lists show five names plus
-  a remaining-count indicator. The terminal card is titled **Open a terminal with proxy**;
-  CMD and PowerShell are launched as console clients so Windows 11 uses the configured
-  default terminal host.
+  a remaining-count indicator. The **Proxy terminals** card appears only when the built-in
+  terminal system rule is enabled and exposes only its selected CMD, Windows PowerShell,
+  or PowerShell 7 buttons. Buttons remain disabled until the main filtering session is
+  running and a server is selected. Each launch freezes that server choice for one Job
+  process tree. The card shows whether launches follow the Windows default terminal or
+  explicitly open a new Windows Terminal window, and reports the number of active terminal
+  sessions. Explicit Windows Terminal mode does not change the Windows default. Only the
+  AppTun-created tab and its process tree are proxied; tabs, panes, and windows created
+  manually in Terminal remain outside the proxy session.
+  Stop with active sessions asks for confirmation, then closes every process in those Jobs
+  before stopping filtering; cancel leaves both filtering and terminals running.
 - Server uses a two-column master-detail layout when space permits. On narrow pages it
   shows the server list first, then opens a full-width editor from mouse/touch item
   activation, Enter, or **Add server**. Re-activating the already selected item also
@@ -78,7 +86,16 @@ system resources at runtime.
   unsaved changes to be saved or discarded first. Proxy-test terminal results are
   brought smoothly into the editor viewport after layout without taking keyboard focus;
   stale tests cannot scroll after a server switch or page deactivation.
-- Rules opens the complete shared Add/Edit editor directly from one **Add rule** button.
+- Rules begins with the permanent **Proxy terminals** system item. Its master
+  switch is disabled by default, CMD, Windows PowerShell, and PowerShell 7 can be selected
+  independently, and unavailable PowerShell 7 is visibly disabled. **Opening method** lets
+  the user follow the Windows default or explicitly use Windows Terminal. The latter is
+  disabled when `wt.exe` is unavailable and clearly states that manually created Terminal
+  tabs, panes, and windows are not proxied. The item cannot be
+  deleted, edited as a matcher, selected for bulk actions, or reordered. Its explanation
+  makes clear that only AppTun-launched shell Jobs and their descendants are proxied;
+  unrelated terminals are unaffected, and edits made while running require the next
+  Stop/Start cycle. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
   A new rule starts with an empty matcher collection. The editor groups General settings,
   a unified OR matcher list, and a current-process preview; it becomes a single column in
   narrower windows. The empty-rule message remains horizontally centered with its icon

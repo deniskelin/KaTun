@@ -117,19 +117,19 @@
     <value>代理服务器</value>
   </data>
   <data name="CmdButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>打开 CMD，所有流量通过选定服务器代理</value>
+    <value>使用所选代理打开 CMD</value>
   </data>
   <data name="CmdButton_Content.Text" xml:space="preserve">
     <value>CMD</value>
   </data>
   <data name="PowerShellButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>打开 PowerShell，所有流量通过选定服务器代理</value>
+    <value>使用所选代理打开 Windows PowerShell</value>
   </data>
   <data name="PowerShellButton_Content.Text" xml:space="preserve">
     <value>PowerShell</value>
   </data>
   <data name="ProxyPrinciple.Text" xml:space="preserve">
-    <value>原理：通过设置环境变量（HTTP_PROXY、HTTPS_PROXY、ALL_PROXY）实现代理。某些程序可能不遵循这些环境变量。</value>
+    <value>从这里打开的终端及其子进程使用所选代理；其他终端不受影响。</value>
   </data>
 
   <data name="ServersPage_Title.Text" xml:space="preserve">
@@ -290,10 +290,10 @@
     <value>健康状况</value>
   </data>
   <data name="NoRules.Text" xml:space="preserve">
-    <value>暂无规则</value>
+    <value>暂无应用规则</value>
   </data>
   <data name="NoRulesHint.Text" xml:space="preserve">
-    <value>添加一条规则，然后选择一个或多个应用程序、文件夹或正则表达式。</value>
+    <value>添加一条应用规则，然后选择一个或多个应用程序、文件夹或正则表达式。</value>
   </data>
   <data name="EnableSelectedButton.Content" xml:space="preserve">
     <value>启用所选</value>
@@ -1265,7 +1265,7 @@
     <value>+{0} 条</value>
   </data>
   <data name="ProxyTerminalTitle.Text" xml:space="preserve">
-    <value>使用代理开启终端</value>
+    <value>代理终端</value>
   </data>
   <data name="Startup_Attempting" xml:space="preserve">
     <value>开机启动：正在尝试 {0}/{1}</value>
@@ -1293,5 +1293,89 @@
   </data>
   <data name="SettingsVM_ImportPostCommitFailure" xml:space="preserve">
     <value>配置已写入，但后续界面刷新未完成。请重新打开设置并查看日志。</value>
+  </data>
+  <data name="RulesVM_TerminalRuleName" xml:space="preserve">
+    <value>代理终端</value>
+  </data>
+  <data name="RulesVM_TerminalRulePrinciple" xml:space="preserve">
+    <value>仅代理从 AppTun 主页打开的终端及其子进程；其他终端不受影响。</value>
+  </data>
+  <data name="RulesVM_TerminalRuleWindowsTerminalNote" xml:space="preserve">
+    <value>无需设为系统默认。只有 AppTun 打开的标签页及其子进程使用代理；手动新建的标签页、窗格或窗口不受代理。运行时修改将在下次启动过滤时生效。</value>
+  </data>
+  <data name="RulesVM_TerminalRuleSystemDefaultNote" xml:space="preserve">
+    <value>由 Windows 的默认终端应用打开。此系统规则无法删除或排序；运行时修改将在下次启动过滤时生效。</value>
+  </data>
+  <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
+    <value>系统规则</value>
+  </data>
+  <data name="TerminalRuleToggle.Header" xml:space="preserve">
+    <value>启用代理终端</value>
+  </data>
+  <data name="TerminalRuleToggle.OnContent" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="TerminalRuleToggle.OffContent" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="TerminalShellSelectionLabel.Text" xml:space="preserve">
+    <value>主页显示</value>
+  </data>
+  <data name="TerminalOpenModeLabel.Text" xml:space="preserve">
+    <value>打开方式</value>
+  </data>
+  <data name="TerminalOpenModeSystemDefault.Content" xml:space="preserve">
+    <value>跟随系统默认</value>
+  </data>
+  <data name="TerminalOpenModeWindowsTerminal.Content" xml:space="preserve">
+    <value>Windows Terminal</value>
+  </data>
+  <data name="TerminalOpenModeWindowsTerminal.ToolTipService.ToolTip" xml:space="preserve">
+    <value>需要安装 Windows Terminal，并启用 wt.exe 应用执行别名</value>
+  </data>
+  <data name="TerminalWindowsTerminalUnavailable.Text" xml:space="preserve">
+    <value>未检测到</value>
+  </data>
+  <data name="TerminalCmdOption.Content" xml:space="preserve">
+    <value>CMD</value>
+  </data>
+  <data name="TerminalWindowsPowerShellOption.Content" xml:space="preserve">
+    <value>Windows PowerShell</value>
+  </data>
+  <data name="TerminalPowerShell7Option.Content" xml:space="preserve">
+    <value>PowerShell 7</value>
+  </data>
+  <data name="PowerShell7Button.ToolTipService.ToolTip" xml:space="preserve">
+    <value>使用所选代理打开 PowerShell 7</value>
+  </data>
+  <data name="PowerShell7Button_Content.Text" xml:space="preserve">
+    <value>PowerShell 7</value>
+  </data>
+  <data name="MainVM_TerminalSessions" xml:space="preserve">
+    <value>已打开 {0} 个</value>
+  </data>
+  <data name="MainVM_TerminalOpenModeSystemDefault" xml:space="preserve">
+    <value>系统默认</value>
+  </data>
+  <data name="MainVM_TerminalOpenModeWindowsTerminal" xml:space="preserve">
+    <value>Windows Terminal</value>
+  </data>
+  <data name="MainVM_TerminalOpened" xml:space="preserve">
+    <value>已通过 {0} 打开代理终端。</value>
+  </data>
+  <data name="MainVM_TerminalOpenFailed" xml:space="preserve">
+    <value>无法打开代理终端，请查看日志了解详情。</value>
+  </data>
+  <data name="MainVM_WindowsTerminalRequired" xml:space="preserve">
+    <value>未检测到 Windows Terminal。请确认已经安装，并启用 wt.exe 应用执行别名。</value>
+  </data>
+  <data name="MainVM_CloseTerminalsTitle" xml:space="preserve">
+    <value>关闭代理终端？</value>
+  </data>
+  <data name="MainVM_CloseTerminalsMessage" xml:space="preserve">
+    <value>仍有 {0} 个代理终端。停止过滤会关闭它们及其后台子进程。</value>
+  </data>
+  <data name="MainVM_CloseTerminalsButton" xml:space="preserve">
+    <value>关闭并停止</value>
   </data>
 </root>

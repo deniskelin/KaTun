@@ -146,6 +146,13 @@ public sealed class ConfigStore(string path)
                     throw new InvalidDataException($"A version {version} configuration is missing its Servers list.");
                 if (version >= 6 && !document.RootElement.TryGetProperty("ServerTest", out _))
                     throw new InvalidDataException("A version 6 configuration is missing its ServerTest settings.");
+                if (version >= 7 && !document.RootElement.TryGetProperty("TerminalProxy", out _))
+                    throw new InvalidDataException("A version 7 configuration is missing its TerminalProxy settings.");
+                if (version >= 8 &&
+                    (!document.RootElement.TryGetProperty("TerminalProxy", out var terminalProxy) ||
+                     terminalProxy.ValueKind != JsonValueKind.Object ||
+                     !terminalProxy.TryGetProperty("OpenMode", out _)))
+                    throw new InvalidDataException("A version 8 configuration is missing its terminal open mode.");
                 var rules = document.RootElement.GetProperty("Rules");
                 if (rules.ValueKind != JsonValueKind.Array || rules.EnumerateArray().Any(rule =>
                         rule.ValueKind != JsonValueKind.Object ||

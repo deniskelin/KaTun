@@ -6,17 +6,22 @@
 
 | Directory | Responsibility | Main consumers |
 |---|---|---|
-| `Configuration/` | Distribution paths, versioned models, v2-v5 migration to version `6`, validation, storage, transfer, server/settings services | Runtime and WinUI |
+| `Configuration/` | Distribution paths, versioned models, v2-v7 migration to version `8`, validation, storage, transfer, server/settings services | Runtime and WinUI |
 | `Driver/` | `INetFilterAdapter`, native callback ownership, NetFilter SDK adapter and Windows driver-service cleanup | Runtime |
 | `Logging/` | In-memory/runtime entries and rotating `logs/app.log` persistence | WinUI composition |
 | `Monitoring/` | Network/interface snapshots and session traffic-rate calculations | WinUI overview |
 | `Networking/` | SOCKS5, HTTP CONNECT, TCP pumps, UDP associations and DNS transaction tracking | Runtime |
 | `Rules/` | Ordered matching, regex scan, materialization, draft policy, persistence service and directory monitoring | Runtime and rule UI |
-| `Runtime/` | Serialized lifecycle, immutable session snapshot, TCP/UDP routing and startup retry policy | WinUI |
+| `Runtime/` | Serialized lifecycle, immutable session snapshot, terminal Job-membership contract, TCP/UDP routing and startup retry policy | WinUI |
 
 ## Dependencies and contracts
 
-Core uses .NET Windows APIs but has no WinUI dependency. `INetFilterAdapter` is the sole driver-facing contract, and `IAppTunSessionService`, `ISettingsService`, `IServerService`, `IRuleService`, `INetworkMonitorService`, and `ILogService` are the principal service boundaries used by the UI.
+Core uses .NET Windows APIs but has no WinUI dependency. `INetFilterAdapter` is the sole
+driver-facing contract, while `ITerminalProcessTreeService` lets the platform layer launch
+and identify Windows Job members without moving Win32 terminal hosting into Core.
+`IAppTunSessionService`, `ISettingsService`, `IServerService`, `IRuleService`,
+`INetworkMonitorService`, and `ILogService` are the principal service boundaries used by
+the UI.
 
 The runtime depends on configuration, rule materialization, networking, and the driver adapter. Only `NetFilterSdkAdapter` loads `nfapi.dll` and manages `app_tun_nf.sys`.
 
@@ -29,15 +34,41 @@ application directory for state; without it, state is stored below
 `%LOCALAPPDATA%\AppTun`. The NetFilter runtime remains below the installation directory
 in both modes.
 
-`ConfigStore` reads `data/config.json`, migrates versions `2` through `5` to version `6`, validates the graph, and writes a deep-copied JSON snapshot atomically with a backup. Server, rule, and settings mutations run as serialized read-modify-write transactions. Server credentials are DPAPI-protected locally. Each rule has an ordered matcher list and a `ServerId`; the first matching enabled rule selects the server. Version `6` also stores the manual server-test host and port.
+`ConfigStore` reads `data/config.json`, migrates versions `2` through `6` to version `7`,
+validates the graph, and writes a deep-copied JSON snapshot atomically with a backup.
+Server, rule, and settings mutations run as serialized read-modify-write transactions.
+Server credentials are DPAPI-protected locally. Each ordinary rule has an ordered matcher
+list and a `ServerId`; the first matching enabled rule selects the server. Version `6`
+stores the manual server-test host and port. Version `7` stores the disabled-by-default,
+stable-ID terminal system rule and its selected shell flags. Version `8` stores whether
+terminal launches follow the Windows default or explicitly open Windows Terminal.
 
-`ConfigTransferService` exports portable format `4`, including the manual test target. Exported credentials are readable so the file works across Windows accounts; the checksum is corruption detection, not authentication. Format `3` and older supported backups remain importable. Import validates size, JSON shape, fields, enums, logical uniqueness, paths, and server/rule references before a caller saves it.
+`ConfigTransferService` exports portable format `4`, including the manual test target and
+version-8 terminal settings. Exported credentials are readable so the file
+works across Windows accounts; the checksum is corruption detection, not authentication.
+Version-6 format-4 payloads remain importable with terminal proxy disabled, and version-7
+payloads receive the system-default opening mode, as do format `3` and older supported
+backups. Import validates size, JSON shape, fields, enums, logical
+uniqueness, paths, and server/rule references before a caller saves it.
 
 ## Runtime flow
 
-On Start, `AppTunRuntime` migrates and validates a private configuration snapshot, materializes enabled rules, and activates the adapter without contacting an external test destination. A matched TCP callback receives an isolated one-shot IPv4 or IPv6 Loopback listener, which binds that connection to its original target and selected server without source-port fallback. Callback uncertainty blocks the connection. UDP is directly re-injected, blocked, DNS-rewritten, or queued through SOCKS5 UDP according to policy; unknown endpoints and failed SOCKS5 associations remain blocked.
+On Start, `AppTunRuntime` migrates and validates a private configuration snapshot,
+materializes enabled rules, and activates the adapter without contacting an external test
+destination. If the terminal system rule is active, a coarse filter stays installed for
+the full Start/Stop cycle; connection-time Job membership chooses that terminal launch's
+server before ordinary rule matching. A matched TCP callback receives an isolated one-shot
+IPv4 or IPv6 Loopback listener, which binds that connection to its original target and
+selected server without source-port fallback. Callback uncertainty blocks the connection.
+UDP is directly re-injected, blocked, DNS-rewritten, or queued through SOCKS5 UDP according
+to policy; unknown endpoints and failed SOCKS5 associations remain blocked.
 
-The startup caller token ends with startup; a separate token owns the running session. On Stop, the runtime serializes lifecycle access, removes rules and callbacks, stops listeners and sessions, removes the driver service, and publishes `Stopped` only after confirmed cleanup. A cleanup failure publishes `Faulted` and can be retried by the application shutdown path.
+The startup caller token ends with startup; a separate token owns the running session. The
+session service refuses Stop while terminal Jobs remain, so UI shutdown first confirms and
+closes every Job and waits for its descendants. Runtime Stop then serializes lifecycle
+access, removes rules and callbacks, stops listeners and sessions, removes the driver
+service, and publishes `Stopped` only after confirmed cleanup. A cleanup failure publishes
+`Faulted` and can be retried by the application shutdown path.
 
 ## Environment and usage
 

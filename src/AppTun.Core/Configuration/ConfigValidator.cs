@@ -40,8 +40,9 @@ public static class ConfigValidator
         if (requireCurrentVersion && config.Version != AppConfig.CurrentVersion)
             throw new InvalidDataException($"Unsupported configuration version {config.Version}.");
         if (config.Servers is null || config.Rules is null || config.Udp is null || config.Dns is null ||
-            config.Dns.CustomServers is null || config.Appearance is null || config.ServerTest is null)
-            throw new InvalidDataException("Configuration is missing server, UDP, DNS, appearance, test-target, or rule settings.");
+            config.Dns.CustomServers is null || config.Appearance is null || config.ServerTest is null ||
+            config.TerminalProxy is null)
+            throw new InvalidDataException("Configuration is missing server, UDP, DNS, appearance, test-target, terminal, or rule settings.");
 
         if (!Enum.IsDefined(config.Udp.Socks5Policy) ||
             !Enum.IsDefined(config.Udp.HttpConnectPolicy) || !Enum.IsDefined(config.Dns.Provider) ||
@@ -62,6 +63,16 @@ public static class ConfigValidator
         ValidateProxyHost(config.ServerTest.Host);
         if (config.ServerTest.Port is < 1 or > 65_535)
             throw new InvalidDataException("Server test port must be between 1 and 65535.");
+
+        var supportedShells = TerminalShellKind.Cmd |
+                              TerminalShellKind.WindowsPowerShell |
+                              TerminalShellKind.PowerShell7;
+        if ((config.TerminalProxy.Shells & ~supportedShells) != 0)
+            throw new InvalidDataException("Terminal proxy settings contain an unknown shell type.");
+        if (!Enum.IsDefined(config.TerminalProxy.OpenMode))
+            throw new InvalidDataException("Terminal proxy settings contain an unknown open mode.");
+        if (config.TerminalProxy.Enabled && config.TerminalProxy.Shells == TerminalShellKind.None)
+            throw new InvalidDataException("Choose at least one shell before enabling the terminal proxy.");
 
         ValidateServers(config.Servers);
         return config;

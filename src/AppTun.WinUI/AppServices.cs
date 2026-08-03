@@ -13,6 +13,7 @@ internal sealed class AppServices : IAsyncDisposable
     private int _started;
     private readonly SemaphoreSlim _disposeGate = new(1, 1);
     private bool _networkMonitorDisposed;
+    private bool _terminalProcessesDisposed;
     private bool _runtimeDisposed;
     private bool _disposed;
 
@@ -20,6 +21,7 @@ internal sealed class AppServices : IAsyncDisposable
     public ISettingsService Settings { get; }
     public AppConfig InitialConfiguration { get; }
     public AppTunRuntime Runtime { get; }
+    public ITerminalProcessTreeService TerminalProcesses { get; }
     public INetworkMonitorService NetworkMonitor { get; }
     public IAppTunSessionService Session { get; }
     public IServerService Servers { get; }
@@ -43,9 +45,10 @@ internal sealed class AppServices : IAsyncDisposable
         }
         var nativePath = Environment.GetEnvironmentVariable("APPTUN_NETFILTER_DIR")
             ?? Paths.NetFilterDirectory;
-        Runtime = new AppTunRuntime(new NetFilterSdkAdapter(nativePath));
+        TerminalProcesses = new WindowsTerminalProcessTreeService();
+        Runtime = new AppTunRuntime(new NetFilterSdkAdapter(nativePath), TerminalProcesses);
         NetworkMonitor = new RuntimeNetworkMonitorService(Runtime);
-        Session = new AppTunSessionService(Runtime, Settings);
+        Session = new AppTunSessionService(Runtime, Settings, TerminalProcesses);
         Servers = new ServerService(Settings, Runtime);
         Rules = new RuleService(Settings, Runtime);
         FileLog = new FileLogService(Paths.LogPath);
@@ -79,10 +82,19 @@ internal sealed class AppServices : IAsyncDisposable
                 await NetworkMonitor.DisposeAsync();
                 _networkMonitorDisposed = true;
             }
+            if (!_terminalProcessesDisposed)
+            {
+                await TerminalProcesses.CloseAllAsync();
+            }
             if (!_runtimeDisposed)
             {
                 await Runtime.DisposeAsync();
                 _runtimeDisposed = true;
+            }
+            if (!_terminalProcessesDisposed)
+            {
+                await TerminalProcesses.DisposeAsync();
+                _terminalProcessesDisposed = true;
             }
             Logs.Write(AppLogLevel.Information, "Lifecycle", "AppTun exited normally.");
             Logs.Dispose();
