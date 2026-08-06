@@ -78,6 +78,8 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     private bool _startupInitialized;
     private bool _startupChangeInProgress;
     private StartupRuleModeOption _selectedStartupRuleMode = null!;
+    private bool _applyingConfiguration;
+    private bool _themePreviewDirty;
 
     public SettingsViewModel(
         ISettingsService settings,
@@ -322,6 +324,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         set
         {
             if (!SetProperty(ref _selectedTheme, value)) return;
+            if (!_applyingConfiguration) _themePreviewDirty = true;
             if (Enum.TryParse<ThemeMode>(value, out var mode)) ThemeChanged?.Invoke(this, mode);
         }
     }
@@ -474,6 +477,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                 throw;
             }
             _configuration = snapshot;
+            _themePreviewDirty = false;
             _logs.Write(AppLogLevel.Information, "Settings", "Settings and startup preferences were saved.");
             _logs.Write(
                 AppLogLevel.Information,
@@ -591,7 +595,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                     "Configuration",
                     $"Configuration imported, but startup rule reconciliation failed: {reconciliationException}");
             }
-            ApplyConfiguration(ConfigMigration.ToCurrent(imported.Configuration));
+            ApplyConfiguration(ConfigMigration.ToCurrent(imported.Configuration), replaceThemePreview: true);
             await RefreshStartupConfigurationAsync();
             _logs.Write(AppLogLevel.Information, "Configuration", $"Configuration imported from '{path}'.");
             ShowStatus(
@@ -712,7 +716,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         return integer;
     }
 
-    private void ApplyConfiguration(AppConfig configuration)
+    private void ApplyConfiguration(AppConfig configuration, bool replaceThemePreview = false)
     {
         _configuration = ConfigMigration.ToCurrent(configuration);
         var language = _configuration.Appearance.Language;
@@ -724,7 +728,13 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             _languageInitialized = true;
             OnPropertyChanged(nameof(IsLanguageSelectionEnabled));
         }
-        SelectedTheme = _configuration.Appearance.Theme.ToString();
+        if (!_themePreviewDirty || replaceThemePreview)
+        {
+            _applyingConfiguration = true;
+            try { SelectedTheme = _configuration.Appearance.Theme.ToString(); }
+            finally { _applyingConfiguration = false; }
+            _themePreviewDirty = false;
+        }
         SelectedUdpPolicy = _configuration.Udp.Socks5Policy.ToString();
         SelectedHttpUdpPolicy = _configuration.Udp.HttpConnectPolicy.ToString();
         SelectedDnsProvider = _configuration.Dns.Provider.ToString();

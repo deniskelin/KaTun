@@ -36,6 +36,7 @@ flowchart LR
 ### Key design principles
 
 - Treat the running configuration as an immutable session snapshot. UI edits become active only after the next Stop/Start.
+- Treat runtime theme changes as a presentation-only preview: apply them immediately in memory, but persist them only after Stop and an explicit Settings save.
 - Fail closed for matched traffic when a proxy or SOCKS5 UDP association fails; do not introduce implicit direct fallback.
 - Preserve the bypass boundary for AppTun itself, Loopback, LAN/private, link-local, and multicast traffic.
 - Keep UI thread affinity in WinUI dispatch adapters; keep driver, network, persistence, and scanning work asynchronous and cancellable.
@@ -146,7 +147,10 @@ Settings-owned manual server-test target. Each ordinary rule selects a `ServerId
 contains ordered matchers with OR semantics; the first matching enabled rule wins. The
 terminal system rule is outside that ordering and is captured in the same immutable
 Start/Stop snapshot. Server, rule, and settings services update the graph through atomic
-read-modify-write transactions. Portable `.apptun` format `4` carries servers, matchers,
+read-modify-write transactions. `ConfigStore` instances targeting the same normalized
+absolute path share a case-insensitive in-process lock; full and targeted saves validate,
+serialize, atomically replace, preserve `.bak`, and clean `.tmp` while holding that lock.
+Portable `.apptun` format `4` carries servers, matchers,
 rules, UDP/DNS settings, the test target, terminal settings for version-7/8 payloads, and
 readable credentials for cross-account portability. Its SHA-256 checksum detects
 corruption but does not authenticate the file; version-6 and version-7 format-4 payloads

@@ -22,6 +22,22 @@
 Pages should not acquire driver or persistence dependencies directly. View models use interfaces provided by `AppServices`; UI-thread updates flow through `IUiDispatcher`.
 Page empty states keep their icon, title, and supporting hint visually centered even
 when wrapped supporting text determines the container width.
+The Rules **Proxy terminals** card keeps its title, system-rule badge, ellipsized principle,
+master switch, and neutral Settings drop-down on one row. Its anchored flyout keeps shell
+choices and the opening method available without a modal transition, saves each selection
+immediately, and remains openable but read-only while filtering runs. Terminal updates use
+the shared storage lock and a view-model save gate so rapid actions do not overwrite settings.
+
+The theme selector remains active while filtering runs. Its event updates the window,
+title bar, and theme resources immediately, but the view model retains the selection only
+as an in-memory preview until filtering stops and **Save settings** succeeds. Page
+navigation preserves a pending preview; process restart without saving reloads the disk value.
+
+Shared semantic button styles reserve Accent for primary/add/save actions, Success and
+Warning for enabling or disabling selected rules, and Error for destructive actions.
+Neutral navigation, test, refresh, import/export, copy, selection, and terminal-launch
+buttons retain the standard WinUI appearance. High Contrast variants use Windows system
+colors, system focus visuals, and native disabled resources.
 
 ## Startup and shutdown flow
 

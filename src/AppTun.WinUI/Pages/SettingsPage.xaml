@@ -37,7 +37,6 @@
                         <controls:ScrollSafeComboBox
                             x:Uid="ColorModeSelector"
                             Grid.Column="1"
-                            IsEnabled="{Binding IsConfigurationEditable}"
                             ItemsSource="{Binding ThemeModes}"
                             SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
                             HorizontalAlignment="Stretch" />

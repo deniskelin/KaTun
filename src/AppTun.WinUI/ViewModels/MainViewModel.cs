@@ -112,8 +112,6 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         _ => Loc.GetString("MainVM_TooltipStart")
     };
     public string PrimaryActionAutomationName => PrimaryActionToolTip;
-    public bool UsesDangerActionStyle =>
-        _runtimeState is RuntimeState.Running or RuntimeState.Stopping or RuntimeState.CleaningDriver;
     public bool IsRunningStatus => _runtimeState == RuntimeState.Running;
     public bool IsTransitionStatus => _runtimeState is
         RuntimeState.Starting or RuntimeState.Stopping or RuntimeState.CleaningDriver;
@@ -241,7 +239,6 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(PrimaryActionSymbol));
         OnPropertyChanged(nameof(PrimaryActionToolTip));
         OnPropertyChanged(nameof(PrimaryActionAutomationName));
-        OnPropertyChanged(nameof(UsesDangerActionStyle));
         if (state is RuntimeState.Running or RuntimeState.Stopped or RuntimeState.Faulted)
         {
             _ = RefreshRuleSummaryAsync();

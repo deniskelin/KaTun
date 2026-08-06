@@ -123,13 +123,20 @@ wizard. Upgrading does not overwrite settings stored under `%LOCALAPPDATA%\AppTu
 5. Return to Overview and select **Start filtering**.
 6. Allow the Windows permission prompt.
 
-For proxy terminals, enable **Proxy terminals** in Rules and select one or
-more shells. After filtering starts, select a server on Overview and open the corresponding
+For proxy terminals, enable **Proxy terminals** in Rules. Its inline summary, master switch,
+and neutral **Settings** drop-down remain visible. The drop-down edits shell choices and the
+open mode, and each selection is saved immediately. While filtering runs, it remains available
+for read-only review. After filtering starts, select a server on Overview and open the corresponding
 shell. The open mode can follow the Windows default or explicitly use Windows Terminal;
 explicit mode does not change the system default. Only the tab opened by AppTun and its
 child processes are proxied. Tabs, panes, or windows created manually in Terminal remain
 outside the proxy. Stop or Exit reports active proxy-terminal process trees and asks before
 closing their terminals and background descendants; cancel keeps them and filtering running.
+
+The theme selector remains available while filtering runs and previews the window, title bar,
+and theme resources immediately without writing `config.json`. Stop filtering and choose
+**Save settings** to persist the preview. Exiting without saving restores the disk theme on
+the next launch.
 
 After filtering starts, applications matched by an enabled rule use the selected proxy.
 Other applications keep their original network connection. Closing the AppTun window

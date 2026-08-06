@@ -134,7 +134,7 @@
                 Style="{StaticResource SecondaryTextStyle}"
                 TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="ClearButton" Command="{Binding ClearCommand}" />
+                <Button x:Uid="ClearButton" Command="{Binding ClearCommand}" Style="{StaticResource DangerButtonStyle}" />
                 <Button x:Uid="CopyAllButton" Command="{Binding CopyAllCommand}" />
                 <Button x:Uid="ExportButton" Command="{Binding ExportCommand}" />
             </StackPanel>

@@ -3,14 +3,24 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 
 namespace AppTun.Core.Configuration;
 
-public sealed class ConfigStore(string path)
+public sealed class ConfigStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
-    private readonly SemaphoreSlim _ioGate = new(1, 1);
-    public string Path { get; } = path;
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> PathGates =
+        new(StringComparer.OrdinalIgnoreCase);
+    private readonly SemaphoreSlim _ioGate;
+    public string Path { get; }
+
+    public ConfigStore(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        Path = System.IO.Path.GetFullPath(path);
+        _ioGate = PathGates.GetOrAdd(Path, static _ => new SemaphoreSlim(1, 1));
+    }
 
     public AppConfig Load()
     {
@@ -45,29 +55,16 @@ public sealed class ConfigStore(string path)
 
     public async Task SaveAsync(AppConfig config, CancellationToken cancellationToken = default)
     {
-        var current = ConfigMigration.ToCurrent(config);
-        ConfigValidator.Validate(current);
         // Never serialize a graph that the UI may still be editing while this save waits for I/O.
-        var snapshot = current.DeepCopy();
-        var json = JsonSerializer.SerializeToUtf8Bytes(snapshot, Options);
+        ArgumentNullException.ThrowIfNull(config);
+        var sourceSnapshot = config.DeepCopy();
         await _ioGate.WaitAsync(cancellationToken);
         try
         {
-            var directory = System.IO.Path.GetDirectoryName(Path);
-            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-            var temp = Path + ".tmp";
-            await File.WriteAllBytesAsync(temp, json, cancellationToken);
-            var backup = Path + ".bak";
-            if (File.Exists(Path))
-            {
-                try { File.Replace(temp, Path, backup, true); }
-                catch (PlatformNotSupportedException)
-                {
-                    File.Copy(Path, backup, true);
-                    File.Move(temp, Path, true);
-                }
-            }
-            else File.Move(temp, Path);
+            var current = ConfigMigration.ToCurrent(sourceSnapshot);
+            ConfigValidator.Validate(current);
+            var json = JsonSerializer.SerializeToUtf8Bytes(current.DeepCopy(), Options);
+            await WriteAtomicallyAsync(json, cancellationToken);
         }
         finally { _ioGate.Release(); }
     }
@@ -98,28 +95,7 @@ public sealed class ConfigStore(string path)
             ConfigValidator.ValidateForEditing(current);
             var snapshot = current.DeepCopy();
             var json = JsonSerializer.SerializeToUtf8Bytes(snapshot, Options);
-            var directory = System.IO.Path.GetDirectoryName(Path);
-            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-            var temp = Path + ".tmp";
-            try
-            {
-                await File.WriteAllBytesAsync(temp, json, cancellationToken);
-                var backup = Path + ".bak";
-                if (File.Exists(Path))
-                {
-                    try { File.Replace(temp, Path, backup, true); }
-                    catch (PlatformNotSupportedException)
-                    {
-                        File.Copy(Path, backup, true);
-                        File.Move(temp, Path, true);
-                    }
-                }
-                else File.Move(temp, Path);
-            }
-            finally
-            {
-                if (File.Exists(temp)) File.Delete(temp);
-            }
+            await WriteAtomicallyAsync(json, cancellationToken);
             return snapshot.DeepCopy();
         }
         finally { _ioGate.Release(); }
@@ -245,6 +221,23 @@ public sealed class ConfigStore(string path)
         {
             await File.WriteAllBytesAsync(temp, bytes, cancellationToken);
             ReplaceWithBackup(temp);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    private async Task WriteAtomicallyAsync(byte[] bytes, CancellationToken cancellationToken)
+    {
+        var directory = System.IO.Path.GetDirectoryName(Path);
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        var temp = Path + ".tmp";
+        try
+        {
+            await File.WriteAllBytesAsync(temp, bytes, cancellationToken);
+            if (File.Exists(Path)) ReplaceWithBackup(temp);
+            else File.Move(temp, Path);
         }
         finally
         {

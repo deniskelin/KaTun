@@ -131,6 +131,7 @@ internal sealed class RulesViewModel : ObservableObject, IDisposable
     public bool HasRules { get => _hasRules; private set => SetProperty(ref _hasRules, value); }
     public string TerminalRuleName => Loc.GetString("RulesVM_TerminalRuleName");
     public string TerminalRulePrinciple => Loc.GetString("RulesVM_TerminalRulePrinciple");
+    public string TerminalRuleSummary => Loc.GetString("RulesVM_TerminalRuleSummary");
     public string TerminalRuleOpenModeNote => Loc.GetString(
         UseWindowsTerminal
             ? "RulesVM_TerminalRuleWindowsTerminalNote"
@@ -361,6 +362,7 @@ internal sealed class RulesViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(UseWindowsPowerShell));
             OnPropertyChanged(nameof(UsePowerShell7));
             OnPropertyChanged(nameof(PowerShell7Available));
+            OnPropertyChanged(nameof(CanEditPowerShell7));
             OnPropertyChanged(nameof(WindowsTerminalAvailable));
             OnPropertyChanged(nameof(CanSelectWindowsTerminal));
             OnPropertyChanged(nameof(UseSystemDefaultTerminal));

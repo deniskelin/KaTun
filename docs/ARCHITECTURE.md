@@ -82,6 +82,9 @@ dispatcher, while driver lifecycle and regex scans remain asynchronous. The wind
 Mica where supported and a solid themed fallback elsewhere, with System/Light/Dark
 themes supplied by WinUI resources. English and Simplified Chinese `.resw` sets provide
 localized UI text, and a saved language override is applied before XAML resources initialize.
+Theme changes are a presentation-only exception to the running snapshot boundary: the
+window previews them immediately in memory, while persistence remains disabled until the
+runtime stops and the user explicitly saves Settings.
 The process is single-instance per Windows user. Closing while filtering is active or
 transitioning hides the window to the notification area. Stop or Exit with active terminal
 Jobs reports their count and requires confirmation; confirmation terminates the Jobs and
@@ -101,6 +104,12 @@ receives the default test target, version 6 receives disabled terminal settings,
 version 7 receives the system-default terminal opening mode. All are validated before an
 atomic save. Rule,
 server, and settings edits run as storage-locked read-modify-write transactions.
+`ConfigStore` instances normalize their absolute `config.json` path and share one
+case-insensitive in-process lock per path. Full saves deep-copy the caller graph before
+waiting, then migrate, validate, serialize, and atomically replace under that lock; targeted
+updates perform read-modify-validate-write under the same lock. Both paths preserve `.bak`
+and remove `.tmp` after success, failure, or cancellation. The existing per-user
+single-instance coordination is the cross-process boundary.
 `RuleMaterializer` supplies coarse executable/directory
 filters to the native adapter. If any enabled regex matcher needs dynamic evaluation, it
 installs an all-process coarse filter and the immutable runtime matcher snapshot rejects

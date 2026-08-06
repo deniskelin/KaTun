@@ -1,5 +1,4 @@
 using AppTun.WinUI.ViewModels;
-using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -9,15 +8,12 @@ internal sealed partial class MainPage : Page, IDisposable
 {
     private const double DashboardMinimumWidth = 680;
     private readonly MainViewModel _viewModel;
-    private readonly Style _accentActionStyle;
 
     public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
-        _accentActionStyle = SessionActionButton.Style;
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         SizeChanged += OnSizeChanged;
@@ -26,7 +22,6 @@ internal sealed partial class MainPage : Page, IDisposable
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         UpdateResponsiveLayout(ActualWidth);
-        UpdateSessionActionStyle();
         _viewModel.Activate();
     }
 
@@ -34,19 +29,6 @@ internal sealed partial class MainPage : Page, IDisposable
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e) =>
         UpdateResponsiveLayout(e.NewSize.Width);
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(MainViewModel.UsesDangerActionStyle))
-            UpdateSessionActionStyle();
-    }
-
-    private void UpdateSessionActionStyle()
-    {
-        SessionActionButton.Style = _viewModel.UsesDangerActionStyle
-            ? (Style)Application.Current.Resources["DangerButtonStyle"]
-            : _accentActionStyle;
-    }
 
     private void UpdateResponsiveLayout(double width)
     {
@@ -89,7 +71,6 @@ internal sealed partial class MainPage : Page, IDisposable
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         SizeChanged -= OnSizeChanged;
-        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _viewModel.Dispose();
     }
 }

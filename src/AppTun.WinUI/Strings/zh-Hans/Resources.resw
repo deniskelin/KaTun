@@ -358,7 +358,7 @@
     <value>颜色模式</value>
   </data>
   <data name="ColorModeDesc.Text" xml:space="preserve">
-    <value>浅色、深色或 Windows 偏好设置</value>
+    <value>可随时预览；停止过滤后保存设置即可保留更改</value>
   </data>
   <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
     <value>颜色模式</value>
@@ -1309,6 +1309,12 @@
   <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
     <value>系统规则</value>
   </data>
+  <data name="TerminalSettingsButton.Content" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="TerminalSettingsButton.AutomationProperties.Name" xml:space="preserve">
+    <value>配置代理终端</value>
+  </data>
   <data name="TerminalRuleToggle.Header" xml:space="preserve">
     <value>启用代理终端</value>
   </data>
@@ -1377,5 +1383,11 @@
   </data>
   <data name="MainVM_CloseTerminalsButton" xml:space="preserve">
     <value>关闭并停止</value>
+  </data>
+  <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
+    <value>仅从概览页打开的终端及其子进程使用代理。</value>
+  </data>
+  <data name="TerminalPowerShell7Unavailable.Text" xml:space="preserve">
+    <value>未检测到 PowerShell 7</value>
   </data>
 </root>

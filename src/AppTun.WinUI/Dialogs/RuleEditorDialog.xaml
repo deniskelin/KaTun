@@ -112,7 +112,7 @@
                                                     Click="OnRemoveMatcher"
                                                     Content="&#xE711;"
                                                     FontFamily="Segoe Fluent Icons"
-                                                    Style="{StaticResource CompactIconButtonStyle}"
+                                                    Style="{StaticResource CompactDangerButtonStyle}"
                                                     Tag="{Binding}" />
                                             </Grid>
                                             <TextBlock

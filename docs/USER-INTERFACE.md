@@ -11,6 +11,9 @@ application.
   Light/Dark/System theme without replacing the draggable system title bar.
 - System, Light, Dark, and High Contrast themes are applied through runtime
   `ThemeResource` lookup. High Contrast keeps the Windows system color behavior.
+- Theme selection remains available while filtering is active and immediately previews the
+  window, title bar, and resources. The preview is held in memory across page navigation;
+  it writes no configuration until filtering stops and **Save settings** is chosen.
 - English and Simplified Chinese `.resw` resources have matching keys and placeholders.
   The saved System/English/Simplified Chinese language mode is applied before XAML
   initialization; changing it requires an application restart.
@@ -48,10 +51,22 @@ Status colors are semantic rather than page-specific:
 - Starting, Stopping, and Testing use the shared Progress style.
 - Warning and Error use their corresponding foreground/background pairs.
 
+Button colors are also semantic and intentionally selective:
+
+- Accent marks add, save, confirm, and the Overview session action.
+- Success marks **Enable selected**, Warning marks **Disable selected**, and Error marks
+  rule/server deletion, log clearing, and matcher removal.
+- Edit, test, refresh, import/export, copy, select, back, discard, and terminal-launch
+  actions keep the standard neutral WinUI button appearance.
+
+Semantic buttons share normal, pointer-over, pressed, system-focus, and disabled states.
+Their text, icons, and confirmation dialogs remain the primary meaning, so color is never
+the only cue. Disabled states continue to resolve through WinUI's native button resources.
+
 The shared pill styles keep the existing corner radius and compact Fluent
 appearance. Icons accompany status text, so color is never the only cue.
-Native controls keep their WinUI templates and disabled-state behavior; AppTun
-does not add another disabled opacity on top.
+Native controls keep their WinUI disabled-state behavior; AppTun does not add another
+disabled opacity on top.
 
 High Contrast combinations are intentionally not reduced to fixed RGB ratios:
 they resolve to `SystemColorWindowTextColor`, `SystemColorHighlightColor`,
@@ -62,7 +77,7 @@ system resources at runtime.
 
 - Overview shows runtime state in a stable, separate **Service status** group, plus
   uptime, current and cumulative traffic, and active sessions. One focus-stable session
-  button changes between **Start**, **Stop**, and **Retry**; transitional states keep
+  Accent button changes between **Start**, **Stop**, and **Retry**; transitional states keep
   that same button disabled and show progress. Informational and success feedback closes
   automatically after about 2.75 seconds (or immediately when the requested terminal
   state arrives), while warnings and errors remain until dismissed or replaced.
@@ -86,8 +101,13 @@ system resources at runtime.
   unsaved changes to be saved or discarded first. Proxy-test terminal results are
   brought smoothly into the editor viewport after layout without taking keyboard focus;
   stale tests cannot scroll after a server switch or page deactivation.
-- Rules begins with the permanent **Proxy terminals** system item. Its master
-  switch is disabled by default, CMD, Windows PowerShell, and PowerShell 7 can be selected
+- Rules begins with the permanent **Proxy terminals** system item. Its compact row always
+  shows the icon, title, system-rule badge, ellipsized principle, neutral **Settings** drop-down,
+  and master switch; the full principle is also its tooltip. The anchored flyout groups CMD,
+  Windows PowerShell, and PowerShell 7 selection separately from the opening method and
+  availability feedback. Each selection saves immediately. While filtering runs, the flyout
+  remains available for review but all option controls are disabled. The
+  master switch is disabled by default; shells can be selected
   independently, and unavailable PowerShell 7 is visibly disabled. **Opening method** lets
   the user follow the Windows default or explicitly use Windows Terminal. The latter is
   disabled when `wt.exe` is unavailable and clearly states that manually created Terminal
@@ -121,6 +141,9 @@ system resources at runtime.
   sign-in startup rule scope, and the bounded automatic-start retry count, and imports
   or exports portable configuration.
   Language selection is persisted immediately and reports that restart is required.
+  Theme differs from the immutable network/rule snapshot only as a presentation preview:
+  it can change while filtering runs, remains pending in the view model, and is persisted
+  only by **Save settings** after the configuration becomes editable again.
   Protocol-specific rows and Custom DNS
   collapse when inactive. Proxy testing is independent from filtering startup: it uses
   the visible unsaved server draft and the saved Settings test target without persisting

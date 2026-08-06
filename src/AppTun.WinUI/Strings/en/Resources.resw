@@ -364,7 +364,7 @@
     <value>Color mode</value>
   </data>
   <data name="ColorModeDesc.Text" xml:space="preserve">
-    <value>Light, dark, or the Windows preference</value>
+    <value>Preview anytime; save after filtering stops to keep the change</value>
   </data>
   <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
     <value>Color mode</value>
@@ -1325,6 +1325,12 @@
   <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
     <value>System rule</value>
   </data>
+  <data name="TerminalSettingsButton.Content" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TerminalSettingsButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Configure proxy terminals</value>
+  </data>
   <data name="TerminalRuleToggle.Header" xml:space="preserve">
     <value>Enable proxy terminals</value>
   </data>
@@ -1393,5 +1399,11 @@
   </data>
   <data name="MainVM_CloseTerminalsButton" xml:space="preserve">
     <value>Close and stop</value>
+  </data>
+  <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
+    <value>Only terminals opened from Overview and their child processes use the proxy.</value>
+  </data>
+  <data name="TerminalPowerShell7Unavailable.Text" xml:space="preserve">
+    <value>PowerShell 7 not detected</value>
   </data>
 </root>

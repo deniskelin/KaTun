@@ -9,10 +9,12 @@ internal sealed partial class RulesPage : Page, IDisposable
     private readonly RulesViewModel _viewModel;
     private bool _restoringSelection;
 
+    internal RulesViewModel ViewModel => _viewModel;
+
     public RulesPage(RulesViewModel viewModel)
     {
-        InitializeComponent();
         _viewModel = viewModel;
+        InitializeComponent();
         DataContext = viewModel;
         _viewModel.SelectionRestoreRequested += OnSelectionRestoreRequested;
         Loaded += OnLoaded;
