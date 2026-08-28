@@ -28,6 +28,10 @@ choices and the opening method available without a modal transition, saves each 
 immediately, and remains openable but read-only while filtering runs. Terminal updates use
 the shared storage lock and a view-model save gate so rapid actions do not overwrite settings.
 
+The shared application-rule editor also exposes the per-rule **Proxy helper processes** switch
+in the General section. It is off by default, is persisted with the rule, and controls whether
+descendant processes inherit that rule's proxy; the terminal system rule remains separate.
+
 The theme selector remains active while filtering runs. Its event updates the window,
 title bar, and theme resources immediately, but the view model retains the selection only
 as an in-memory preview until filtering stops and **Save settings** succeeds. Page

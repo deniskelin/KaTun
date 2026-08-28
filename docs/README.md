@@ -1,6 +1,6 @@
 # AppTun documentation center
 
-This directory contains architecture and product behavior references. Project-wide working rules live in the [project agent guide](../AGENT.md), while installation prerequisites and common commands start in the [Chinese project home](../README.md) or [English project home](../README.en.md). The project license is available in [LICENSE](../LICENSE).
+This directory contains architecture and product behavior references. Project-wide working rules live in the [project agent guide](../AGENT.md), while installation prerequisites and common commands start in the [English project home](../README.md). The localized user guide is available in [Simplified Chinese](../README.zh-Hans.md). The project license is available in [LICENSE](../LICENSE).
 
 ## Document index
 
@@ -20,7 +20,7 @@ The project has no external network API, database, migration directory, containe
 - Topic documents link back to this center and the [project agent guide](../AGENT.md).
 - Directory guides link upward and back to the project guide.
 - When files move, update inbound and outbound links in the same task.
-- Verify claims against code and configuration; use the required “待确认” note format for facts that cannot be established.
+- Verify claims against code and configuration; use the required “Verification pending” note format for facts that cannot be established.
 
 ## Related directory guides
 

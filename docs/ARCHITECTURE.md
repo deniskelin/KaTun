@@ -2,9 +2,15 @@
 
 ## Data path
 
-For each target TCP connect request, the NetFilter callback allocates a bounded,
-one-shot IPv4 or IPv6 Loopback listener and binds it directly to the original remote
-endpoint plus the selected server. A connection from an active proxy-terminal Job uses
+For each matched TCP connect request, the NetFilter callback allocates a bounded,
+one-shot IPv4 or IPv6 Loopback listener. A normal connection binds it directly to the
+original remote endpoint plus the selected server. When the matched application connects
+to a recognized local static proxy endpoint, the listener parses the local HTTP CONNECT or
+SOCKS5 request, extracts its real destination, and then uses that destination with the
+selected server. Application rules that opt in also match a process's descendants by walking
+the Windows process ancestry, so an application helper installed outside the package directory
+can remain in the same rule scope without matching unrelated instances of that helper.
+A connection from an active proxy-terminal Job uses
 the server chosen for that terminal launch; otherwise the first matching enabled ordinary
 rule selects the server. The rewritten
 connection can therefore be accepted in any order without source-port fallback or
@@ -62,7 +68,18 @@ the WinUI-owned terminal service opens the connection PID and tests membership a
 each active terminal Job with `IsProcessInJob`. A member uses that Job's server before
 ordinary application-rule matching; a non-member continues through ordinary matching or
 direct reinjection. The coarse filter therefore observes unrelated terminals but does not
-proxy them. Mandatory AppTun and local-network bypasses remain higher priority.
+proxy them. Mandatory AppTun and local-network bypasses remain higher priority, except that
+a matched connection to a recognized local proxy endpoint uses the local-proxy ingress
+path. Static loopback proxy endpoints are collected from active server profiles and the
+current user's Windows Internet Settings without modifying those settings; PAC and
+automatic-discovery proxy endpoints are not resolved by Core.
+
+Ordinary application rules carry an explicit child-process proxy flag. Direct process-path
+matches always take precedence. Only when a process has no direct match does the runtime
+walk its Windows parent chain; the nearest matching ancestor may proxy its descendants only
+when that rule has opted in. A nearest matching ancestor with the flag disabled stops the
+inheritance boundary. This keeps external WebView helpers attached to an opted-in ChatGPT
+process within the rule without matching unrelated Chromium/WebView processes globally.
 
 Each terminal launch owns a dedicated Job configured with `KILL_ON_JOB_CLOSE`, and
 descendants inherit its membership. In **System default** mode, AppTun creates the selected
@@ -157,7 +174,7 @@ keeps PDBs, caches, local configuration, and logs out of both packages.
 
 ## Explicit v0.2 exclusions
 
-There is no TUN/TAP/Wintun, route or DNS manipulation, system proxy, automatic
+There is no TUN/TAP/Wintun, route or DNS manipulation, system proxy mutation, automatic
 multi-proxy balancing, IP/domain/port split routing, WSL process-tree guarantee, Windows
 service, updater, ARM64 build, or public signing workflow.
 TCP DNS, DoH/DoQ, and Fake-IP are also excluded.

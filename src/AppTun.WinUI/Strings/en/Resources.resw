@@ -479,6 +479,21 @@
   <data name="EnabledSwitch.AutomationProperties.Name" xml:space="preserve">
     <value>Rule enabled state</value>
   </data>
+  <data name="ProxyChildProcessesSwitch.Header" xml:space="preserve">
+    <value>Proxy helper processes</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.OffContent" xml:space="preserve">
+    <value>Matched process only</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.OnContent" xml:space="preserve">
+    <value>Process and helper processes</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>Proxy helper process state</value>
+  </data>
+  <data name="ProxyChildProcessesDescription.Text" xml:space="preserve">
+    <value>When enabled, child and descendant processes started by the matched process also use this rule's proxy.</value>
+  </data>
   <data name="MatchConditionsSection.Text" xml:space="preserve">
     <value>Match conditions</value>
   </data>

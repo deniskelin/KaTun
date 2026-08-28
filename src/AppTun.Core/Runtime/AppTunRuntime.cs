@@ -33,8 +33,10 @@ public sealed class AppTunRuntime(
     private readonly ConcurrentDictionary<int, Task> _tcpTasks = new();
     private CancellationTokenSource? _runCts;
     private ApplicationMatcherService? _matcher;
+    private ProcessFamilyMatcher? _processFamilyMatcher;
     private AppConfig? _config;
     private IReadOnlyDictionary<Guid, RuntimeServer> _servers = new Dictionary<Guid, RuntimeServer>();
+    private IReadOnlySet<IPEndPoint> _localProxyEndpoints = new HashSet<IPEndPoint>();
     private IPEndPoint[] _dnsV4 = [], _dnsV6 = [];
     private long _uploaded, _downloaded, _sessionId;
     private long _blockedTcpConnections, _blockedUdpPackets, _matcherFailures, _proxyFailures;
@@ -82,6 +84,7 @@ public sealed class AppTunRuntime(
                     throw new InvalidDataException(string.Join(Environment.NewLine, errors));
                 _config = runConfig;
                 _matcher = new ApplicationMatcherService(runConfig.Rules);
+                _processFamilyMatcher = new ProcessFamilyMatcher(_matcher);
                 var usedServerIds = runConfig.TerminalProxy.Enabled
                     ? runConfig.Servers.Select(server => server.Id).ToHashSet()
                     : runConfig.Rules.Where(rule => rule.Enabled).Select(rule => rule.ServerId).ToHashSet();
@@ -92,6 +95,7 @@ public sealed class AppTunRuntime(
                         server => new RuntimeServer(
                             server.DeepCopy(),
                             UserSecretProtector.Unprotect(server.ProtectedPassword)));
+                _localProxyEndpoints = LocalProxyEndpointCatalog.Discover(runConfig.Servers);
                 var dnsAddresses = DnsProviderCatalog.Resolve(runConfig.Dns);
                 _dnsV4 = dnsAddresses.Where(x => x.AddressFamily == AddressFamily.InterNetwork).Select(x => new IPEndPoint(x, 53)).ToArray();
                 _dnsV6 = dnsAddresses.Where(x => x.AddressFamily == AddressFamily.InterNetworkV6).Select(x => new IPEndPoint(x, 53)).ToArray();
@@ -177,8 +181,8 @@ public sealed class AppTunRuntime(
             cleanupConfirmed = false;
             WriteLog("TCP/listener task cleanup error: " + ex.Message);
         }
-        _tcpTasks.Clear(); Interlocked.Exchange(ref _activeTcpCount, 0); Interlocked.Exchange(ref _pendingTcpCount, 0); _runCts?.Dispose(); _runCts = null; _dnsV4 = _dnsV6 = []; _servers = new Dictionary<Guid, RuntimeServer>();
-        if (sessionTasksCompleted) { _matcher = null; _config = null; }
+        _tcpTasks.Clear(); Interlocked.Exchange(ref _activeTcpCount, 0); Interlocked.Exchange(ref _pendingTcpCount, 0); _runCts?.Dispose(); _runCts = null; _dnsV4 = _dnsV6 = []; _servers = new Dictionary<Guid, RuntimeServer>(); _localProxyEndpoints = new HashSet<IPEndPoint>();
+        if (sessionTasksCompleted) { _matcher = null; _processFamilyMatcher = null; _config = null; }
         WriteLog($"TCP/UDP sessions and listeners closed in {stopwatch.ElapsedMilliseconds} ms.");
         if (stopAdapter)
         {
@@ -197,8 +201,7 @@ public sealed class AppTunRuntime(
     public TcpConnectDecision OnTcpConnect(TcpConnectRequest request)
     {
         if (State is not RuntimeState.Starting and not RuntimeState.Running ||
-            request.ProcessId == Environment.ProcessId ||
-            NetworkUtilities.IsLoopbackOrLan(request.Remote.Address))
+            request.ProcessId == Environment.ProcessId)
             return TcpConnectDecision.Direct;
         if (_matcher is null)
         {
@@ -216,7 +219,8 @@ public sealed class AppTunRuntime(
             RuleMatch match;
             try
             {
-                if (!_matcher.TryMatch(request.ProcessPath, out match))
+                if (!_matcher.TryMatch(request.ProcessPath, out match) &&
+                    !_processFamilyMatcher!.TryMatch(request.ProcessId, out match))
                     return TcpConnectDecision.Direct;
             }
             catch (RegexMatchTimeoutException ex)
@@ -228,10 +232,18 @@ public sealed class AppTunRuntime(
             }
             serverId = match.ServerId;
         }
+        var isLocalProxyIngress = _localProxyEndpoints.Contains(request.Remote);
+        if (NetworkUtilities.IsLoopbackOrLan(request.Remote.Address) && !isLocalProxyIngress)
+            return TcpConnectDecision.Direct;
         if (!_servers.ContainsKey(serverId))
         {
             Interlocked.Increment(ref _blockedTcpConnections);
             return TcpConnectDecision.Block;
+        }
+        if (isLocalProxyIngress && LocalProxyEndpointCatalog.IsServerEndpoint(_servers[serverId].Profile, request.Remote))
+        {
+            WriteLog($"TCP {request.Remote.Address}:{request.Remote.Port} kept direct because it is the selected local proxy endpoint for process {Path.GetFileName(request.ProcessPath)}", AppLogLevel.Trace);
+            return TcpConnectDecision.Direct;
         }
         if (Interlocked.Increment(ref _pendingTcpCount) > MaximumPendingTcpConnections)
         {
@@ -254,7 +266,7 @@ public sealed class AppTunRuntime(
                 listener.Server.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, true);
             listener.Start(1);
             var destination = (IPEndPoint)listener.LocalEndpoint;
-            var pending = new PendingDestination(request.Remote, serverId);
+            var pending = new PendingDestination(request.Remote, serverId, isLocalProxyIngress);
             var id = Interlocked.Increment(ref _taskId);
             var task = AcceptRedirectedTcpAsync(listener, pending, _runCts!.Token);
             _tcpTasks[id] = task;
@@ -263,7 +275,8 @@ public sealed class AppTunRuntime(
                 _tcpTasks.TryRemove(id, out _);
                 Interlocked.Decrement(ref _pendingTcpCount);
             }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-            WriteLog($"TCP {request.Remote.Address}:{request.Remote.Port} redirected through isolated loopback slot for process {Path.GetFileName(request.ProcessPath)}", AppLogLevel.Trace);
+            var routeKind = isLocalProxyIngress ? "local proxy ingress" : "isolated loopback slot";
+            WriteLog($"TCP {request.Remote.Address}:{request.Remote.Port} redirected through {routeKind} for process {Path.GetFileName(request.ProcessPath)}", AppLogLevel.Trace);
             return TcpConnectDecision.RedirectTo(destination);
         }
         catch (Exception ex)
@@ -292,7 +305,8 @@ public sealed class AppTunRuntime(
             {
                 try
                 {
-                    if (_matcher.TryMatch(socket.ProcessPath, out var match))
+                    if (_matcher.TryMatch(socket.ProcessPath, out var match) ||
+                        _processFamilyMatcher!.TryMatch(socket.ProcessId, out match))
                     {
                         if (_servers.ContainsKey(match.ServerId)) serverId = match.ServerId;
                         else failClosed = true;
@@ -486,6 +500,12 @@ public sealed class AppTunRuntime(
         PendingDestination pending,
         CancellationToken cancellationToken)
     {
+        if (pending.IsLocalProxyIngress)
+        {
+            await HandleLocalProxyTcpAsync(client, pending, cancellationToken);
+            return;
+        }
+
         var destination = pending.Destination;
         try
         {
@@ -503,6 +523,31 @@ public sealed class AppTunRuntime(
         {
             Interlocked.Increment(ref _proxyFailures);
             WriteLog($"TCP proxy connection to {destination} closed: {ex.Message}");
+        }
+    }
+
+    private async Task HandleLocalProxyTcpAsync(
+        TcpClient client,
+        PendingDestination pending,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var server = GetServer(pending.ServerId);
+            var connector = new ProxyConnector(
+                server.Profile.ToProxySettings(),
+                server.Password,
+                TimeSpan.FromSeconds(_config!.ConnectTimeoutSeconds));
+            var relay = await LocalProxyRelay.EstablishAsync(client, connector, cancellationToken);
+            using var upstream = relay.Upstream;
+            WriteLog($"Local proxy {relay.Protocol} request to {relay.Host}:{relay.Port} from {pending.Destination.Address}:{pending.Destination.Port} established through selected server {pending.ServerId}", AppLogLevel.Trace);
+            await DuplexPump.RunAsync(client, upstream, (up, down) => { Interlocked.Add(ref _uploaded, up); Interlocked.Add(ref _downloaded, down); }, TimeSpan.FromSeconds(_config.IdleTimeoutSeconds), cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or SocketException or HttpRequestException or UnauthorizedAccessException or NotSupportedException or OperationCanceledException)
+        {
+            Interlocked.Increment(ref _proxyFailures);
+            WriteLog($"Local proxy request on {pending.Destination} closed: {ex.Message}");
         }
     }
 
@@ -558,7 +603,7 @@ public sealed class AppTunRuntime(
             : throw new InvalidOperationException("The matched rule references an unavailable server.");
 
     private sealed record RuntimeServer(ServerProfile Profile, string Password);
-    private sealed record PendingDestination(IPEndPoint Destination, Guid ServerId);
+    private sealed record PendingDestination(IPEndPoint Destination, Guid ServerId, bool IsLocalProxyIngress);
 
     private sealed class UdpContext : IAsyncDisposable
     {

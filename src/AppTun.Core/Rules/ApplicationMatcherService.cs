@@ -10,7 +10,8 @@ public sealed record RuleMatch(
     string RuleName,
     Guid ServerId,
     IReadOnlyList<Guid> MatcherIds,
-    IReadOnlyList<ApplicationMatcherType> MatcherTypes);
+    IReadOnlyList<ApplicationMatcherType> MatcherTypes,
+    bool ProxyChildProcesses);
 
 public sealed record RunningApplication(string Name, string Path);
 public sealed record RunningApplicationSnapshot(
@@ -67,7 +68,8 @@ public sealed class ApplicationMatcherService
                     rule.Name,
                     rule.ServerId,
                     [matcher.Id],
-                    [matcher.Type]);
+                    [matcher.Type],
+                    rule.ProxyChildProcesses);
             }
         }
         return null;
@@ -86,7 +88,8 @@ public sealed class ApplicationMatcherService
                 rule.Name,
                 rule.ServerId,
                 hits.Select(hit => hit.Id).ToArray(),
-                hits.Select(hit => hit.Type).Distinct().ToArray()));
+                hits.Select(hit => hit.Type).Distinct().ToArray(),
+                rule.ProxyChildProcesses));
         }
         return results;
     }
@@ -183,7 +186,7 @@ public sealed class ApplicationMatcherService
                 throw new InvalidDataException($"Rule '{rule.Name}' contains an invalid {matcher.Type} matcher.", ex);
             }
         }
-        return new(rule.Id, rule.Name, rule.ServerId, matchers.ToArray());
+        return new(rule.Id, rule.Name, rule.ServerId, rule.ProxyChildProcesses, matchers.ToArray());
     }
 
     private static bool TryNormalize(string path, out string normalized)
@@ -202,6 +205,7 @@ public sealed class ApplicationMatcherService
         Guid Id,
         string Name,
         Guid ServerId,
+        bool ProxyChildProcesses,
         CompiledMatcher[] Matchers);
 
     private sealed record CompiledMatcher(

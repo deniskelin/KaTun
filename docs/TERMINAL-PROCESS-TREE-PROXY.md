@@ -66,16 +66,17 @@ Overview launch buttons.
 The Rules page explains the behavior without requiring the user to understand Job
 Objects or driver filters. The visible copy follows.
 
-### Simplified Chinese copy
+### UI copy
 
-**代理终端**
+**Proxy terminals**
 
-> 仅代理从 AppTun 主页打开的终端及其子进程；其他终端不受影响。
+> Proxies only terminals opened from AppTun Overview and their child processes; other
+> terminals are unaffected.
 
 Secondary notice:
 
-> 无法删除或排序。运行时修改将在下次启动过滤时生效。Windows 11 使用 Windows
-> Terminal；手动新建的标签页不受代理。
+> Cannot be deleted or reordered. Changes made while running apply the next time filtering
+> starts. Windows 11 uses Windows Terminal; manually created tabs are not proxied.
 
 ### English copy
 

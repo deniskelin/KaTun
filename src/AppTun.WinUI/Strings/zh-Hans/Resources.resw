@@ -472,6 +472,21 @@
   <data name="EnabledSwitch.AutomationProperties.Name" xml:space="preserve">
     <value>规则启用状态</value>
   </data>
+  <data name="ProxyChildProcessesSwitch.Header" xml:space="preserve">
+    <value>代理辅助进程</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.OffContent" xml:space="preserve">
+    <value>仅代理匹配的进程</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.OnContent" xml:space="preserve">
+    <value>代理匹配进程及其辅助进程</value>
+  </data>
+  <data name="ProxyChildProcessesSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>代理辅助进程状态</value>
+  </data>
+  <data name="ProxyChildProcessesDescription.Text" xml:space="preserve">
+    <value>开启后，匹配进程启动的子进程和孙进程也会使用此规则的代理。</value>
+  </data>
   <data name="MatchConditionsSection.Text" xml:space="preserve">
     <value>匹配条件</value>
   </data>

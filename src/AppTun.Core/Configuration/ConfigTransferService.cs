@@ -315,6 +315,7 @@ public sealed class ConfigTransferService
                 rule.Name,
                 rule.ServerId,
                 rule.Enabled,
+                rule.ProxyChildProcesses,
                 rule.Matchers.Select(matcher => new PortableMatcher(
                     matcher.Id, matcher.Type, matcher.Value, matcher.Recursive)).ToArray())).ToArray());
     }
@@ -343,6 +344,7 @@ public sealed class ConfigTransferService
                 rule.Name,
                 rule.ServerId,
                 rule.Enabled,
+                rule.ProxyChildProcesses,
                 rule.Matchers.Select(matcher => new PortableMatcher(
                     matcher.Id, matcher.Type, matcher.Value, matcher.Recursive)).ToArray())).ToArray());
     }
@@ -387,6 +389,7 @@ public sealed class ConfigTransferService
             Name = rule.Name,
             ServerId = rule.ServerId,
             Enabled = rule.Enabled,
+            ProxyChildProcesses = rule.ProxyChildProcesses,
             Matchers = rule.Matchers.Select(matcher => new ApplicationMatcher
             {
                 Id = matcher.Id,
@@ -432,6 +435,7 @@ public sealed class ConfigTransferService
             Name = rule.Name,
             ServerId = rule.ServerId,
             Enabled = rule.Enabled,
+            ProxyChildProcesses = rule.ProxyChildProcesses,
             Matchers = rule.Matchers.Select(matcher => new ApplicationMatcher
             {
                 Id = matcher.Id,
@@ -735,7 +739,7 @@ public sealed class ConfigTransferService
     private sealed record PortableEnvelopeV3(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV3 Payload, string PayloadSha256);
     private sealed record PortablePayloadV3(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
     private sealed record PortableServer(Guid Id, string Name, ProxyProtocol Protocol, string Host, int Port, bool AuthenticationEnabled, string Username, string Password, string Notes);
-    private sealed record PortableRuleV3(Guid Id, string Name, Guid ServerId, bool Enabled, PortableMatcher[] Matchers);
+    private sealed record PortableRuleV3(Guid Id, string Name, Guid ServerId, bool Enabled, bool ProxyChildProcesses, PortableMatcher[] Matchers);
     private sealed record PortableMatcher(Guid Id, ApplicationMatcherType Type, string Value, bool Recursive);
     private sealed record PortableServerTest(string Host, int Port);
     private sealed record PortableTerminalProxy(bool Enabled, TerminalShellKind Shells, TerminalOpenMode OpenMode);

@@ -84,6 +84,7 @@ public static class RuleEditDraftFactory
             Name = name,
             ServerId = source.ServerId,
             Enabled = source.Enabled,
+            ProxyChildProcesses = source.ProxyChildProcesses,
             Matchers = normalized
         }, warnings);
     }

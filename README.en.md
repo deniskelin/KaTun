@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · English
+  <a href="README.zh-Hans.md">Simplified Chinese</a> · English
 </p>
 
 <p align="center">
@@ -123,6 +123,11 @@ wizard. Upgrading does not overwrite settings stored under `%LOCALAPPDATA%\AppTu
 5. Return to Overview and select **Start filtering**.
 6. Allow the Windows permission prompt.
 
+If an application delegates network work to helper processes, enable **Proxy helper
+processes** in the rule editor. The rule then covers child and deeper descendant processes;
+when disabled, only the directly matched process is proxied. This setting is saved per rule
+and is disabled by default.
+
 For proxy terminals, enable **Proxy terminals** in Rules. Its inline summary, master switch,
 and neutral **Settings** drop-down remain visible. The drop-down edits shell choices and the
 open mode, and each selection is saved immediately. While filtering runs, it remains available
@@ -167,6 +172,13 @@ normally.
 - Proxy terminals have no independent driver state. They are available only inside an
   Overview filtering session whose immutable snapshot includes the terminal system rule.
 - Matched traffic never switches automatically to a direct connection after proxy failure.
+- When a matched application connects to a recognized local static HTTP or SOCKS5 proxy
+  endpoint, AppTun extracts the real destination and forwards it through that rule's
+  selected proxy without changing Windows proxy settings. PAC and auto-discovered proxy
+  endpoints are not resolved.
+- Application rules can opt in to covering descendants of a matched process. When enabled,
+  ChatGPT's WebView helpers can follow ChatGPT without proxying every Chromium/WebView
+  process on the system; disabled rules cover only the directly matched process.
 - Exported `.apptun` files may contain readable proxy passwords. Store and transfer them securely.
 
 ## Frequently asked questions

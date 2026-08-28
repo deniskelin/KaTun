@@ -1,6 +1,8 @@
 # Build, package, and test output
 **/bin/
 **/obj/
+build-temp/
+validation/
 artifacts/
 publish/
 out/

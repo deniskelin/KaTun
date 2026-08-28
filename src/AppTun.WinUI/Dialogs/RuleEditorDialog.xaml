@@ -56,6 +56,16 @@
                         <ToggleSwitch
                             x:Uid="EnabledSwitch"
                             x:Name="EnabledSwitch" />
+                        <StackPanel Spacing="2">
+                            <ToggleSwitch
+                                x:Uid="ProxyChildProcessesSwitch"
+                                x:Name="ProxyChildProcessesSwitch" />
+                            <TextBlock
+                                x:Uid="ProxyChildProcessesDescription"
+                                Margin="12,0,0,0"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

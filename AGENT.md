@@ -17,7 +17,7 @@ The project goals are:
 - keep operating-system footprints minimal, explicit, traceable, and removable, with
   user-facing cleanup instructions synchronized with implementation.
 
-Core capabilities and current limitations are documented in the [Chinese user guide](README.md), [English user guide](README.en.md), [architecture](docs/ARCHITECTURE.md), [user-interface guide](docs/USER-INTERFACE.md), and [DNS provider catalog](docs/DNS-PROVIDERS.md).
+Core capabilities and current limitations are documented in the [English project home](README.md), [Simplified Chinese user guide](README.zh-Hans.md), [architecture](docs/ARCHITECTURE.md), [user-interface guide](docs/USER-INTERFACE.md), and [DNS provider catalog](docs/DNS-PROVIDERS.md).
 
 ## Architecture
 
@@ -80,8 +80,8 @@ create subdirectories and files there without adding them to Git.
 
 Major directory guides:
 
-- [Chinese project home](README.md)
-- [English project home](README.en.md)
+- [English project home](README.md)
+- [Simplified Chinese user guide](README.zh-Hans.md)
 - [MIT License](LICENSE)
 - [Source layout](src/README.md)
 - [Core project](src/AppTun.Core/README.md)
@@ -213,7 +213,7 @@ dotnet run --project .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
 
 The WinUI project is an unpackaged `win-x64` application with a self-contained Windows App SDK dependency. `scripts/publish-release.ps1` creates the green ZIP and, with Inno Setup 6, the installer. GitHub Actions runs CI on pull requests and creates both assets plus SHA-256 checksums for version tags.
 
-> [!NOTE] 待确认：正式公开发布前仍需确定代码签名证书，并确认 NetFilter SDK 二进制再分发权利。
+> [!NOTE] Verification pending: the code-signing certificate and NetFilter SDK redistribution rights must be confirmed before public release.
 
 ## Development and change constraints
 
@@ -235,7 +235,7 @@ All project documentation uses UTF-8 Markdown. Apply these rules:
 - Use backticks for code, commands, paths, environment variables, and identifiers.
 - Use relative links for repository-internal navigation and update all affected links after moves.
 - Use concise Mermaid diagrams only when they make dependencies or flows clearer, and keep them synchronized with code.
-- Never record secrets. Mark unverified facts exactly as `> [!NOTE] 待确认：具体问题`.
+- Never record secrets. Mark unverified facts exactly as `> [!NOTE] Verification pending: specific issue`.
 - Explain why a component exists, how it runs, and what a change can affect; do not merely repeat filenames.
 - Any user-visible behavior, installation or portable-edition behavior, operating-system
   footprint, cleanup procedure, requirement, or limitation change must update both root
@@ -262,8 +262,8 @@ If existing work conflicts with a task or a safe branch cannot be created, stop 
 
 ## Documentation navigation
 
-- [Chinese project home](README.md)
-- [English project home](README.en.md)
+- [English project home](README.md)
+- [Simplified Chinese user guide](README.zh-Hans.md)
 - [MIT License](LICENSE)
 - [Documentation center](docs/README.md)
 - [Architecture](docs/ARCHITECTURE.md)

@@ -117,8 +117,9 @@ system resources at runtime.
   unrelated terminals are unaffected, and edits made while running require the next
   Stop/Start cycle. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
   A new rule starts with an empty matcher collection. The editor groups General settings,
-  a unified OR matcher list, and a current-process preview; it becomes a single column in
-  narrower windows. The empty-rule message remains horizontally centered with its icon
+  including the per-rule **Proxy helper processes** switch, a unified OR matcher list, and a
+  current-process preview; it becomes a single column in narrower windows. The empty-rule
+  message remains horizontally centered with its icon
   and wrapped hint. The list exposes persistent multi-select checkboxes, Select all/Clear
   selection, separate enabled and health status, and contextual bulk actions whose
   labels explicitly target the selected rules. Enabled and disabled rules use dedicated

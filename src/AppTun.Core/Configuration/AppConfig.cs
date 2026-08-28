@@ -200,6 +200,7 @@ public sealed class RuleDefinition
     public Guid ServerId { get; set; }
     public List<ApplicationMatcher> Matchers { get; set; } = [];
     public bool Enabled { get; set; } = true;
+    public bool ProxyChildProcesses { get; set; }
 
     // Pre-v5 source compatibility. These fields are converted to Matchers and are
     // intentionally excluded from current persisted configuration.
@@ -222,6 +223,7 @@ public sealed class RuleDefinition
         ServerId = ServerId,
         Matchers = (Matchers ?? []).Where(matcher => matcher is not null).Select(matcher => matcher.DeepCopy()).ToList(),
         Enabled = Enabled,
+        ProxyChildProcesses = ProxyChildProcesses,
         Kind = Kind,
         Path = Path,
         Pattern = Pattern,

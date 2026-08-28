@@ -110,6 +110,7 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
             : Loc.GetString("RuleEditor_EditTitle");
         NameBox.Text = _source.Name;
         EnabledSwitch.IsOn = _source.Enabled;
+        ProxyChildProcessesSwitch.IsOn = _source.ProxyChildProcesses;
         var choices = servers.Select(server => new ServerChoice(
             server.Id,
             server.Name ?? "",
@@ -480,6 +481,7 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
             Name = name,
             ServerId = server.Id,
             Enabled = EnabledSwitch?.IsOn ?? _source.Enabled,
+            ProxyChildProcesses = ProxyChildProcessesSwitch?.IsOn ?? _source.ProxyChildProcesses,
             Matchers = matchers
         };
     }
