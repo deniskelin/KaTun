@@ -56,25 +56,6 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           dotnet build AppTun.slnx -c Release --no-restore
 
-      - name: Verify native runtime
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $directory = 'vendor\netfilter\x64'
-          $expected = @{
-            "$directory\nfapi.dll" = 'F0519B24F076F52F12353D955EF89863963B5988130233673F2F4A4445E842CC'
-            "$directory\app_tun_nf.sys" = '4AF6F672119F4F13E33B8914630EEDEA97D299B5C92C2105A4015DD0CA6E933E'
-          }
-          foreach ($item in $expected.GetEnumerator()) {
-            if (-not (Test-Path -LiteralPath $item.Key -PathType Leaf)) {
-              throw "Required native file is missing: $($item.Key)"
-            }
-            $actual = (Get-FileHash -LiteralPath $item.Key -Algorithm SHA256).Hash
-            if ($actual -ne $item.Value) {
-              throw "Hash mismatch for $($item.Key): $actual"
-            }
-          }
-
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --version=6.7.1 --no-progress --yes

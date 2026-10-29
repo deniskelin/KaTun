@@ -165,7 +165,6 @@ path. Shutdown disposal is staged and retryable, so a failed runtime/driver clea
 not tear down the tray and pages around it.
 
 The vendor directory contains AppTun's NetFilter runtime files and placement instructions.
-GitHub Release automation verifies fixed SHA-256 hashes before packaging.
 
 Release publishing uses one self-contained, compressed single-file WinUI payload for both
 products. The green ZIP adds `portable.flag`; the Inno Setup package deliberately omits it

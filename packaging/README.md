@@ -42,6 +42,4 @@ Prepare the required native files under `vendor/netfilter/x64`, then run:
 
 The script always produces the portable ZIP. It also builds the installer when Inno Setup 6 is available. Pass `-RequireInstaller` to fail when the compiler is unavailable. The GitHub Release workflow pins Inno Setup 6.7.1 and installs its matching Simplified Chinese language file from the official Inno Setup source repository before compilation.
 
-GitHub Actions verifies the two repository native files against fixed SHA-256 hashes before invoking this script.
-
 Return to the [root user guide](../README.md), [scripts guide](../scripts/README.md), or [project guide](../AGENT.md).
