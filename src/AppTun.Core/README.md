@@ -27,12 +27,10 @@ The runtime depends on configuration, rule materialization, networking, and the 
 
 ## Configuration and data flow
 
-`AppPaths` separates immutable installation files from mutable state. It resolves the
-installation directory from the running process executable rather than the .NET
-single-file extraction directory. A `portable.flag` beside that executable selects the
-application directory for state; without it, state is stored below
-`%LOCALAPPDATA%\AppTun`. The NetFilter runtime remains below the installation directory
-in both modes.
+`AppPaths` derives the program directory from the running process executable rather than
+the .NET single-file extraction directory. Configuration, logs, and startup preferences are
+stored in `data/` and `logs/` beside `AppTun.exe`; the NetFilter runtime remains below the
+same directory. The directory must be writable.
 
 `ConfigStore` reads `data/config.json`, migrates versions `2` through `6` to version `7`,
 validates the graph, and writes a deep-copied JSON snapshot atomically with a backup.

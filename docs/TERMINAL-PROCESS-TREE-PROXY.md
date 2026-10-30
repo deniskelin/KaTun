@@ -18,18 +18,18 @@ or [project agent guide](../AGENT.md).
 - Rules shows one built-in **Proxy terminals** item. It is a system item:
   it is always present, cannot be deleted, and cannot be reordered among ordinary
   application rules.
-- The system item allows independent multi-selection of CMD, Windows PowerShell, and
-  PowerShell 7 when the corresponding executable is available.
-- Overview shows a launch button only for each selected shell. When the system item is
+- The system item is a single on/off switch. While it is enabled, Overview shows launch
+  buttons for CMD, Windows PowerShell, and PowerShell 7 when installed. When it is
   disabled, Overview shows no proxy-terminal card or buttons.
 - The terminal proxy has no independent driver lifecycle. It is available only when the
   main Overview filtering session was started with the system item in its immutable rule
   snapshot. It never starts or keeps the driver running by itself.
 - Editing the system item while filtering is running affects only the next Stop/Start
   cycle. Overview reflects the active snapshot while running, not a newer saved draft.
-- The opening method is explicit policy: either follow the Windows default terminal or
-  have AppTun open a new Windows Terminal window. Choosing Windows Terminal does not
-  change the system default and is unavailable when `wt.exe` cannot be resolved.
+- The stored opening mode still controls hosting: the Windows default terminal or a new
+  Windows Terminal window. New configurations use the Windows default, the UI no longer
+  exposes a choice, and Windows Terminal mode is unavailable when `wt.exe` cannot be
+  resolved.
 - Only the shell instance launched from AppTun and processes descended from that shell
   belong to the proxy session. Matching an executable name or path, such as `cmd.exe`,
   `powershell.exe`, `go.exe`, or `git.exe`, is not sufficient to join the session.
@@ -53,15 +53,11 @@ ordering.
 The Rules item contains:
 
 - a master **Enable proxy terminals** switch;
-- checkboxes for **CMD**, **Windows PowerShell**, and **PowerShell 7**;
-- an **Opening method** choice between **System default** and **Windows Terminal**;
-- availability state for shells that are not installed;
-- an explanation of process-tree scope;
+- a short process-tree scope summary and tooltip;
 - a **System rule** marker and a disabled or absent delete action.
 
-At least one available shell must be selected before the feature can be enabled. Turning
-the feature off preserves the shell selection for later reuse but hides all related
-Overview launch buttons.
+Turning the feature on exposes the Overview launch buttons for CMD, Windows PowerShell, and
+installed PowerShell 7; turning it off hides them.
 
 The Rules page explains the behavior without requiring the user to understand Job
 Objects or driver filters. The visible copy follows.
@@ -70,29 +66,15 @@ Objects or driver filters. The visible copy follows.
 
 **Proxy terminals**
 
-> Proxies only terminals opened from AppTun Overview and their child processes; other
-> terminals are unaffected.
+> Only terminals opened from Overview and their child processes use the proxy.
 
-Secondary notice:
-
-> Cannot be deleted or reordered. Changes made while running apply the next time filtering
-> starts. Windows 11 uses Windows Terminal; manually created tabs are not proxied.
-
-### English copy
-
-**Proxy terminals**
+Tooltip:
 
 > Proxies only terminals opened from AppTun Overview and their child processes; other
 > terminals are unaffected.
 
-Opening-method notices:
-
-> Opens with the Windows default terminal application. This system rule cannot be deleted
-> or reordered; changes made while running apply the next time filtering starts.
-
-> Windows Terminal does not need to be the system default. Only the tab opened by AppTun
-> and its child processes are proxied; manually created tabs, panes, and windows are not.
-> Changes made while running apply the next time filtering starts.
+The **System rule** badge means the item cannot be deleted or reordered, and changes made
+while running apply after the next Stop/Start.
 
 ## Overview experience
 
@@ -102,10 +84,10 @@ running, it derives both visibility and behavior from the immutable active snaps
 | System-item and runtime state | Overview behavior |
 |---|---|
 | System item disabled | Hide the proxy-terminal card and all terminal buttons |
-| Selected shell, filtering stopped | Show its button disabled with **Start filtering first** guidance |
-| Selected shell in the active running snapshot | Enable its launch button |
-| Selected only in a draft changed while running | Do not expose it as active until the next Stop/Start cycle |
-| Selected shell becomes unavailable | Disable its button and explain that the executable is unavailable |
+| Terminal enabled, filtering stopped | Show the launch buttons disabled with **Start filtering first** guidance |
+| Terminal enabled in the active running snapshot | Enable the launch buttons for installed shells |
+| Terminal disabled in a draft changed while running | Keep the active snapshot's buttons until the next Stop/Start cycle |
+| PowerShell 7 not installed | Hide its launch button |
 
 Each opened tab receives the visible title **AppTun Proxy** and a short startup banner
 stating that the proxy applies to that tab's process tree. Overview

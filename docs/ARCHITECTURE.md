@@ -45,12 +45,10 @@ callback delegates for the session. Because `nf_init` retains `NF_EventHandler*`
 callback table is copied to explicitly allocated non-moving memory and its delegates stay
 rooted until `nf_free` has stopped all SDK callback threads.
 
-`AppPaths` separates installed program files from mutable application state. It derives
-the program directory from the real process executable so compressed single-file
-extraction below `.net` is never treated as the installation. When `portable.flag` exists
-beside `AppTun.exe`, configuration and logs use the application directory. Otherwise they
-use `%LOCALAPPDATA%\AppTun`. Native driver files remain below the program directory in
-both modes.
+`AppPaths` derives the program directory from the real process executable so compressed
+single-file extraction below `.net` is never treated as the installation. Configuration,
+logs, and startup preferences are stored in `data/` and `logs/` beside `AppTun.exe`; native
+driver files remain below the same directory. The program directory must stay writable.
 During a running session Windows necessarily has an `app_tun_nf` kernel-driver service.
 Each Start registers/starts that service and installs filtering rules. Each Stop first
 removes the rules and releases the native callback boundary, closes application listeners
@@ -160,16 +158,14 @@ silently broadening an empty custom selection to all rules.
 Filtering startup itself performs no public CONNECT probe. Manual server testing is
 independent, uses the visible unsaved server draft, and reads its destination from
 Settings. The startup task remains tied to the current executable and working directory;
-a moved green directory is reported as needing repair. An installer upgrade preserves its
-path. Shutdown disposal is staged and retryable, so a failed runtime/driver cleanup does
-not tear down the tray and pages around it.
+a moved directory is reported as needing repair. Shutdown disposal is staged and retryable,
+so a failed runtime/driver cleanup does not tear down the tray and pages around it.
 
 The vendor directory contains AppTun's NetFilter runtime files and placement instructions.
 
-Release publishing uses one self-contained, compressed single-file WinUI payload for both
-products. The green ZIP adds `portable.flag`; the Inno Setup package deliberately omits it
-and installs the payload below `%LOCALAPPDATA%\Programs\AppTun`. An explicit allowlist
-keeps PDBs, caches, local configuration, and logs out of both packages.
+Release publishing uses one self-contained, compressed single-file WinUI payload. The
+portable ZIP contains the payload and its native runtime files; an explicit allowlist keeps
+PDBs, caches, local configuration, and logs out of the package.
 
 ## Explicit v0.2 exclusions
 

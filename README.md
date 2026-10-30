@@ -75,7 +75,7 @@ implementation and configuration.
 
 ### Windows desktop experience
 
-- Choose between a portable ZIP and an installer.
+- Run from a portable ZIP with no installation step.
 - Keep AppTun in the system tray and optionally start filtering after Windows sign-in.
 - Use Simplified Chinese or English with light, dark, or system themes.
 - Migrate, validate, and atomically save configuration while preserving the previous backup.
@@ -99,10 +99,9 @@ implementation and configuration.
 Download the latest version from [GitHub Releases](https://github.com/immosane/AppTun/releases/latest).
 Each release also includes `SHA256SUMS.txt` for file verification.
 
-| Edition | Download | Best for | Configuration and log location |
-|---|---|---|---|
-| Portable | `AppTun-version-portable.zip` | No installation, movable folders, or USB drives | Beside `AppTun.exe` |
-| Installer | `AppTun-version-setup.exe` | A fixed per-user installation | `%LOCALAPPDATA%\AppTun` |
+| Download | Best for | Configuration and log location |
+|---|---|---|
+| `AppTun-version-portable.zip` | No installation, movable folders, or USB drives | Beside `AppTun.exe` |
 
 System requirements:
 
@@ -110,9 +109,8 @@ System requirements:
 - Administrator permission when filtering starts, so the temporary network filtering driver can be activated.
 - A working SOCKS5 or HTTP CONNECT server for proxy routing.
 
-For the portable edition, extract the complete folder before running `AppTun.exe`; do not
-run the program from inside the ZIP archive. For the installed edition, follow the setup
-wizard. Upgrading does not overwrite settings stored under `%LOCALAPPDATA%\AppTun`.
+Extract the complete folder before running `AppTun.exe`; do not run the program from
+inside the ZIP archive.
 
 ## Quick start
 
@@ -128,15 +126,13 @@ processes** in the rule editor. The rule then covers child and deeper descendant
 when disabled, only the directly matched process is proxied. This setting is saved per rule
 and is disabled by default.
 
-For proxy terminals, enable **Proxy terminals** in Rules. Its inline summary, master switch,
-and neutral **Settings** drop-down remain visible. The drop-down edits shell choices and the
-open mode, and each selection is saved immediately. While filtering runs, it remains available
-for read-only review. After filtering starts, select a server on Overview and open the corresponding
-shell. The open mode can follow the Windows default or explicitly use Windows Terminal;
-explicit mode does not change the system default. Only the tab opened by AppTun and its
-child processes are proxied. Tabs, panes, or windows created manually in Terminal remain
-outside the proxy. Stop or Exit reports active proxy-terminal process trees and asks before
-closing their terminals and background descendants; cancel keeps them and filtering running.
+For proxy terminals, enable **Proxy terminals** in Rules. Its inline summary and master
+switch are the only controls; there are no shell or opening-method settings. After filtering
+starts, select a server on Overview and open CMD, Windows PowerShell, or an installed
+PowerShell 7. Only the tab opened by AppTun and its child processes are proxied; tabs,
+panes, or windows created manually remain outside the proxy. Stop or Exit reports active
+proxy-terminal process trees and asks before closing their terminals and background
+descendants; cancel keeps them and filtering running.
 
 The theme selector remains available while filtering runs and previews the window, title bar,
 and theme resources immediately without writing `config.json`. Stop filtering and choose
@@ -227,17 +223,11 @@ connection or SOCKS5 UDP association fails.
 Yes. Add multiple servers and select one for each application rule. Rules are evaluated in
 order, and the first enabled matching rule wins.
 
-### What is the difference between the portable and installed editions?
+### Why must sign-in startup be repaired after moving the folder?
 
-Both editions provide the same application features. The portable edition stores
-configuration and logs beside the program. The installed edition places the application
-under `%LOCALAPPDATA%\Programs\AppTun` and mutable data under `%LOCALAPPDATA%\AppTun`.
-
-### Why must sign-in startup be repaired after moving the portable folder?
-
-The sign-in task stores the absolute path to `AppTun.exe`. After moving the portable
-folder, start AppTun from its new location, disable sign-in startup, and enable it again
-to remove the old task and register the new path.
+The sign-in task stores the absolute path to `AppTun.exe`. After moving the folder, start
+AppTun from its new location, disable sign-in startup, and enable it again to remove the old
+task and register the new path.
 
 ### How do I report a problem?
 
@@ -253,25 +243,22 @@ possible system footprints are:
 
 | Footprint | When created | Location and removal |
 |---|---|---|
-| Portable program, configuration, and logs | Portable edition | All remain beside `AppTun.exe`; exit and delete the complete directory |
-| Installed program | Installed edition | `%LOCALAPPDATA%\Programs\AppTun`; uninstall through Windows Installed apps |
-| Installed configuration and logs | Installed edition | `%LOCALAPPDATA%\AppTun`; delete manually after uninstall if settings should not be retained |
+| Program, configuration, and logs | Always | All remain beside `AppTun.exe`; exit and delete the complete directory |
 | Sign-in startup task | Enabled in Settings | `AppTun Startup ...` in Task Scheduler Library; disable sign-in startup in Settings to remove it |
 | Temporary driver service | While filtering | Named `app_tun_nf`; automatically removed after a normal Stop or application exit |
-| Shortcuts and uninstall entry | Installed edition | Created by Setup and removed by a normal uninstall |
 
 Each Windows user has at most one sign-in startup task with a stable name, so repeatedly
 enabling it does not accumulate new entries. The task stores the absolute path to
-`AppTun.exe`, so moving the portable directory leaves the existing task pointed at the
-old location. Start AppTun from the new directory, disable sign-in startup, and enable it
-again to remove the old task and register the new path under the same task name.
+`AppTun.exe`, so moving the directory leaves the existing task pointed at the old location.
+Start AppTun from the new directory, disable sign-in startup, and enable it again to remove
+the old task and register the new path under the same task name.
 
 To remove AppTun completely:
 
 1. Stop filtering so the temporary driver service can be removed normally.
 2. Disable sign-in startup in Settings to delete the scheduled task.
 3. Exit AppTun completely from the notification-area menu.
-4. Delete the complete portable directory, or uninstall the installed edition and optionally delete retained configuration and logs under `%LOCALAPPDATA%\AppTun`.
+4. Delete the complete program directory.
 
 If the program was already deleted, open Windows **Task Scheduler**, select **Task
 Scheduler Library**, and manually delete `AppTun Startup ...`. Deleting
@@ -287,7 +274,7 @@ the Windows scheduled task.
 | [User interface](docs/USER-INTERFACE.md) | Pages, workflows, themes, tray behavior, and localization |
 | [DNS providers](docs/DNS-PROVIDERS.md) | Built-in DNS catalog and protocol limitations |
 | [Source layout](src/README.md) | Responsibilities of the Core and WinUI projects |
-| [Build and packaging](packaging/README.md) | Portable ZIP, installer, and release artifacts |
+| [Build and packaging](packaging/README.md) | Portable ZIP and release artifacts |
 
 Building from source requires Windows 10/11 x64, the .NET 8 SDK, and the licensed x64
 NetFilter SDK files when running real filtering:

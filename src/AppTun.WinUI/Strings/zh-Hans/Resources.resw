@@ -144,9 +144,6 @@
   <data name="NoServers.Text" xml:space="preserve">
     <value>暂无服务器</value>
   </data>
-  <data name="NoServersHint.Text" xml:space="preserve">
-    <value>添加一个服务器以开始使用。</value>
-  </data>
   <data name="BackToServersButton.AutomationProperties.Name" xml:space="preserve">
     <value>返回服务器列表</value>
   </data>
@@ -241,9 +238,6 @@
   <data name="AddRuleButton_Content.Text" xml:space="preserve">
     <value>添加规则</value>
   </data>
-  <data name="RuleHeader.Text" xml:space="preserve">
-    <value>规则、启用状态和健康状况</value>
-  </data>
   <data name="SelectAllButton.Content" xml:space="preserve">
     <value>全选</value>
   </data>
@@ -293,7 +287,7 @@
     <value>暂无应用规则</value>
   </data>
   <data name="NoRulesHint.Text" xml:space="preserve">
-    <value>添加一条应用规则，然后选择一个或多个应用程序、文件夹或正则表达式。</value>
+    <value>规则可匹配应用程序、文件夹或正则表达式。</value>
   </data>
   <data name="EnableSelectedButton.Content" xml:space="preserve">
     <value>启用所选</value>
@@ -332,12 +326,6 @@
   <data name="NoLogEntries.Text" xml:space="preserve">
     <value>暂无日志条目</value>
   </data>
-  <data name="NoLogEntriesHint.Text" xml:space="preserve">
-    <value>运行时消息将自动显示在此处。</value>
-  </data>
-  <data name="FollowHint.Text" xml:space="preserve">
-    <value>仅当视图已在底部时，新条目才会自动跟随。</value>
-  </data>
   <data name="ClearButton.Content" xml:space="preserve">
     <value>清除</value>
   </data>
@@ -357,17 +345,11 @@
   <data name="ColorMode.Text" xml:space="preserve">
     <value>颜色模式</value>
   </data>
-  <data name="ColorModeDesc.Text" xml:space="preserve">
-    <value>可随时预览；停止过滤后保存设置即可保留更改</value>
-  </data>
   <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
     <value>颜色模式</value>
   </data>
   <data name="Language.Text" xml:space="preserve">
     <value>语言</value>
-  </data>
-  <data name="LanguageHint.Text" xml:space="preserve">
-    <value>需要重启以应用语言更改</value>
   </data>
   <data name="LanguageSelector.AutomationProperties.Name" xml:space="preserve">
     <value>语言</value>
@@ -411,9 +393,6 @@
   <data name="CustomDns.Text" xml:space="preserve">
     <value>自定义 DNS 服务器</value>
   </data>
-  <data name="CustomDnsHint.Text" xml:space="preserve">
-    <value>逗号分隔的 IP 地址</value>
-  </data>
   <data name="CustomDnsInput.AutomationProperties.Name" xml:space="preserve">
     <value>自定义 DNS 服务器</value>
   </data>
@@ -424,7 +403,7 @@
     <value>空闲超时（秒）</value>
   </data>
   <data name="PortableHint.Text" xml:space="preserve">
-    <value>导出文件包含可读的代理凭据，请妥善保管。外观和 Windows 开机启动状态不会导出。</value>
+    <value>导出文件包含代理服务器的凭据。</value>
   </data>
   <data name="SettingsImportButton.Content" xml:space="preserve">
     <value>导入...</value>
@@ -484,14 +463,11 @@
   <data name="ProxyChildProcessesSwitch.AutomationProperties.Name" xml:space="preserve">
     <value>代理辅助进程状态</value>
   </data>
-  <data name="ProxyChildProcessesDescription.Text" xml:space="preserve">
-    <value>开启后，匹配进程启动的子进程和孙进程也会使用此规则的代理。</value>
-  </data>
   <data name="MatchConditionsSection.Text" xml:space="preserve">
     <value>匹配条件</value>
   </data>
   <data name="MatchConditionDesc.Text" xml:space="preserve">
-    <value>匹配以下任意条件的应用程序将使用此服务器（或关系）。</value>
+    <value>匹配以下任一条件。</value>
   </data>
   <data name="AddExecutableButton.Content" xml:space="preserve">
     <value>添加可执行文件</value>
@@ -520,9 +496,6 @@
   <data name="AddRegexButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>添加一个全路径正则表达式</value>
   </data>
-  <data name="MatchersHint.Text" xml:space="preserve">
-    <value>添加一个或多个应用程序、文件夹或正则表达式。</value>
-  </data>
   <data name="RemoveMatcherButton.AutomationProperties.Name" xml:space="preserve">
     <value>移除匹配器</value>
   </data>
@@ -540,9 +513,6 @@
   </data>
   <data name="CurrentMatchesSection.Text" xml:space="preserve">
     <value>当前匹配</value>
-  </data>
-  <data name="CurrentMatchesDesc.Text" xml:space="preserve">
-    <value>所有匹配器的合并去重预览。</value>
   </data>
   <data name="RefreshPreviewButton.Content" xml:space="preserve">
     <value>刷新预览</value>
@@ -722,13 +692,10 @@
     <value>0 条规则</value>
   </data>
   <data name="RulesVM_Summary" xml:space="preserve">
-    <value>{0} 条规则 {1} 条已启用 顶部规则优先</value>
+    <value>{0} 条规则 · {1} 条已启用</value>
   </data>
   <data name="RulesVM_SelectHint" xml:space="preserve">
-    <value>选择一条或多条规则。列表上方的规则优先级更高。</value>
-  </data>
-  <data name="RulesVM_EditHint" xml:space="preserve">
-    <value>选择规则以启用、禁用、编辑或删除。</value>
+    <value>列表上方的规则优先。</value>
   </data>
   <data name="RulesVM_StopToEdit" xml:space="preserve">
     <value>在更改规则前请先停止 AppTun。</value>
@@ -859,13 +826,6 @@
   </data>
   <data name="SettingsVM_RangeValidation" xml:space="preserve">
     <value>{0} 必须是 {1} 到 {2} 之间的整数。</value>
-  </data>
-
-  <data name="LogsVM_ExpertDescription" xml:space="preserve">
-    <value>运行时诊断 专家模式：所有消息，包括连接详情</value>
-  </data>
-  <data name="LogsVM_NormalDescription" xml:space="preserve">
-    <value>运行时诊断 普通模式：仅警告和错误</value>
   </data>
 
   <data name="Dialog_OK" xml:space="preserve">
@@ -1026,9 +986,6 @@
   <data name="RuleEditor_InspectionSkipped" xml:space="preserve">
     <value>某些受保护的进程无法检查（已跳过 {0} 个）。</value>
   </data>
-  <data name="RuleEditor_AllInspected" xml:space="preserve">
-    <value>所有可访问的运行中应用程序均已检查。</value>
-  </data>
   <data name="RuleEditor_RegexLabel" xml:space="preserve">
     <value>正则表达式 {0}</value>
   </data>
@@ -1145,7 +1102,7 @@
     <value>预览不可用。详细信息请查看日志。</value>
   </data>
   <data name="RuleEditor_PreviewStillAvailable" xml:space="preserve">
-    <value>编辑器仍可使用。请修正无效匹配条件或刷新预览。</value>
+    <value>请修正无效的匹配条件或刷新预览。</value>
   </data>
   <data name="RuleEditor_ValidationFailedGeneric" xml:space="preserve">
     <value>无法验证规则。请检查输入内容。</value>
@@ -1156,41 +1113,20 @@
   <data name="StartWithWindows.Text" xml:space="preserve">
     <value>登录 Windows 时自动启动</value>
   </data>
-  <data name="StartWithWindowsDesc.Text" xml:space="preserve">
-    <value>以管理员权限启动到通知区域，并自动应用所选规则。</value>
-  </data>
   <data name="StartupRuleMode.Text" xml:space="preserve">
     <value>启动时应用的规则</value>
-  </data>
-  <data name="StartupRuleModeDesc.Text" xml:space="preserve">
-    <value>使用全部已启用规则，或选择仅在自动启动时使用的规则子集。</value>
-  </data>
-  <data name="StartupRuleSelectionHint.Text" xml:space="preserve">
-    <value>已禁用的规则不可选择。</value>
   </data>
   <data name="ConnectionSection.Text" xml:space="preserve">
     <value>连接</value>
   </data>
-  <data name="ConnectTimeoutDesc.Text" xml:space="preserve">
-    <value>等待代理连接建立的最长时间。</value>
-  </data>
-  <data name="IdleTimeoutDesc.Text" xml:space="preserve">
-    <value>已建立的 TCP 代理连接双向均无数据传输达到该时长后自动断开。</value>
-  </data>
   <data name="ServerTestHost.Text" xml:space="preserve">
     <value>服务器测试主机</value>
-  </data>
-  <data name="ServerTestHostDesc.Text" xml:space="preserve">
-    <value>仅在手动测试服务器时使用的目标地址。</value>
   </data>
   <data name="ServerTestHostInput.PlaceholderText" xml:space="preserve">
     <value>example.com</value>
   </data>
   <data name="ServerTestPort.Text" xml:space="preserve">
     <value>服务器测试端口</value>
-  </data>
-  <data name="ServerTestPortDesc.Text" xml:space="preserve">
-    <value>仅供手动服务器测试使用的 TCP 端口。</value>
   </data>
   <data name="ServerTestPortInput.AutomationProperties.Name" xml:space="preserve">
     <value>服务器测试端口</value>
@@ -1205,7 +1141,7 @@
     <value>需要管理员权限</value>
   </data>
   <data name="Startup_AdminMessage" xml:space="preserve">
-    <value>Windows 将确认一次权限，用于创建提升权限的登录任务。以后自动启动会直接获得管理员权限，不再重复提示。</value>
+    <value>Windows 会请求一次权限来创建提升权限的登录任务；之后登录启动不再提示。</value>
   </data>
   <data name="Startup_ConfigureButton" xml:space="preserve">
     <value>设置</value>
@@ -1229,7 +1165,7 @@
     <value>自动启动项指向了其他程序位置。请先关闭再重新开启以修复。</value>
   </data>
   <data name="Startup_StateUnavailable" xml:space="preserve">
-    <value>暂时无法读取 Windows 启动项状态，其他设置仍可正常使用。</value>
+    <value>暂时无法读取 Windows 启动项状态。</value>
   </data>
   <data name="Startup_AdminMissing" xml:space="preserve">
     <value>缺少管理员权限，未能自动启动过滤。</value>
@@ -1257,9 +1193,6 @@
   </data>
   <data name="StartupRetryCount.Text" xml:space="preserve">
     <value>失败后重试次数</value>
-  </data>
-  <data name="StartupRetryCountDesc.Text" xml:space="preserve">
-    <value>仅用于开机自动启动过滤；首次失败后最多重试 0–10 次。</value>
   </data>
   <data name="SettingsVM_StartupRetryCount" xml:space="preserve">
     <value>开机启动重试次数</value>
@@ -1315,20 +1248,8 @@
   <data name="RulesVM_TerminalRulePrinciple" xml:space="preserve">
     <value>仅代理从 AppTun 主页打开的终端及其子进程；其他终端不受影响。</value>
   </data>
-  <data name="RulesVM_TerminalRuleWindowsTerminalNote" xml:space="preserve">
-    <value>无需设为系统默认。只有 AppTun 打开的标签页及其子进程使用代理；手动新建的标签页、窗格或窗口不受代理。运行时修改将在下次启动过滤时生效。</value>
-  </data>
-  <data name="RulesVM_TerminalRuleSystemDefaultNote" xml:space="preserve">
-    <value>由 Windows 的默认终端应用打开。此系统规则无法删除或排序；运行时修改将在下次启动过滤时生效。</value>
-  </data>
   <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
     <value>系统规则</value>
-  </data>
-  <data name="TerminalSettingsButton.Content" xml:space="preserve">
-    <value>设置</value>
-  </data>
-  <data name="TerminalSettingsButton.AutomationProperties.Name" xml:space="preserve">
-    <value>配置代理终端</value>
   </data>
   <data name="TerminalRuleToggle.Header" xml:space="preserve">
     <value>启用代理终端</value>
@@ -1338,33 +1259,6 @@
   </data>
   <data name="TerminalRuleToggle.OffContent" xml:space="preserve">
     <value>已关闭</value>
-  </data>
-  <data name="TerminalShellSelectionLabel.Text" xml:space="preserve">
-    <value>主页显示</value>
-  </data>
-  <data name="TerminalOpenModeLabel.Text" xml:space="preserve">
-    <value>打开方式</value>
-  </data>
-  <data name="TerminalOpenModeSystemDefault.Content" xml:space="preserve">
-    <value>跟随系统默认</value>
-  </data>
-  <data name="TerminalOpenModeWindowsTerminal.Content" xml:space="preserve">
-    <value>Windows Terminal</value>
-  </data>
-  <data name="TerminalOpenModeWindowsTerminal.ToolTipService.ToolTip" xml:space="preserve">
-    <value>需要安装 Windows Terminal，并启用 wt.exe 应用执行别名</value>
-  </data>
-  <data name="TerminalWindowsTerminalUnavailable.Text" xml:space="preserve">
-    <value>未检测到</value>
-  </data>
-  <data name="TerminalCmdOption.Content" xml:space="preserve">
-    <value>CMD</value>
-  </data>
-  <data name="TerminalWindowsPowerShellOption.Content" xml:space="preserve">
-    <value>Windows PowerShell</value>
-  </data>
-  <data name="TerminalPowerShell7Option.Content" xml:space="preserve">
-    <value>PowerShell 7</value>
   </data>
   <data name="PowerShell7Button.ToolTipService.ToolTip" xml:space="preserve">
     <value>使用所选代理打开 PowerShell 7</value>
@@ -1401,8 +1295,5 @@
   </data>
   <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
     <value>仅从概览页打开的终端及其子进程使用代理。</value>
-  </data>
-  <data name="TerminalPowerShell7Unavailable.Text" xml:space="preserve">
-    <value>未检测到 PowerShell 7</value>
   </data>
 </root>

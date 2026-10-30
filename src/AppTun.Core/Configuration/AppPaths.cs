@@ -1,16 +1,7 @@
 namespace AppTun.Core.Configuration;
 
-public enum DistributionMode
-{
-    Installed,
-    Portable
-}
-
 public sealed class AppPaths
 {
-    public const string PortableMarkerFileName = "portable.flag";
-
-    public DistributionMode Mode { get; }
     public string InstallationDirectory { get; }
     public string StateRootDirectory { get; }
     public string DataDirectory { get; }
@@ -19,14 +10,10 @@ public sealed class AppPaths
     public string LogPath { get; }
     public string NetFilterDirectory { get; }
 
-    private AppPaths(
-        string installationDirectory,
-        string stateRootDirectory,
-        DistributionMode mode)
+    private AppPaths(string installationDirectory)
     {
         InstallationDirectory = NormalizeDirectory(installationDirectory, nameof(installationDirectory));
-        StateRootDirectory = NormalizeDirectory(stateRootDirectory, nameof(stateRootDirectory));
-        Mode = mode;
+        StateRootDirectory = InstallationDirectory;
         DataDirectory = Path.Combine(StateRootDirectory, "data");
         ConfigPath = Path.Combine(DataDirectory, "config.json");
         LogsDirectory = Path.Combine(StateRootDirectory, "logs");
@@ -34,8 +21,11 @@ public sealed class AppPaths
         NetFilterDirectory = Path.Combine(InstallationDirectory, "vendor", "netfilter", "x64");
     }
 
-    public static AppPaths DetectCurrent(string? localAppDataDirectory = null) =>
-        Detect(GetCurrentInstallationDirectory(), localAppDataDirectory);
+    public static AppPaths DetectCurrent() =>
+        Detect(GetCurrentInstallationDirectory());
+
+    public static AppPaths Detect(string installationDirectory) =>
+        new(installationDirectory);
 
     public static string GetCurrentInstallationDirectory()
     {
@@ -48,32 +38,6 @@ public sealed class AppPaths
         }
 
         return NormalizeDirectory(AppContext.BaseDirectory, nameof(AppContext.BaseDirectory));
-    }
-
-    public static AppPaths Detect(
-        string installationDirectory,
-        string? localAppDataDirectory = null)
-    {
-        var normalizedInstallation = NormalizeDirectory(
-            installationDirectory,
-            nameof(installationDirectory));
-        if (File.Exists(Path.Combine(normalizedInstallation, PortableMarkerFileName)))
-        {
-            return new AppPaths(
-                normalizedInstallation,
-                normalizedInstallation,
-                DistributionMode.Portable);
-        }
-
-        localAppDataDirectory ??= Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData);
-        var normalizedLocalAppData = NormalizeDirectory(
-            localAppDataDirectory,
-            nameof(localAppDataDirectory));
-        return new AppPaths(
-            normalizedInstallation,
-            Path.Combine(normalizedLocalAppData, "AppTun"),
-            DistributionMode.Installed);
     }
 
     private static string NormalizeDirectory(string path, string parameterName)

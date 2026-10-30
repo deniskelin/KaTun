@@ -410,7 +410,7 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
                 CurrentMatches.Add(Loc.GetString("RuleEditor_NoRuleMatches"));
             InspectionNote = snapshot.SkippedProcesses > 0
                 ? Loc.GetString("RuleEditor_InspectionSkipped", snapshot.SkippedProcesses)
-                : Loc.GetString("RuleEditor_AllInspected");
+                : "";
             OnPropertyChanged(nameof(InspectionNote));
             LogStage("preview completed");
         }

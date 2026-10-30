@@ -533,11 +533,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             ? _session.ActiveTerminalProxy
             : _configuredTerminalProxy;
         ShowTerminalCard = terminal.Enabled;
-        ShowCmdButton = terminal.Enabled && (terminal.Shells & TerminalShellKind.Cmd) != 0;
-        ShowWindowsPowerShellButton = terminal.Enabled &&
-                                      (terminal.Shells & TerminalShellKind.WindowsPowerShell) != 0;
+        ShowCmdButton = terminal.Enabled;
+        ShowWindowsPowerShellButton = terminal.Enabled;
         ShowPowerShell7Button = terminal.Enabled &&
-                                (terminal.Shells & TerminalShellKind.PowerShell7) != 0;
+                                _session.IsTerminalShellAvailable(TerminalShellKind.PowerShell7);
         TerminalOpenModeText = Loc.GetString(
             terminal.OpenMode == TerminalOpenMode.WindowsTerminal
                 ? "MainVM_TerminalOpenModeWindowsTerminal"

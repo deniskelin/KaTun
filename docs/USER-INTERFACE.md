@@ -102,17 +102,9 @@ system resources at runtime.
   brought smoothly into the editor viewport after layout without taking keyboard focus;
   stale tests cannot scroll after a server switch or page deactivation.
 - Rules begins with the permanent **Proxy terminals** system item. Its compact row always
-  shows the icon, title, system-rule badge, ellipsized principle, neutral **Settings** drop-down,
-  and master switch; the full principle is also its tooltip. The anchored flyout groups CMD,
-  Windows PowerShell, and PowerShell 7 selection separately from the opening method and
-  availability feedback. Each selection saves immediately. While filtering runs, the flyout
-  remains available for review but all option controls are disabled. The
-  master switch is disabled by default; shells can be selected
-  independently, and unavailable PowerShell 7 is visibly disabled. **Opening method** lets
-  the user follow the Windows default or explicitly use Windows Terminal. The latter is
-  disabled when `wt.exe` is unavailable and clearly states that manually created Terminal
-  tabs, panes, and windows are not proxied. The item cannot be
-  deleted, edited as a matcher, selected for bulk actions, or reordered. Its explanation
+  shows the icon, title, system-rule badge, ellipsized summary, and master switch; the full
+  summary is also its tooltip. The switch is the only control and is off by default. The item
+  cannot be deleted, edited as a matcher, selected for bulk actions, or reordered. Its summary
   makes clear that only AppTun-launched shell Jobs and their descendants are proxied;
   unrelated terminals are unaffected, and edits made while running require the next
   Stop/Start cycle. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
@@ -127,8 +119,8 @@ system resources at runtime.
   only cue. The page has no top-level status InfoBar: successful changes refresh the list
   directly and failures use dialogs. Selection is restored by rule ID across unrelated
   activation/server refreshes, and **Edit** is enabled only for exactly one selected rule
-  while AppTun is Stopped or Faulted. Its tooltip, accessibility help, and page footer
-  explain that AppTun must be stopped before editing.
+  while AppTun is Stopped or Faulted. Its tooltip and accessibility help explain that
+  AppTun must be stopped before editing.
   Existing rules are copied into an isolated edit draft before any asynchronous work.
   Recoverable legacy defects are normalized only in that draft: empty or duplicate
   matcher IDs receive replacements, missing files and directories remain editable with

@@ -118,7 +118,6 @@
                     Visibility="{Binding HasFilteredEntries, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
                     <FontIcon FontSize="28" Glyph="&#xE8A5;" Foreground="{ThemeResource SecondaryTextBrush}" />
                     <TextBlock x:Uid="NoLogEntries" HorizontalAlignment="Center" FontWeight="SemiBold" />
-                    <TextBlock x:Uid="NoLogEntriesHint" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -128,11 +127,6 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock
-                x:Uid="FollowHint"
-                VerticalAlignment="Center"
-                Style="{StaticResource SecondaryTextStyle}"
-                TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ClearButton" Command="{Binding ClearCommand}" Style="{StaticResource DangerButtonStyle}" />
                 <Button x:Uid="CopyAllButton" Command="{Binding CopyAllCommand}" />

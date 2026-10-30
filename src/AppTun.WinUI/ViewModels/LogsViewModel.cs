@@ -45,7 +45,6 @@ internal sealed class LogsViewModel : ObservableObject, IDisposable
             RebuildFilteredEntries();
             OnPropertyChanged(nameof(IsNormalMode));
             OnPropertyChanged(nameof(IsExpertMode));
-            OnPropertyChanged(nameof(ExpertDescription));
         }
     }
 
@@ -56,10 +55,6 @@ internal sealed class LogsViewModel : ObservableObject, IDisposable
         get => _mode == LogMode.Expert;
         set => Mode = value ? LogMode.Expert : LogMode.Normal;
     }
-
-    public string ExpertDescription => _mode == LogMode.Expert
-        ? Loc.GetString("LogsVM_ExpertDescription")
-        : Loc.GetString("LogsVM_NormalDescription");
 
     public bool HasEntries
     {

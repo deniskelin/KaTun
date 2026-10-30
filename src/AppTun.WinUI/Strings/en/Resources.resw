@@ -147,9 +147,6 @@
   <data name="NoServers.Text" xml:space="preserve">
     <value>No servers</value>
   </data>
-  <data name="NoServersHint.Text" xml:space="preserve">
-    <value>Add a server to get started.</value>
-  </data>
   <data name="BackToServersButton.AutomationProperties.Name" xml:space="preserve">
     <value>Back to servers</value>
   </data>
@@ -245,9 +242,6 @@
   <data name="AddRuleButton_Content.Text" xml:space="preserve">
     <value>Add rule</value>
   </data>
-  <data name="RuleHeader.Text" xml:space="preserve">
-    <value>Rule, enabled state, and health</value>
-  </data>
   <data name="SelectAllButton.Content" xml:space="preserve">
     <value>Select all</value>
   </data>
@@ -297,7 +291,7 @@
     <value>No application rules yet</value>
   </data>
   <data name="NoRulesHint.Text" xml:space="preserve">
-    <value>Add an application rule, then choose one or more applications, folders, or regular expressions.</value>
+    <value>Rules match applications, folders, or regular expressions.</value>
   </data>
   <data name="EnableSelectedButton.Content" xml:space="preserve">
     <value>Enable selected</value>
@@ -337,12 +331,6 @@
   <data name="NoLogEntries.Text" xml:space="preserve">
     <value>No log entries</value>
   </data>
-  <data name="NoLogEntriesHint.Text" xml:space="preserve">
-    <value>Runtime messages will appear here automatically.</value>
-  </data>
-  <data name="FollowHint.Text" xml:space="preserve">
-    <value>New entries follow only while the view is already at the bottom.</value>
-  </data>
   <data name="ClearButton.Content" xml:space="preserve">
     <value>Clear</value>
   </data>
@@ -363,17 +351,11 @@
   <data name="ColorMode.Text" xml:space="preserve">
     <value>Color mode</value>
   </data>
-  <data name="ColorModeDesc.Text" xml:space="preserve">
-    <value>Preview anytime; save after filtering stops to keep the change</value>
-  </data>
   <data name="ColorModeSelector.AutomationProperties.Name" xml:space="preserve">
     <value>Color mode</value>
   </data>
   <data name="Language.Text" xml:space="preserve">
     <value>Language</value>
-  </data>
-  <data name="LanguageHint.Text" xml:space="preserve">
-    <value>Restart required to apply language changes</value>
   </data>
   <data name="LanguageSelector.AutomationProperties.Name" xml:space="preserve">
     <value>Language</value>
@@ -417,9 +399,6 @@
   <data name="CustomDns.Text" xml:space="preserve">
     <value>Custom DNS servers</value>
   </data>
-  <data name="CustomDnsHint.Text" xml:space="preserve">
-    <value>Comma-separated IP addresses</value>
-  </data>
   <data name="CustomDnsInput.AutomationProperties.Name" xml:space="preserve">
     <value>Custom DNS servers</value>
   </data>
@@ -430,7 +409,7 @@
     <value>Idle timeout (seconds)</value>
   </data>
   <data name="PortableHint.Text" xml:space="preserve">
-    <value>Exports contain readable proxy credentials. Store them securely. Appearance and Windows startup state are not exported.</value>
+    <value>Exports contain proxy server credentials.</value>
   </data>
   <data name="SettingsImportButton.Content" xml:space="preserve">
     <value>Import...</value>
@@ -491,14 +470,11 @@
   <data name="ProxyChildProcessesSwitch.AutomationProperties.Name" xml:space="preserve">
     <value>Proxy helper process state</value>
   </data>
-  <data name="ProxyChildProcessesDescription.Text" xml:space="preserve">
-    <value>When enabled, child and descendant processes started by the matched process also use this rule's proxy.</value>
-  </data>
   <data name="MatchConditionsSection.Text" xml:space="preserve">
     <value>Match conditions</value>
   </data>
   <data name="MatchConditionDesc.Text" xml:space="preserve">
-    <value>Applications matching any condition below use this server (OR).</value>
+    <value>Match any of the conditions below.</value>
   </data>
   <data name="AddExecutableButton.Content" xml:space="preserve">
     <value>Add executable</value>
@@ -527,9 +503,6 @@
   <data name="AddRegexButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Add a full-path regular expression</value>
   </data>
-  <data name="MatchersHint.Text" xml:space="preserve">
-    <value>Add one or more applications, folders, or regular expressions.</value>
-  </data>
   <data name="RemoveMatcherButton.AutomationProperties.Name" xml:space="preserve">
     <value>Remove matcher</value>
   </data>
@@ -547,9 +520,6 @@
   </data>
   <data name="CurrentMatchesSection.Text" xml:space="preserve">
     <value>Current matches</value>
-  </data>
-  <data name="CurrentMatchesDesc.Text" xml:space="preserve">
-    <value>Combined, deduplicated preview across all matchers.</value>
   </data>
   <data name="RefreshPreviewButton.Content" xml:space="preserve">
     <value>Refresh preview</value>
@@ -732,13 +702,10 @@
     <value>0 rules</value>
   </data>
   <data name="RulesVM_Summary" xml:space="preserve">
-    <value>{0} rules · {1} enabled · top rule wins</value>
+    <value>{0} rules · {1} enabled</value>
   </data>
   <data name="RulesVM_SelectHint" xml:space="preserve">
-    <value>Select one or more rules. Rules higher in the list take priority.</value>
-  </data>
-  <data name="RulesVM_EditHint" xml:space="preserve">
-    <value>Select rules to enable, disable, edit, or delete them.</value>
+    <value>Rules higher in the list take priority.</value>
   </data>
   <data name="RulesVM_StopToEdit" xml:space="preserve">
     <value>Stop AppTun before changing rules.</value>
@@ -870,14 +837,6 @@
   </data>
   <data name="SettingsVM_RangeValidation" xml:space="preserve">
     <value>{0} must be a whole number between {1} and {2}.</value>
-  </data>
-
-  <!-- LogsViewModel C# strings -->
-  <data name="LogsVM_ExpertDescription" xml:space="preserve">
-    <value>Runtime diagnostics — Expert: all messages including connections</value>
-  </data>
-  <data name="LogsVM_NormalDescription" xml:space="preserve">
-    <value>Runtime diagnostics — Normal: warnings and errors only</value>
   </data>
 
   <!-- AppDialogService C# strings -->
@@ -1041,9 +1000,6 @@
   <data name="RuleEditor_InspectionSkipped" xml:space="preserve">
     <value>Some protected processes could not be inspected ({0} skipped).</value>
   </data>
-  <data name="RuleEditor_AllInspected" xml:space="preserve">
-    <value>All accessible running applications were inspected.</value>
-  </data>
   <data name="RuleEditor_RegexLabel" xml:space="preserve">
     <value>Regex {0}</value>
   </data>
@@ -1161,7 +1117,7 @@
     <value>Preview unavailable. See the logs for details.</value>
   </data>
   <data name="RuleEditor_PreviewStillAvailable" xml:space="preserve">
-    <value>The editor remains available. Correct invalid matchers or refresh the preview.</value>
+    <value>Fix invalid matchers or refresh the preview.</value>
   </data>
   <data name="RuleEditor_ValidationFailedGeneric" xml:space="preserve">
     <value>The rule could not be validated. Check the entered values.</value>
@@ -1172,41 +1128,20 @@
   <data name="StartWithWindows.Text" xml:space="preserve">
     <value>Start when I sign in to Windows</value>
   </data>
-  <data name="StartWithWindowsDesc.Text" xml:space="preserve">
-    <value>Starts in the notification area with administrator permission and applies the selected rules.</value>
-  </data>
   <data name="StartupRuleMode.Text" xml:space="preserve">
     <value>Rules to apply</value>
-  </data>
-  <data name="StartupRuleModeDesc.Text" xml:space="preserve">
-    <value>Use every enabled rule or choose a startup-only subset.</value>
-  </data>
-  <data name="StartupRuleSelectionHint.Text" xml:space="preserve">
-    <value>Disabled rules cannot be selected.</value>
   </data>
   <data name="ConnectionSection.Text" xml:space="preserve">
     <value>Connection</value>
   </data>
-  <data name="ConnectTimeoutDesc.Text" xml:space="preserve">
-    <value>Maximum time to wait for a proxy connection.</value>
-  </data>
-  <data name="IdleTimeoutDesc.Text" xml:space="preserve">
-    <value>Closes an established TCP proxy connection after no data is transferred in either direction for this many seconds.</value>
-  </data>
   <data name="ServerTestHost.Text" xml:space="preserve">
     <value>Server test host</value>
-  </data>
-  <data name="ServerTestHostDesc.Text" xml:space="preserve">
-    <value>Destination used only when you manually test a server.</value>
   </data>
   <data name="ServerTestHostInput.PlaceholderText" xml:space="preserve">
     <value>example.com</value>
   </data>
   <data name="ServerTestPort.Text" xml:space="preserve">
     <value>Server test port</value>
-  </data>
-  <data name="ServerTestPortDesc.Text" xml:space="preserve">
-    <value>TCP port used only by the manual server test.</value>
   </data>
   <data name="ServerTestPortInput.AutomationProperties.Name" xml:space="preserve">
     <value>Server test port</value>
@@ -1221,7 +1156,7 @@
     <value>Administrator permission required</value>
   </data>
   <data name="Startup_AdminMessage" xml:space="preserve">
-    <value>Windows will ask once for permission to create an elevated sign-in task. Future automatic starts will run with administrator permission without another prompt.</value>
+    <value>Windows asks once to create the elevated sign-in task. Later sign-ins start without prompting.</value>
   </data>
   <data name="Startup_ConfigureButton" xml:space="preserve">
     <value>Configure</value>
@@ -1245,7 +1180,7 @@
     <value>The automatic startup entry points to a different program location. Turn it off and on again to repair it.</value>
   </data>
   <data name="Startup_StateUnavailable" xml:space="preserve">
-    <value>Windows startup status is unavailable. Other settings are still available.</value>
+    <value>Windows startup status is unavailable.</value>
   </data>
   <data name="Startup_AdminMissing" xml:space="preserve">
     <value>Automatic filtering did not start because administrator permission is unavailable.</value>
@@ -1273,9 +1208,6 @@
   </data>
   <data name="StartupRetryCount.Text" xml:space="preserve">
     <value>Retries after failure</value>
-  </data>
-  <data name="StartupRetryCountDesc.Text" xml:space="preserve">
-    <value>Applies only to automatic filtering at sign-in; retry 0–10 times after the first failure.</value>
   </data>
   <data name="SettingsVM_StartupRetryCount" xml:space="preserve">
     <value>startup retry count</value>
@@ -1331,20 +1263,8 @@
   <data name="RulesVM_TerminalRulePrinciple" xml:space="preserve">
     <value>Proxies only terminals opened from AppTun Overview and their child processes; other terminals are unaffected.</value>
   </data>
-  <data name="RulesVM_TerminalRuleWindowsTerminalNote" xml:space="preserve">
-    <value>Windows Terminal does not need to be the system default. Only the tab opened by AppTun and its child processes are proxied; manually created tabs, panes, and windows are not. Changes made while running apply the next time filtering starts.</value>
-  </data>
-  <data name="RulesVM_TerminalRuleSystemDefaultNote" xml:space="preserve">
-    <value>Opens with the Windows default terminal application. This system rule cannot be deleted or reordered; changes made while running apply the next time filtering starts.</value>
-  </data>
   <data name="TerminalSystemRuleBadge.Text" xml:space="preserve">
     <value>System rule</value>
-  </data>
-  <data name="TerminalSettingsButton.Content" xml:space="preserve">
-    <value>Settings</value>
-  </data>
-  <data name="TerminalSettingsButton.AutomationProperties.Name" xml:space="preserve">
-    <value>Configure proxy terminals</value>
   </data>
   <data name="TerminalRuleToggle.Header" xml:space="preserve">
     <value>Enable proxy terminals</value>
@@ -1354,33 +1274,6 @@
   </data>
   <data name="TerminalRuleToggle.OffContent" xml:space="preserve">
     <value>Disabled</value>
-  </data>
-  <data name="TerminalShellSelectionLabel.Text" xml:space="preserve">
-    <value>Show on Overview</value>
-  </data>
-  <data name="TerminalOpenModeLabel.Text" xml:space="preserve">
-    <value>Open with</value>
-  </data>
-  <data name="TerminalOpenModeSystemDefault.Content" xml:space="preserve">
-    <value>System default</value>
-  </data>
-  <data name="TerminalOpenModeWindowsTerminal.Content" xml:space="preserve">
-    <value>Windows Terminal</value>
-  </data>
-  <data name="TerminalOpenModeWindowsTerminal.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Requires Windows Terminal with the wt.exe app execution alias enabled</value>
-  </data>
-  <data name="TerminalWindowsTerminalUnavailable.Text" xml:space="preserve">
-    <value>Not detected</value>
-  </data>
-  <data name="TerminalCmdOption.Content" xml:space="preserve">
-    <value>CMD</value>
-  </data>
-  <data name="TerminalWindowsPowerShellOption.Content" xml:space="preserve">
-    <value>Windows PowerShell</value>
-  </data>
-  <data name="TerminalPowerShell7Option.Content" xml:space="preserve">
-    <value>PowerShell 7</value>
   </data>
   <data name="PowerShell7Button.ToolTipService.ToolTip" xml:space="preserve">
     <value>Open PowerShell 7 with the selected proxy</value>
@@ -1417,8 +1310,5 @@
   </data>
   <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
     <value>Only terminals opened from Overview and their child processes use the proxy.</value>
-  </data>
-  <data name="TerminalPowerShell7Unavailable.Text" xml:space="preserve">
-    <value>PowerShell 7 not detected</value>
   </data>
 </root>

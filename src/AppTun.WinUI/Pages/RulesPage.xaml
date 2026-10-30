@@ -84,57 +84,6 @@
                         ToolTipService.ToolTip="{Binding TerminalRulePrinciple}" />
                 </Grid>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                    <DropDownButton x:Uid="TerminalSettingsButton">
-                        <DropDownButton.Flyout>
-                            <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel MinWidth="300" MaxWidth="380" Spacing="8">
-                                    <TextBlock x:Uid="TerminalShellSelectionLabel" Style="{StaticResource PrimaryMetadataTextStyle}" />
-                                    <CheckBox
-                                        x:Uid="TerminalCmdOption"
-                                        IsChecked="{x:Bind ViewModel.UseCmd, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}" />
-                                    <CheckBox
-                                        x:Uid="TerminalWindowsPowerShellOption"
-                                        IsChecked="{x:Bind ViewModel.UseWindowsPowerShell, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <CheckBox
-                                            x:Uid="TerminalPowerShell7Option"
-                                            IsChecked="{x:Bind ViewModel.UsePowerShell7, Mode=TwoWay}"
-                                            IsEnabled="{x:Bind ViewModel.CanEditPowerShell7, Mode=OneWay}" />
-                                        <TextBlock
-                                            x:Uid="TerminalPowerShell7Unavailable"
-                                            VerticalAlignment="Center"
-                                            Style="{StaticResource DisabledTextStyle}"
-                                            Visibility="{x:Bind ViewModel.PowerShell7Available, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}" />
-                                    </StackPanel>
-                                    <Border Margin="0,4" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0" />
-                                    <TextBlock x:Uid="TerminalOpenModeLabel" Style="{StaticResource PrimaryMetadataTextStyle}" />
-                                    <RadioButton
-                                        x:Uid="TerminalOpenModeSystemDefault"
-                                        GroupName="TerminalOpenModeFlyout"
-                                        IsChecked="{x:Bind ViewModel.UseSystemDefaultTerminal, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <RadioButton
-                                            x:Uid="TerminalOpenModeWindowsTerminal"
-                                            GroupName="TerminalOpenModeFlyout"
-                                            IsChecked="{x:Bind ViewModel.UseWindowsTerminal, Mode=TwoWay}"
-                                            IsEnabled="{x:Bind ViewModel.CanSelectWindowsTerminal, Mode=OneWay}" />
-                                        <TextBlock
-                                            x:Uid="TerminalWindowsTerminalUnavailable"
-                                            VerticalAlignment="Center"
-                                            Style="{StaticResource DisabledTextStyle}"
-                                            Visibility="{x:Bind ViewModel.WindowsTerminalAvailable, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}" />
-                                    </StackPanel>
-                                    <TextBlock
-                                        Style="{StaticResource TertiaryTextStyle}"
-                                        Text="{x:Bind ViewModel.TerminalRuleOpenModeNote, Mode=OneWay}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Flyout>
-                        </DropDownButton.Flyout>
-                    </DropDownButton>
                     <ToggleSwitch
                         x:Uid="TerminalRuleToggle"
                         IsEnabled="{Binding IsEditable}"
@@ -159,10 +108,6 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock
-                                x:Uid="RuleHeader"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource SecondaryTextStyle}" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
                                 <Button
                                     x:Uid="SelectAllButton"
@@ -295,19 +240,8 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="3" RowSpacing="8">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <TextBlock
-                VerticalAlignment="Center"
-                AutomationProperties.HelpText="{Binding EditHelpText}"
-                Style="{StaticResource SecondaryTextStyle}"
-                Text="{Binding EditabilityHint}" />
-            <Grid
-                Grid.Row="1"
-                Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <Grid Grid.Row="3">
+            <Grid Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />

@@ -5,8 +5,7 @@ param(
     [string]$Version,
     [ValidateSet('win-x64')]
     [string]$RuntimeIdentifier = 'win-x64',
-    [string]$OutputDirectory,
-    [switch]$RequireInstaller
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -89,42 +88,10 @@ foreach ($relativePath in $payload.Keys) {
 Copy-Item -Path (Join-Path $commonDirectory '*') -Destination $portableDirectory -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'packaging\portable\README.txt') `
     -Destination (Join-Path $portableDirectory 'README.txt') -Force
-New-Item -ItemType File -Path (Join-Path $portableDirectory 'portable.flag') -Force | Out-Null
 
 if (Test-Path -LiteralPath $portableArchive) {
     Remove-Item -LiteralPath $portableArchive -Force
 }
 Compress-Archive -LiteralPath $portableDirectory -DestinationPath $portableArchive -CompressionLevel Optimal
 
-$innoCompiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
-$innoCompilerPath = if ($null -ne $innoCompiler) { $innoCompiler.Source } else { $null }
-if ([string]::IsNullOrWhiteSpace($innoCompilerPath)) {
-    $knownCompiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-    if (Test-Path -LiteralPath $knownCompiler -PathType Leaf) {
-        $innoCompilerPath = $knownCompiler
-    }
-}
-
-$installerPath = Join-Path $OutputDirectory "AppTun-$Version-setup.exe"
-if (-not [string]::IsNullOrWhiteSpace($innoCompilerPath)) {
-    & $innoCompilerPath `
-        "/DAppVersion=$Version" `
-        "/DSourceDir=$commonDirectory" `
-        "/DOutputDir=$OutputDirectory" `
-        (Join-Path $repositoryRoot 'packaging\installer\AppTun.iss')
-    if ($LASTEXITCODE -ne 0) {
-        throw "Inno Setup failed with exit code $LASTEXITCODE."
-    }
-    if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
-        throw "The installer was not created: $installerPath"
-    }
-} elseif ($RequireInstaller) {
-    throw 'Inno Setup 6 was not found, but -RequireInstaller was specified.'
-} else {
-    Write-Warning 'Inno Setup 6 was not found. The portable archive was created; installer generation was skipped.'
-}
-
 Write-Host "Portable: $portableArchive"
-if (Test-Path -LiteralPath $installerPath -PathType Leaf) {
-    Write-Host "Installer: $installerPath"
-}

@@ -7,7 +7,7 @@
 | Path | Responsibility |
 |---|---|
 | `App.xaml(.cs)` | Applies the saved language before resource initialization, handles elevated helper commands, enforces one instance and launches the window |
-| `AppServices.cs` | Detects green/installed paths and creates all Core, startup and logging services |
+| `AppServices.cs` | Resolves the program paths and creates all Core, startup and logging services |
 | `MainWindow.xaml(.cs)` | Navigation shell, theme/title bar, tray behavior, automatic start and awaited shutdown |
 | `Pages/` | Page lifecycle, selection and viewport plumbing |
 | `ViewModels/` | UI state, commands and orchestration against service contracts |
@@ -20,13 +20,11 @@
 | `Assets/` | Maintained icons and application artwork |
 
 Pages should not acquire driver or persistence dependencies directly. View models use interfaces provided by `AppServices`; UI-thread updates flow through `IUiDispatcher`.
-Page empty states keep their icon, title, and supporting hint visually centered even
-when wrapped supporting text determines the container width.
-The Rules **Proxy terminals** card keeps its title, system-rule badge, ellipsized principle,
-master switch, and neutral Settings drop-down on one row. Its anchored flyout keeps shell
-choices and the opening method available without a modal transition, saves each selection
-immediately, and remains openable but read-only while filtering runs. Terminal updates use
-the shared storage lock and a view-model save gate so rapid actions do not overwrite settings.
+Page empty states keep their icon and title visually centered.
+The Rules **Proxy terminals** card keeps its title, system-rule badge, ellipsized summary,
+and master switch on one row. The switch is the only setting: while it is enabled, Overview
+exposes CMD, Windows PowerShell, and installed PowerShell 7 launches. Terminal updates use
+the shared storage lock and a view-model save gate so rapid toggles do not overwrite settings.
 
 The shared application-rule editor also exposes the per-rule **Proxy helper processes** switch
 in the General section. It is off by default, is persisted with the rule, and controls whether
@@ -64,17 +62,16 @@ Language changes are saved immediately but take effect after restart. English an
 
 The UI reads and writes `data/config.json`, `data/startup.json`, and
 `data/window-placement.json` through services. The program root comes from the real
-`AppTun.exe` process path, not the .NET single-file extraction directory. A
-`portable.flag` beside `AppTun.exe` places these files and `logs/app.log` under the
-executable directory; otherwise their root is `%LOCALAPPDATA%\AppTun`. The main config
+`AppTun.exe` process path, not the .NET single-file extraction directory; these files and
+`logs/app.log` live under that directory, which must stay writable. The main config
 includes the manual server-test target shown in Settings and the terminal system-rule
 selection; filtering startup does not run the server test. The optional
 `APPTUN_NETFILTER_DIR` override is consumed by `AppServices` when
 it constructs the Core SDK adapter.
 
 The elevated sign-in task targets the current executable and verifies its working
-directory. Moving a green edition therefore reports **Needs repair** until the user
-re-enables startup from Settings; an installer upgrade keeps the path stable.
+directory. Moving the program directory therefore reports **Needs repair** until the user
+re-enables startup from Settings.
 
 `WindowsTerminalProcessTreeService` gives every launch a dedicated kill-on-close Job. In
 system-default mode it creates the selected shell suspended, assigns it, and resumes it. In

@@ -103,8 +103,8 @@ public sealed class AppTunSessionService(
         if (State != RuntimeState.Running)
             throw new InvalidOperationException("Start filtering before opening a proxy terminal.");
         var terminal = Volatile.Read(ref _activeTerminalProxy);
-        if (!terminal.Enabled || (terminal.Shells & shell) == 0)
-            throw new InvalidOperationException("The selected shell is not enabled in the active terminal rule.");
+        if (!terminal.Enabled)
+            throw new InvalidOperationException("The terminal system rule is not enabled in the active session.");
         var server = Volatile.Read(ref _activeTerminalServers)
             .SingleOrDefault(candidate => candidate.Id == serverId)
             ?? throw new InvalidOperationException("The selected server is not available in the active session.");

@@ -17,7 +17,7 @@ details live in [architecture](docs/ARCHITECTURE.md),
 | `src/AppTun.Core` | Configuration, rules, runtime, networking, logging, driver abstraction |
 | `src/AppTun.WinUI` | WinUI 3 shell, view models, dialogs, tray, localization, Windows integration |
 | `scripts/` | Release packaging entry point |
-| `packaging/` | Portable ZIP and Inno Setup definitions |
+| `packaging/` | Portable ZIP definition |
 | `docs/` | Architecture and behavior references |
 | `vendor/netfilter/x64/` | Licensed NetFilter runtime files |
 | `.ai-work/` | Git-ignored scratch space for AI notes |
@@ -34,7 +34,7 @@ details live in [architecture](docs/ARCHITECTURE.md),
 
 ## State and secrets
 
-- `portable.flag` beside `AppTun.exe` keeps `data/` and `logs/` in the program directory; otherwise they are under `%LOCALAPPDATA%\AppTun`.
+- `data/`, `logs/`, and startup preferences live beside `AppTun.exe`; keep the directory writable.
 - Never commit secrets, live configuration, logs, or `.apptun` exports, and keep proxy credentials out of logs.
 - `.ai-work/` is Git-ignored scratch space: keep build- and review-critical notes in tracked files, don't stage it, and don't put secrets there.
 
@@ -46,7 +46,7 @@ dotnet run --project .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
 ```
 
 - Real filtering needs Windows 10/11 x64, the .NET 8 SDK, administrator rights, and the licensed NetFilter files under `vendor/netfilter/x64` (or `APPTUN_NETFILTER_DIR`).
-- `scripts/publish-release.ps1 -Version <version>` builds the portable ZIP and, when Inno Setup 6 is installed, the installer.
+- `scripts/publish-release.ps1 -Version <version>` builds the portable ZIP.
 
 > [!NOTE] Verification pending: the code-signing certificate and NetFilter SDK redistribution rights must be confirmed before public release.
 

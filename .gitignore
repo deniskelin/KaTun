@@ -44,7 +44,6 @@ coverage/
 # AppTun runtime state and portable exports
 /data/
 /logs/
-/portable.flag
 *.apptun
 *.log
 *.dmp

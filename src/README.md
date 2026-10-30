@@ -20,7 +20,7 @@ flowchart LR
 
 ## Inputs, outputs and flow
 
-`AppTun.WinUI` detects the distribution mode and composes Core services. `portable.flag` keeps state beside the executable; otherwise mutable state is placed below `%LOCALAPPDATA%\AppTun`. User actions call Core service contracts; runtime state and monitoring snapshots return through observable view models. Core reaches the native driver only through `INetFilterAdapter`.
+`AppTun.WinUI` composes Core services and keeps `data/`, `logs/`, and startup state beside the executable. User actions call Core service contracts; runtime state and monitoring snapshots return through observable view models. Core reaches the native driver only through `INetFilterAdapter`.
 
 Build outputs under `bin/` and `obj/` are generated and not maintained. Ordinary WinUI build output contains framework files for local execution. The supported release script instead creates an allowlisted single-file payload and conditionally includes the native driver files from `vendor/netfilter/x64`.
 

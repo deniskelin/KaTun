@@ -115,18 +115,22 @@
     <Style x:Key="SuccessStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource SuccessBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="NeutralStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource DisabledStateBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="WarningStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource WarningBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="ErrorStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource PrimaryTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource ErrorBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="SettingsGroupStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}" />

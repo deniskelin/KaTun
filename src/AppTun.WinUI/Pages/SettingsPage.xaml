@@ -32,7 +32,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="ColorMode" />
-                            <TextBlock x:Uid="ColorModeDesc" Style="{StaticResource SecondaryTextStyle}" />
                         </StackPanel>
                         <controls:ScrollSafeComboBox
                             x:Uid="ColorModeSelector"
@@ -48,7 +47,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="Language" />
-                            <TextBlock x:Uid="LanguageHint" Style="{StaticResource SecondaryTextStyle}" />
                         </StackPanel>
                         <controls:ScrollSafeComboBox
                             x:Uid="LanguageSelector"
@@ -72,7 +70,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="StartWithWindows" />
-                            <TextBlock x:Uid="StartWithWindowsDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <Grid Grid.Column="1" HorizontalAlignment="Stretch">
                             <ToggleSwitch
@@ -93,7 +90,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="StartupRuleMode" />
-                            <TextBlock x:Uid="StartupRuleModeDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <controls:ScrollSafeComboBox
                             Grid.Column="1"
@@ -109,10 +105,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="StartupRetryCount" />
-                            <TextBlock
-                                x:Uid="StartupRetryCountDesc"
-                                Style="{StaticResource SecondaryTextStyle}"
-                                TextWrapping="Wrap" />
                         </StackPanel>
                         <NumberBox
                             Grid.Column="1"
@@ -127,7 +119,6 @@
                         Style="{StaticResource InsetCardStyle}"
                         Visibility="{Binding IsCustomStartupRuleSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Spacing="4">
-                            <TextBlock x:Uid="StartupRuleSelectionHint" Style="{StaticResource SecondaryTextStyle}" />
                             <ItemsControl ItemsSource="{Binding StartupRules}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -187,7 +178,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="CustomDns" />
-                            <TextBlock x:Uid="CustomDnsHint" Style="{StaticResource SecondaryTextStyle}" />
                         </StackPanel>
                         <TextBox x:Uid="CustomDnsInput" Grid.Column="1" IsEnabled="{Binding IsConfigurationEditable}" Text="{Binding CustomDns, Mode=TwoWay}" />
                     </Grid>
@@ -204,7 +194,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="ConnectTimeout" />
-                            <TextBlock x:Uid="ConnectTimeoutDesc" Style="{StaticResource SecondaryTextStyle}" />
                         </StackPanel>
                         <NumberBox Grid.Column="1" Minimum="1" Maximum="120" SpinButtonPlacementMode="Hidden" Value="{Binding ConnectTimeout, Mode=TwoWay}" />
                     </Grid>
@@ -215,7 +204,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="IdleTimeout" />
-                            <TextBlock x:Uid="IdleTimeoutDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <NumberBox Grid.Column="1" Minimum="10" Maximum="3600" SpinButtonPlacementMode="Hidden" Value="{Binding IdleTimeout, Mode=TwoWay}" />
                     </Grid>
@@ -226,7 +214,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="ServerTestHost" />
-                            <TextBlock x:Uid="ServerTestHostDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <TextBox
                             x:Uid="ServerTestHostInput"
@@ -240,7 +227,6 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="ServerTestPort" />
-                            <TextBlock x:Uid="ServerTestPortDesc" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                         <NumberBox
                             x:Uid="ServerTestPortInput"

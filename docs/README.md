@@ -10,7 +10,7 @@ This directory contains architecture and product behavior references. Project-wi
 | User interface | [User interface](USER-INTERFACE.md) | WinUI shell, workflows, themes, localization, tray and MVVM boundaries |
 | Network behavior | [Terminal process-tree proxy](TERMINAL-PROCESS-TREE-PROXY.md) | Opt-in system rule, Windows Terminal hosting, Job-based process identity, lifecycle and routing |
 | Network behavior | [DNS provider catalog](DNS-PROVIDERS.md) | Built-in classic UDP/53 resolvers and protocol limits |
-| Distribution | [Packaging](../packaging/README.md) | Green ZIP, installer payload and release layout |
+| Distribution | [Packaging](../packaging/README.md) | Green ZIP and release layout |
 
 The project has no external network API, database, migration directory, container configuration, public signing workflow, or updater. Do not create empty API, database, or operations documents until the corresponding implementation exists.
 

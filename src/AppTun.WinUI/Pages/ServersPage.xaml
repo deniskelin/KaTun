@@ -89,7 +89,6 @@
                         Visibility="{Binding HasServers, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
                         <FontIcon FontSize="28" Glyph="&#xE968;" Foreground="{ThemeResource SecondaryTextBrush}" />
                         <TextBlock x:Uid="NoServers" FontWeight="SemiBold" />
-                        <TextBlock x:Uid="NoServersHint" Style="{StaticResource SecondaryTextStyle}" />
                     </StackPanel>
                 </Grid>
             </Border>

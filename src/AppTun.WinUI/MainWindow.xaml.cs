@@ -87,7 +87,6 @@ public sealed partial class MainWindow : Window
             services.Rules,
             services.Servers,
             services.Settings,
-            services.Session,
             services.NetworkMonitor,
             pickers,
             dialogs,
