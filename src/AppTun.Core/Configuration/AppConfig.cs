@@ -98,7 +98,7 @@ public sealed class TerminalProxySettings
     public bool Enabled { get; set; }
     public TerminalShellKind Shells { get; set; } =
         TerminalShellKind.Cmd | TerminalShellKind.WindowsPowerShell;
-    public TerminalOpenMode OpenMode { get; set; } = TerminalOpenMode.SystemDefault;
+    public TerminalOpenMode OpenMode { get; set; } = TerminalOpenMode.WindowsTerminal;
 
     public TerminalProxySettings DeepCopy() => new()
     {

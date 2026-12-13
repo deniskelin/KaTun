@@ -25,6 +25,7 @@ details live in [architecture](docs/ARCHITECTURE.md),
 ## Boundaries
 
 - `AppTun.Core` has no WinUI dependency; the native SDK is reachable only through `INetFilterAdapter`.
+- Keep `unsafe` code, P/Invoke, and native callback tables confined to `src/AppTun.Core/Driver/`, and ensure unmanaged callback delegates remain rooted/pinned for the lifetime of the session.
 - A filtering session uses the configuration snapshot captured at Start. Server and rule edits apply on the next Stop/Start; theme preview is the only in-memory exception.
 - Matched traffic fails closed when the proxy or SOCKS5 UDP association fails. Keep AppTun, Loopback, LAN/private, link-local, and multicast traffic direct.
 - Keep driver, network, file, and regex work asynchronous and cancellable; keep WinUI dispatch on the UI thread. The build enables nullable reference types and treats warnings as errors.
@@ -38,29 +39,30 @@ details live in [architecture](docs/ARCHITECTURE.md),
 - Never commit secrets, live configuration, logs, or `.apptun` exports, and keep proxy credentials out of logs.
 - `.ai-work/` is Git-ignored scratch space: keep build- and review-critical notes in tracked files, don't stage it, and don't put secrets there.
 
-## Build and release
+## Build, test, and release
 
 ```powershell
 dotnet build AppTun.slnx -c Release
 dotnet run --project .\src\AppTun.WinUI\AppTun.WinUI.csproj -c Release
 ```
 
-- Real filtering needs Windows 10/11 x64, the .NET 8 SDK, administrator rights, and the licensed NetFilter files under `vendor/netfilter/x64` (or `APPTUN_NETFILTER_DIR`).
+- Projects target .NET 8 (`x64`, Windows App SDK) and require Windows 10/11 x64 with a .NET 8+ SDK (CI builds with .NET 10.0.x). Real filtering also requires administrator rights and the licensed NetFilter files under `vendor/netfilter/x64` (or `APPTUN_NETFILTER_DIR`).
+- `AppTun.slnx` currently has no separate automated test project: verify changes with a clean `Release` build (warnings are errors) and targeted runtime/manual checks for affected flows (for example, config migration, rule matching, or proxy/UDP relay).
 - `scripts/publish-release.ps1 -Version <version>` builds the portable ZIP.
 
 > [!NOTE] Verification pending: the code-signing certificate and NetFilter SDK redistribution rights must be confirmed before public release.
 
 ## Documentation
 
-- User-visible behavior or footprint changes update `README.md`, `README.en.md`, and `README.zh-Hans.md`; boundary changes update `docs/ARCHITECTURE.md`.
+- Update `README.md`, `README.en.md`, and `README.zh-Hans.md` when changing core user-facing behavior, config/export formats, system requirements, or release artifacts; update `docs/ARCHITECTURE.md` for boundary changes.
 - Directory guides are named `README.md`; this project guide stays at `AGENT.md`, with `AGENTS.md` pointing here.
 - One H1 per document, continuous heading levels, language-tagged code fences, relative links, and backticks for code and paths.
-- `bin/`, `obj/`, `artifacts/`, third-party binaries, caches, and logs are generated output, not source.
+- `bin/`, `obj/`, `artifacts/`, `build-temp/`, `validation/`, third-party binaries, caches, and logs are generated/ignored output, not source—skip them when searching or traversing the repo.
 
 ## Git
 
 - Check `git status` and the branch before editing, and leave unrelated local changes alone.
-- Work on a `codex/<slug>` branch rather than directly on `main`, `master`, or `develop`.
+- Prefer working on a feature/fix branch (e.g., `feat/<slug>`, `fix/<slug>`, or `codex/<slug>`) rather than directly on `main`, `master`, or `develop`, unless explicitly asked.
 - Build affected projects and check Markdown links before reporting.
 - Report what changed, what was checked, and anything left undone. Ask before merging, pushing to a protected branch, or discarding someone else's work.
 

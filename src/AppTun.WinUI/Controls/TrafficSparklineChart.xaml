@@ -1,0 +1,94 @@
+<UserControl
+    x:Class="AppTun.WinUI.Controls.TrafficSparklineChart"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource InsetCardStyle}" Padding="12,10">
+        <Grid RowSpacing="6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Uid="TrafficChartWindow"
+                    FontSize="12"
+                    Style="{StaticResource TertiaryTextStyle}" />
+                <TextBlock
+                    x:Name="ScaleTopText"
+                    Grid.Column="1"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="12"
+                    Style="{StaticResource TertiaryTextStyle}"
+                    Text="64.0 KiB/s" />
+            </Grid>
+
+            <Grid Grid.Row="1" MinHeight="108">
+                <Canvas x:Name="PlotCanvas" SizeChanged="OnPlotCanvasSizeChanged">
+                    <Line
+                        x:Name="GridLineTop"
+                        Stroke="{ThemeResource DividerBrush}"
+                        StrokeDashArray="3,3"
+                        StrokeThickness="1" />
+                    <Line
+                        x:Name="GridLineMid"
+                        Stroke="{ThemeResource DividerBrush}"
+                        StrokeDashArray="3,3"
+                        StrokeThickness="1" />
+                    <Line
+                        x:Name="GridLineBottom"
+                        Stroke="{ThemeResource DividerBrush}"
+                        StrokeDashArray="3,3"
+                        StrokeThickness="1" />
+
+                    <Polygon
+                        x:Name="DownloadArea"
+                        Fill="{ThemeResource DownloadBrush}"
+                        Opacity="0.14" />
+                    <Polygon
+                        x:Name="UploadArea"
+                        Fill="{ThemeResource UploadBrush}"
+                        Opacity="0.14" />
+
+                    <Polyline
+                        x:Name="DownloadLine"
+                        Stroke="{ThemeResource DownloadBrush}"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                    <Polyline
+                        x:Name="UploadLine"
+                        Stroke="{ThemeResource UploadBrush}"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                </Canvas>
+            </Grid>
+
+            <Grid Grid.Row="2" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Uid="TrafficChartStart"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="11"
+                    Style="{StaticResource TertiaryTextStyle}" />
+                <TextBlock
+                    x:Uid="TrafficChartEnd"
+                    Grid.Column="1"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="11"
+                    Style="{StaticResource TertiaryTextStyle}" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

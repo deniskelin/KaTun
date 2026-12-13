@@ -59,19 +59,38 @@ internal sealed class WindowsTerminalProcessTreeService : ITerminalProcessTreeSe
         return false;
     }
 
-    public async Task LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default)
+    public async Task<TerminalOpenMode> LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
         var executable = ResolveShellPath(request.Shell)
             ?? throw new FileNotFoundException("The selected terminal shell is not installed.");
 
-        if (request.OpenMode == TerminalOpenMode.WindowsTerminal)
+        if (request.OpenMode == TerminalOpenMode.WindowsTerminal &&
+            IsWindowsTerminalAvailable &&
+            ResolveShellPath(TerminalShellKind.WindowsPowerShell) is not null)
         {
-            await LaunchWithWindowsTerminalAsync(request, executable, cancellationToken).ConfigureAwait(false);
-            return;
+            try
+            {
+                await LaunchWithWindowsTerminalAsync(request, executable, cancellationToken).ConfigureAwait(false);
+                return TerminalOpenMode.WindowsTerminal;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (ObjectDisposedException)
+            {
+                throw;
+            }
+            catch
+            {
+                // Fall back to the system default console when Windows Terminal cannot host the session.
+            }
         }
+
         LaunchWithSystemDefault(request, executable);
+        return TerminalOpenMode.SystemDefault;
     }
 
     private void LaunchWithSystemDefault(TerminalLaunchRequest request, string executable)

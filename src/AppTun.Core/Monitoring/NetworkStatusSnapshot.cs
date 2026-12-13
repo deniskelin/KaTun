@@ -2,6 +2,10 @@ using AppTun.Core.Runtime;
 
 namespace AppTun.Core.Monitoring;
 
+public readonly record struct TrafficRatePoint(
+    double UploadBytesPerSecond,
+    double DownloadBytesPerSecond);
+
 public sealed record NetworkStatusSnapshot(
     RuntimeState State,
     long SessionId,
@@ -13,7 +17,9 @@ public sealed record NetworkStatusSnapshot(
     int UdpSessions,
     TimeSpan SessionUptime,
     TimeSpan SystemUptime,
-    DateTimeOffset SampledAt);
+    DateTimeOffset SampledAt,
+    IReadOnlyList<ActiveConnectionInfo> ActiveConnections,
+    IReadOnlyList<TrafficRatePoint> RateHistory);
 
 public interface INetworkMonitorService : IAsyncDisposable
 {

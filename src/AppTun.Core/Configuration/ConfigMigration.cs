@@ -17,6 +17,7 @@ public static class ConfigMigration
         config.Rules ??= [];
         config.ServerTest ??= new ServerTestSettings();
         config.TerminalProxy ??= new TerminalProxySettings();
+        config.TerminalProxy.OpenMode = TerminalOpenMode.WindowsTerminal;
         config.ServerTest.Host = string.IsNullOrWhiteSpace(config.ServerTest.Host)
             ? "example.com"
             : config.ServerTest.Host.Trim();

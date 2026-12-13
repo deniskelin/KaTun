@@ -37,6 +37,7 @@ original network connection.
 - Assign different proxy servers to different applications.
 - Split traffic by process without changing the whole system's network configuration.
 - Forward application TCP, supported UDP, and DNS traffic through SOCKS5.
+- Recover TLS SNI host names for HTTPS connections so the proxy resolves the destination remotely.
 - Prevent matched traffic from silently falling back to a direct connection after proxy failure.
 
 ## Why use AppTun

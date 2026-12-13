@@ -17,6 +17,7 @@ internal sealed partial class ServersPage : Page, IDisposable
     private bool _activating;
     private bool _isLoaded;
     private int _testScrollGeneration;
+    private readonly long _portTextCallbackToken;
 
     public ServersPage(ServersViewModel viewModel)
     {
@@ -24,6 +25,9 @@ internal sealed partial class ServersPage : Page, IDisposable
         _viewModel = viewModel;
         DataContext = viewModel;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _portTextCallbackToken = ServerPortBox.RegisterPropertyChangedCallback(
+            NumberBox.TextProperty,
+            OnServerPortTextChanged);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         SizeChanged += OnSizeChanged;
@@ -180,11 +184,24 @@ internal sealed partial class ServersPage : Page, IDisposable
         });
     }
 
+    private void OnServerPasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_isLoaded || _activating) return;
+        _viewModel.Password = ServerPasswordBox.Password;
+    }
+
+    private void OnServerPortTextChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        if (!_isLoaded || _activating || ServerPortBox.FocusState == FocusState.Unfocused) return;
+        _viewModel.UpdatePortText(ServerPortBox.Text);
+    }
+
     public void Dispose()
     {
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         SizeChanged -= OnSizeChanged;
+        ServerPortBox.UnregisterPropertyChangedCallback(NumberBox.TextProperty, _portTextCallbackToken);
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _viewModel.Dispose();
     }

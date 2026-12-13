@@ -19,9 +19,20 @@ state, and expired accepts block the matched connection. The accepted socket per
 the SOCKS5 or HTTP CONNECT handshake and runs cancellable asynchronous copying in both
 directions. EOF half-closes the opposite send side.
 
+For destinations on TCP ports 443 and 8443, the accepted socket first peeks at the initial
+TLS record. When the ClientHello carries a valid SNI host name, that name is used for the
+upstream SOCKS5 or HTTP CONNECT request so the proxy resolves it remotely; a stale or
+locally poisoned address lookup therefore cannot pin the connection to the wrong server.
+The peeked bytes are replayed to the upstream stream before normal copying begins. A
+ClientHello may span several handshake records; the reader accumulates them up to a
+bounded size. Plain TCP, non-TLS traffic, and missing SNI use the original address; a
+domain target that the proxy cannot connect to fails closed instead of retrying the
+possibly polluted address.
+
 Each session resets lightweight diagnostic counters for blocked TCP connections, blocked
 UDP packets, matcher failures, and proxy failures. Logs remain rate-limited on packet
-paths and do not contain credentials or full matcher values.
+paths and do not contain credentials or full matcher values; trace logs may include a
+recovered TLS SNI host name.
 
 Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
 re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
@@ -126,7 +137,8 @@ updates perform read-modify-validate-write under the same lock. Both paths prese
 and remove `.tmp` after success, failure, or cancellation. The existing per-user
 single-instance coordination is the cross-process boundary.
 `RuleMaterializer` supplies coarse executable/directory
-filters to the native adapter. If any enabled regex matcher needs dynamic evaluation, it
+filters to the native adapter. If any enabled regex matcher or rule with descendant proxying
+needs dynamic evaluation, it
 installs an all-process coarse filter and the immutable runtime matcher snapshot rejects
 non-matches in the callback. Regex matching uses the non-backtracking engine, a 250 ms
 timeout, a 128-matcher configuration limit, first-hit short circuiting, and a bounded

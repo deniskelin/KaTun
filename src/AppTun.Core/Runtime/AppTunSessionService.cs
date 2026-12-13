@@ -19,7 +19,7 @@ public interface IAppTunSessionService
         IReadOnlyCollection<Guid> ruleIds,
         CancellationToken cancellationToken = default);
     Task StopAsync(CancellationToken cancellationToken = default);
-    Task LaunchTerminalAsync(
+    Task<TerminalOpenMode> LaunchTerminalAsync(
         TerminalShellKind shell,
         Guid serverId,
         CancellationToken cancellationToken = default);
@@ -95,7 +95,7 @@ public sealed class AppTunSessionService(
         Volatile.Write(ref _activeTerminalServers, []);
     }
 
-    public async Task LaunchTerminalAsync(
+    public async Task<TerminalOpenMode> LaunchTerminalAsync(
         TerminalShellKind shell,
         Guid serverId,
         CancellationToken cancellationToken = default)
@@ -108,12 +108,9 @@ public sealed class AppTunSessionService(
         var server = Volatile.Read(ref _activeTerminalServers)
             .SingleOrDefault(candidate => candidate.Id == serverId)
             ?? throw new InvalidOperationException("The selected server is not available in the active session.");
-        if (terminal.OpenMode == TerminalOpenMode.WindowsTerminal &&
-            !TerminalProcesses.IsWindowsTerminalAvailable)
-            throw new InvalidOperationException("Windows Terminal is not installed or its command alias is unavailable.");
         if (!TerminalProcesses.IsShellAvailable(shell))
             throw new InvalidOperationException("The selected shell is not installed.");
-        await TerminalProcesses.LaunchAsync(
+        return await TerminalProcesses.LaunchAsync(
             new TerminalLaunchRequest(shell, terminal.OpenMode, server.Id, server.Name),
             cancellationToken).ConfigureAwait(false);
     }

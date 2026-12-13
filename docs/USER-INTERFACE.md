@@ -75,21 +75,26 @@ system resources at runtime.
 
 ## Workflows
 
-- Overview shows runtime state in a stable, separate **Service status** group, plus
-  uptime, current and cumulative traffic, and active sessions. One focus-stable session
-  Accent button changes between **Start**, **Stop**, and **Retry**; transitional states keep
-  that same button disabled and show progress. Informational and success feedback closes
-  automatically after about 2.75 seconds (or immediately when the requested terminal
-  state arrives), while warnings and errors remain until dismissed or replaced.
-  A compact rule card shows the enabled rule count and names while stopped, and the exact
-  rule subset owned by the active session while running. Long lists show five names plus
-  a remaining-count indicator. The **Proxy terminals** card appears only when the built-in
-  terminal system rule is enabled and exposes only its selected CMD, Windows PowerShell,
-  or PowerShell 7 buttons. Buttons remain disabled until the main filtering session is
-  running and a server is selected. Each launch freezes that server choice for one Job
-  process tree. The card shows whether launches follow the Windows default terminal or
-  explicitly open a new Windows Terminal window, and reports the number of active terminal
-  sessions. Explicit Windows Terminal mode does not change the Windows default. Only the
+- Overview shows runtime state and session uptime alongside one focus-stable session
+  Accent button that changes between **Start**, **Stop**, and **Retry**; transitional
+  states keep that same button disabled and show progress. Informational and success
+  feedback closes automatically after about 2.75 seconds (or immediately when the
+  requested terminal state arrives), while warnings and errors remain until dismissed or
+  replaced. A two-column monitoring grid (stacked in narrower windows) pairs current and
+  cumulative download/upload throughput with a rolling 60-second dual-series line chart
+  beside the rule card, which shows the enabled rule count and rule chips while stopped
+  and the exact rule subset owned by the active session while running (up to eight chips
+  plus a remaining-count indicator, without displaying server names). Below that, a
+  full-width active connections card reports active TCP connection and matched UDP session
+  counts alongside compact single-line rows of active proxied targets (resolved hostnames
+  with `Host:Port` / `IP:Port`, process name, matched rule, and duration). The **Proxy
+  terminals** card appears at the bottom only when the built-in terminal system rule is
+  enabled and exposes only its selected CMD, Windows PowerShell, or PowerShell 7 buttons.
+  Buttons remain disabled until the main filtering session is running and a server is
+  selected. Each launch freezes that server choice for one Job process tree. Launches
+  prefer a new Windows Terminal window when available and automatically fall back to the
+  Windows default terminal when Windows Terminal is unavailable or fails to initialize,
+  and the card reports the active hosting mode and number of active terminal sessions. Only the
   AppTun-created tab and its process tree are proxied; tabs, panes, and windows created
   manually in Terminal remain outside the proxy session.
   Stop with active sessions asks for confirmation, then closes every process in those Jobs

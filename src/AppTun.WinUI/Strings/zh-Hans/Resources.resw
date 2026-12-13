@@ -107,11 +107,29 @@
   <data name="Uptime.Text" xml:space="preserve">
     <value>运行时间</value>
   </data>
+  <data name="UptimeBadge.ToolTipService.ToolTip" xml:space="preserve">
+    <value>会话运行时间</value>
+  </data>
   <data name="TcpConnections.Text" xml:space="preserve">
     <value>TCP 连接数</value>
   </data>
   <data name="UdpSessions.Text" xml:space="preserve">
     <value>UDP 会话数</value>
+  </data>
+  <data name="TrafficTitle.Text" xml:space="preserve">
+    <value>实时流量</value>
+  </data>
+  <data name="TrafficChartWindow.Text" xml:space="preserve">
+    <value>最近 60 秒</value>
+  </data>
+  <data name="TrafficChartStart.Text" xml:space="preserve">
+    <value>-60s</value>
+  </data>
+  <data name="TrafficChartEnd.Text" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="ActiveConnectionsTitle.Text" xml:space="preserve">
+    <value>活跃连接</value>
   </data>
   <data name="ProxyServerPlaceholder.PlaceholderText" xml:space="preserve">
     <value>代理服务器</value>
@@ -1211,6 +1229,12 @@
   </data>
   <data name="MainVM_MoreRules" xml:space="preserve">
     <value>+{0} 条</value>
+  </data>
+  <data name="MainVM_NoActiveConnections" xml:space="preserve">
+    <value>当前暂无活跃代理连接</value>
+  </data>
+  <data name="MainVM_ConnectionsWhenStopped" xml:space="preserve">
+    <value>启动过滤后显示实时连接目标</value>
   </data>
   <data name="ProxyTerminalTitle.Text" xml:space="preserve">
     <value>代理终端</value>

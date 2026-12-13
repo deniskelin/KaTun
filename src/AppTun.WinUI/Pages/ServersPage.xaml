@@ -138,6 +138,7 @@
                                 IsEnabled="{Binding IsEditable}"
                                 Text="{Binding Host, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <NumberBox
+                                x:Name="ServerPortBox"
                                 x:Uid="ServerPort"
                                 Grid.Column="1"
                                 IsEnabled="{Binding IsEditable}"
@@ -155,9 +156,11 @@
                             IsEnabled="{Binding AuthenticationFieldsEnabled}"
                             Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <PasswordBox
+                            x:Name="ServerPasswordBox"
                             x:Uid="ServerPassword"
                             IsEnabled="{Binding AuthenticationFieldsEnabled}"
                             Password="{Binding Password, Mode=TwoWay}"
+                            PasswordChanged="OnServerPasswordChanged"
                             PasswordRevealMode="Peek" />
                         <TextBox
                             x:Uid="ServerNotes"

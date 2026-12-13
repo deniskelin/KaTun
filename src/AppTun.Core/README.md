@@ -10,7 +10,7 @@
 | `Driver/` | `INetFilterAdapter`, native callback ownership, NetFilter SDK adapter and Windows driver-service cleanup | Runtime |
 | `Logging/` | In-memory/runtime entries and rotating `logs/app.log` persistence | WinUI composition |
 | `Monitoring/` | Network/interface snapshots and session traffic-rate calculations | WinUI overview |
-| `Networking/` | SOCKS5, HTTP CONNECT, local-proxy ingress, TCP pumps, UDP associations and DNS transaction tracking | Runtime |
+| `Networking/` | SOCKS5, HTTP CONNECT, local-proxy ingress, TLS ClientHello SNI parsing, TCP pumps, UDP associations and DNS transaction tracking | Runtime |
 | `Rules/` | Ordered matching, optional descendant-process inheritance, regex scan, materialization, draft policy, persistence service and directory monitoring | Runtime and rule UI |
 | `Runtime/` | Serialized lifecycle, immutable session snapshot, terminal Job-membership contract, TCP/UDP routing and startup retry policy | WinUI |
 
@@ -62,7 +62,12 @@ parse the client's HTTP CONNECT or SOCKS5 request and then use its real target w
 selected server. A rule with descendant proxying enabled also applies to descendants of a
 matched process, allowing packaged applications to keep their helper executables inside the
 same application scope without proxying every process with the same helper runtime. Neither
-path uses source-port fallback. Callback uncertainty blocks the connection.
+path uses source-port fallback. Callback uncertainty blocks the connection. For TCP ports
+443 and 8443 the accepted socket peeks at the first TLS record, recovers a valid SNI host
+name, replays the peeked bytes, and asks the proxy to resolve that name remotely. A
+ClientHello may span several handshake records; the reader accumulates them up to a
+bounded size. Non-TLS and missing-SNI cases use the original address, and a domain target
+that the proxy cannot connect to fails closed instead of retrying that address.
 UDP is directly re-injected, blocked, DNS-rewritten, or queued through SOCKS5 UDP according
 to policy; unknown endpoints and failed SOCKS5 associations remain blocked.
 

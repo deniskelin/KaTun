@@ -26,10 +26,10 @@ or [project agent guide](../AGENT.md).
   snapshot. It never starts or keeps the driver running by itself.
 - Editing the system item while filtering is running affects only the next Stop/Start
   cycle. Overview reflects the active snapshot while running, not a newer saved draft.
-- The stored opening mode still controls hosting: the Windows default terminal or a new
-  Windows Terminal window. New configurations use the Windows default, the UI no longer
-  exposes a choice, and Windows Terminal mode is unavailable when `wt.exe` cannot be
-  resolved.
+- Configurations default to opening proxy terminals in a new Windows Terminal window when
+  `wt.exe` is available and automatically fall back to the Windows default terminal when
+  `wt.exe` cannot be resolved or fails to initialize; the UI no longer exposes a manual
+  opening-mode choice.
 - Only the shell instance launched from AppTun and processes descended from that shell
   belong to the proxy session. Matching an executable name or path, such as `cmd.exe`,
   `powershell.exe`, `go.exe`, or `git.exe`, is not sufficient to join the session.

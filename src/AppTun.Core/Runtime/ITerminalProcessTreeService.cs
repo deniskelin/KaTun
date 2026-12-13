@@ -16,7 +16,7 @@ public interface ITerminalProcessTreeService : IAsyncDisposable
 
     bool IsShellAvailable(TerminalShellKind shell);
     bool TryGetServerId(uint processId, out Guid serverId);
-    Task LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default);
+    Task<TerminalOpenMode> LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default);
     Task CloseAllAsync(CancellationToken cancellationToken = default);
 }
 
@@ -33,8 +33,8 @@ internal sealed class NullTerminalProcessTreeService : ITerminalProcessTreeServi
         serverId = Guid.Empty;
         return false;
     }
-    public Task LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromException(new InvalidOperationException("Terminal process-tree support is unavailable."));
+    public Task<TerminalOpenMode> LaunchAsync(TerminalLaunchRequest request, CancellationToken cancellationToken = default) =>
+        Task.FromException<TerminalOpenMode>(new InvalidOperationException("Terminal process-tree support is unavailable."));
     public Task CloseAllAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

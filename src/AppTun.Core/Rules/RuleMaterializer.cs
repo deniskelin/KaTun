@@ -18,7 +18,9 @@ public static class RuleMaterializer
         {
             foreach (var matcher in ApplicationMatcherService.EffectiveMatchers(rule))
             {
-                if (matcher.Type == ApplicationMatcherType.Regex)
+                // Descendants can run outside the matched executable's directory,
+                // so their connections must reach the runtime ancestry matcher.
+                if (rule.ProxyChildProcesses || matcher.Type == ApplicationMatcherType.Regex)
                 {
                     requiresDynamicFilter = true;
                     continue;

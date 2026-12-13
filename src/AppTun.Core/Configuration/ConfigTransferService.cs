@@ -667,7 +667,7 @@ public sealed class ConfigTransferService
         new PortableTerminalProxy(
             payload.TerminalProxy.Enabled,
             payload.TerminalProxy.Shells,
-            TerminalOpenMode.SystemDefault),
+            TerminalOpenMode.WindowsTerminal),
         payload.ConnectTimeoutSeconds,
         payload.IdleTimeoutSeconds,
         payload.Rules);

@@ -34,6 +34,7 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
     private bool _subscribed;
     private bool _suppressDirty;
     private bool _isDirty;
+    private string? _pendingPortText;
     private bool _isEditable = true;
     private string _name = "";
     private string _selectedProtocol = nameof(ProxyProtocol.Socks5);
@@ -105,7 +106,15 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
     public string Name { get => _name; set => SetDraft(ref _name, value); }
     public string SelectedProtocol { get => _selectedProtocol; set => SetDraft(ref _selectedProtocol, value); }
     public string Host { get => _host; set => SetDraft(ref _host, value); }
-    public double Port { get => _port; set => SetDraft(ref _port, value); }
+    public double Port
+    {
+        get => _port;
+        set
+        {
+            _pendingPortText = null;
+            SetDraft(ref _port, value);
+        }
+    }
     public bool AuthenticationEnabled
     {
         get => _authenticationEnabled;
@@ -352,6 +361,22 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
         }
     }
 
+    public void UpdatePortText(string text)
+    {
+        if (_suppressDirty) return;
+        var trimmed = text.Trim();
+        _pendingPortText = trimmed;
+        var committedText = double.IsFinite(_port) && _port == Math.Truncate(_port)
+            ? ((int)_port).ToString()
+            : string.Empty;
+        if (!string.Equals(trimmed, committedText, StringComparison.Ordinal))
+        {
+            if (!IsDirty) IsDirty = true;
+            InvalidateTest();
+        }
+        RaiseCommands();
+    }
+
     private ServerProfile BuildDraft()
     {
         var id = SelectedServer?.Server.Id ?? Guid.NewGuid();
@@ -361,7 +386,7 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
             Name = Name.Trim(),
             Protocol = Enum.Parse<ProxyProtocol>(SelectedProtocol),
             Host = Host.Trim(),
-            Port = RequireInteger(Port),
+            Port = ResolveDraftPort(),
             AuthenticationEnabled = AuthenticationEnabled,
             Username = AuthenticationEnabled ? Username : "",
             ProtectedPassword = AuthenticationEnabled ? UserSecretProtector.Protect(Password) : "",
@@ -371,11 +396,23 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
         return server;
     }
 
+    private int ResolveDraftPort()
+    {
+        if (_pendingPortText is not null)
+        {
+            if (!int.TryParse(_pendingPortText, out var parsed) || parsed is < 1 or > 65_535)
+                throw new InvalidDataException("Port must be between 1 and 65535.");
+            return parsed;
+        }
+        return RequireInteger(Port);
+    }
+
     private void LoadDraft(ServerProfile? server)
     {
         _suppressDirty = true;
         try
         {
+            _pendingPortText = null;
             Name = server?.Name ?? "";
             SelectedProtocol = (server?.Protocol ?? ProxyProtocol.Socks5).ToString();
             Host = server?.Host ?? "127.0.0.1";
@@ -422,7 +459,7 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
                 Name = name,
                 Protocol = protocol,
                 Host = Host.Trim(),
-                Port = RequireInteger(Port),
+                Port = ResolveDraftPort(),
                 AuthenticationEnabled = AuthenticationEnabled,
                 Username = AuthenticationEnabled ? Username : "",
                 ProtectedPassword = "",

@@ -109,11 +109,29 @@
   <data name="Uptime.Text" xml:space="preserve">
     <value>Uptime</value>
   </data>
+  <data name="UptimeBadge.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Session uptime</value>
+  </data>
   <data name="TcpConnections.Text" xml:space="preserve">
     <value>TCP connections</value>
   </data>
   <data name="UdpSessions.Text" xml:space="preserve">
     <value>UDP sessions</value>
+  </data>
+  <data name="TrafficTitle.Text" xml:space="preserve">
+    <value>Throughput</value>
+  </data>
+  <data name="TrafficChartWindow.Text" xml:space="preserve">
+    <value>Last 60 seconds</value>
+  </data>
+  <data name="TrafficChartStart.Text" xml:space="preserve">
+    <value>-60s</value>
+  </data>
+  <data name="TrafficChartEnd.Text" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="ActiveConnectionsTitle.Text" xml:space="preserve">
+    <value>Active connections</value>
   </data>
   <data name="ProxyServerPlaceholder.PlaceholderText" xml:space="preserve">
     <value>Proxy server</value>
@@ -1226,6 +1244,12 @@
   </data>
   <data name="MainVM_MoreRules" xml:space="preserve">
     <value>+{0} more</value>
+  </data>
+  <data name="MainVM_NoActiveConnections" xml:space="preserve">
+    <value>No active proxied connections</value>
+  </data>
+  <data name="MainVM_ConnectionsWhenStopped" xml:space="preserve">
+    <value>Start filtering to inspect live targets</value>
   </data>
   <data name="ProxyTerminalTitle.Text" xml:space="preserve">
     <value>Proxy terminals</value>
