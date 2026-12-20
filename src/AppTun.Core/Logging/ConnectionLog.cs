@@ -5,7 +5,7 @@ using AppTun.Core.Runtime;
 
 namespace AppTun.Core.Logging;
 
-public enum ConnectionOutcome { Active, Closed, Failed, Blocked }
+public enum ConnectionOutcome { Active, Closed, Failed, Blocked, DirectFallback }
 
 public sealed record ConnectionRecord(
     long Id,

@@ -45,6 +45,7 @@ public sealed class AppConfig
     public TerminalProxySettings TerminalProxy { get; set; } = new();
     public int ConnectTimeoutSeconds { get; set; } = 10;
     public int IdleTimeoutSeconds { get; set; } = 120;
+    public bool ResolveTlsServerName { get; set; } = true;
 
     // Source-compatibility for callers constructing pre-v5 configurations. It is
     // migrated into Servers before validation and is never persisted in v5 JSON.
@@ -87,7 +88,8 @@ public sealed class AppConfig
         },
         TerminalProxy = (TerminalProxy ?? new TerminalProxySettings()).DeepCopy(),
         ConnectTimeoutSeconds = ConnectTimeoutSeconds,
-        IdleTimeoutSeconds = IdleTimeoutSeconds
+        IdleTimeoutSeconds = IdleTimeoutSeconds,
+        ResolveTlsServerName = ResolveTlsServerName
     };
 }
 
@@ -183,13 +185,15 @@ public sealed class ApplicationMatcher
     public ApplicationMatcherType Type { get; set; }
     public string Value { get; set; } = "";
     public bool Recursive { get; set; } = true;
+    public bool Enabled { get; set; } = true;
 
     public ApplicationMatcher DeepCopy() => new()
     {
         Id = Id,
         Type = Type,
         Value = Value,
-        Recursive = Recursive
+        Recursive = Recursive,
+        Enabled = Enabled
     };
 }
 
@@ -201,6 +205,7 @@ public sealed class RuleDefinition
     public List<ApplicationMatcher> Matchers { get; set; } = [];
     public bool Enabled { get; set; } = true;
     public bool ProxyChildProcesses { get; set; }
+    public bool AllowDirectFallback { get; set; }
 
     // Pre-v5 source compatibility. These fields are converted to Matchers and are
     // intentionally excluded from current persisted configuration.
@@ -224,6 +229,7 @@ public sealed class RuleDefinition
         Matchers = (Matchers ?? []).Where(matcher => matcher is not null).Select(matcher => matcher.DeepCopy()).ToList(),
         Enabled = Enabled,
         ProxyChildProcesses = ProxyChildProcesses,
+        AllowDirectFallback = AllowDirectFallback,
         Kind = Kind,
         Path = Path,
         Pattern = Pattern,

@@ -307,19 +307,7 @@ internal sealed class RulesViewModel : ObservableObject, IDisposable
         try
         {
             if (_disposed) return;
-            var enabled = TerminalEnabled;
-            await _settings.UpdateAsync(configuration =>
-            {
-                configuration.TerminalProxy.Enabled = enabled;
-                if (enabled)
-                {
-                    configuration.TerminalProxy.Shells =
-                        TerminalShellKind.Cmd |
-                        TerminalShellKind.WindowsPowerShell |
-                        TerminalShellKind.PowerShell7;
-                }
-                ConfigValidator.ValidateForEditing(configuration);
-            });
+            await _rules.SetTerminalProxyEnabledAsync(TerminalEnabled);
         }
         catch (Exception ex)
         {

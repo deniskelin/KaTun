@@ -317,7 +317,8 @@ public sealed class ConfigTransferService
                 rule.Enabled,
                 rule.ProxyChildProcesses,
                 rule.Matchers.Select(matcher => new PortableMatcher(
-                    matcher.Id, matcher.Type, matcher.Value, matcher.Recursive)).ToArray())).ToArray());
+                    matcher.Id, matcher.Type, matcher.Value, matcher.Recursive, matcher.Enabled)).ToArray(),
+                rule.AllowDirectFallback)).ToArray());
     }
 
     private static PortablePayloadV4 ToPortableV4(AppConfig config)
@@ -346,7 +347,9 @@ public sealed class ConfigTransferService
                 rule.Enabled,
                 rule.ProxyChildProcesses,
                 rule.Matchers.Select(matcher => new PortableMatcher(
-                    matcher.Id, matcher.Type, matcher.Value, matcher.Recursive)).ToArray())).ToArray());
+                    matcher.Id, matcher.Type, matcher.Value, matcher.Recursive, matcher.Enabled)).ToArray(),
+                rule.AllowDirectFallback)).ToArray(),
+            config.ResolveTlsServerName);
     }
 
     private static PortablePayload ToPortable(AppConfig config)
@@ -390,12 +393,14 @@ public sealed class ConfigTransferService
             ServerId = rule.ServerId,
             Enabled = rule.Enabled,
             ProxyChildProcesses = rule.ProxyChildProcesses,
+            AllowDirectFallback = rule.AllowDirectFallback,
             Matchers = rule.Matchers.Select(matcher => new ApplicationMatcher
             {
                 Id = matcher.Id,
                 Type = matcher.Type,
                 Value = matcher.Value,
-                Recursive = matcher.Recursive
+                Recursive = matcher.Recursive,
+                Enabled = matcher.Enabled
             }).ToList()
         }).ToList()
     };
@@ -428,6 +433,7 @@ public sealed class ConfigTransferService
             },
         ConnectTimeoutSeconds = payload.ConnectTimeoutSeconds,
         IdleTimeoutSeconds = payload.IdleTimeoutSeconds,
+        ResolveTlsServerName = payload.ResolveTlsServerName,
         Appearance = new() { Theme = appearance.Theme, Language = appearance.Language },
         Rules = payload.Rules.Select(rule => new RuleDefinition
         {
@@ -436,12 +442,14 @@ public sealed class ConfigTransferService
             ServerId = rule.ServerId,
             Enabled = rule.Enabled,
             ProxyChildProcesses = rule.ProxyChildProcesses,
+            AllowDirectFallback = rule.AllowDirectFallback,
             Matchers = rule.Matchers.Select(matcher => new ApplicationMatcher
             {
                 Id = matcher.Id,
                 Type = matcher.Type,
                 Value = matcher.Value,
-                Recursive = matcher.Recursive
+                Recursive = matcher.Recursive,
+                Enabled = matcher.Enabled
             }).ToList()
         }).ToList()
     };
@@ -658,6 +666,7 @@ public sealed class ConfigTransferService
         payload.ConnectTimeoutSeconds,
         payload.IdleTimeoutSeconds,
         payload.Rules);
+        // ResolveTlsServerName defaults to true when reading older payloads.
 
     private static PortablePayloadV4 ToCurrentPortableV4(PortablePayloadV4V7 payload) => new(
         payload.Servers,
@@ -731,7 +740,7 @@ public sealed class ConfigTransferService
 
     private enum PortableFormat { Unknown, PasswordlessV4, PasswordlessV3, PasswordlessV2, LegacyEncryptedV1 }
     private sealed record PortableEnvelopeV4(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4 Payload, string PayloadSha256);
-    private sealed record PortablePayloadV4(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, PortableTerminalProxy? TerminalProxy, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
+    private sealed record PortablePayloadV4(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, PortableTerminalProxy? TerminalProxy, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules, bool ResolveTlsServerName = true);
     private sealed record PortableEnvelopeV4V6(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4V6 Payload, string PayloadSha256);
     private sealed record PortablePayloadV4V6(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, PortableServerTest ServerTest, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
     private sealed record PortableEnvelopeV4V7(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV4V7 Payload, string PayloadSha256);
@@ -739,8 +748,8 @@ public sealed class ConfigTransferService
     private sealed record PortableEnvelopeV3(string Magic, int FormatVersion, int ConfigurationVersion, PortablePayloadV3 Payload, string PayloadSha256);
     private sealed record PortablePayloadV3(PortableServer[] Servers, PortableUdp Udp, PortableDns Dns, int ConnectTimeoutSeconds, int IdleTimeoutSeconds, PortableRuleV3[] Rules);
     private sealed record PortableServer(Guid Id, string Name, ProxyProtocol Protocol, string Host, int Port, bool AuthenticationEnabled, string Username, string Password, string Notes);
-    private sealed record PortableRuleV3(Guid Id, string Name, Guid ServerId, bool Enabled, bool ProxyChildProcesses, PortableMatcher[] Matchers);
-    private sealed record PortableMatcher(Guid Id, ApplicationMatcherType Type, string Value, bool Recursive);
+    private sealed record PortableRuleV3(Guid Id, string Name, Guid ServerId, bool Enabled, bool ProxyChildProcesses, PortableMatcher[] Matchers, bool AllowDirectFallback = false);
+    private sealed record PortableMatcher(Guid Id, ApplicationMatcherType Type, string Value, bool Recursive, bool Enabled = true);
     private sealed record PortableServerTest(string Host, int Port);
     private sealed record PortableTerminalProxy(bool Enabled, TerminalShellKind Shells, TerminalOpenMode OpenMode);
     private sealed record PortableTerminalProxyV7(bool Enabled, TerminalShellKind Shells);

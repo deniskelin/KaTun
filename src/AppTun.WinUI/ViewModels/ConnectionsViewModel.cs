@@ -76,6 +76,7 @@ internal sealed class ConnectionItem : ObservableObject
         ConnectionOutcome.Closed => Loc.GetString("ConnectionsVM_OutcomeClosed"),
         ConnectionOutcome.Failed => Loc.GetString("ConnectionsVM_OutcomeFailed"),
         ConnectionOutcome.Blocked => Loc.GetString("ConnectionsVM_OutcomeBlocked"),
+        ConnectionOutcome.DirectFallback => Loc.GetString("ConnectionsVM_OutcomeDirectFallback"),
         _ => outcome.ToString()
     };
 }
@@ -105,7 +106,8 @@ internal sealed class ConnectionsViewModel : ObservableObject, IDisposable
             new ConnectionOutcomeFilter(nameof(ConnectionOutcome.Active), ConnectionItem.OutcomeText(ConnectionOutcome.Active)),
             new ConnectionOutcomeFilter(nameof(ConnectionOutcome.Closed), ConnectionItem.OutcomeText(ConnectionOutcome.Closed)),
             new ConnectionOutcomeFilter(nameof(ConnectionOutcome.Failed), ConnectionItem.OutcomeText(ConnectionOutcome.Failed)),
-            new ConnectionOutcomeFilter(nameof(ConnectionOutcome.Blocked), ConnectionItem.OutcomeText(ConnectionOutcome.Blocked))
+            new ConnectionOutcomeFilter(nameof(ConnectionOutcome.Blocked), ConnectionItem.OutcomeText(ConnectionOutcome.Blocked)),
+            new ConnectionOutcomeFilter(nameof(ConnectionOutcome.DirectFallback), ConnectionItem.OutcomeText(ConnectionOutcome.DirectFallback))
         ];
         _selectedOutcome = OutcomeFilters[0];
         _clearCommand = new AsyncRelayCommand(ClearAsync, () => _all.Count > 0);

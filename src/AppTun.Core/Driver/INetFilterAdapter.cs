@@ -32,6 +32,7 @@ public interface INetFilterAdapter : IAsyncDisposable
     string DistributionDirectory { get; }
     IReadOnlyList<string> ValidateDistribution();
     Task StartAsync(IEnumerable<RuleDefinition> rules, bool filterUdp, INetFilterEvents events, CancellationToken cancellationToken);
+    Task UpdateRulesAsync(IEnumerable<RuleDefinition> rules, bool filterUdp, CancellationToken cancellationToken);
     Task<DriverDeactivationResult> DeactivateAsync(CancellationToken cancellationToken);
     Task<DriverRemovalResult> RemoveDriverAsync(CancellationToken cancellationToken);
     void PostUdpSend(ulong endpointId, IPEndPoint destination, ReadOnlySpan<byte> payload, ReadOnlySpan<byte> options = default);
@@ -44,6 +45,7 @@ public sealed class NullNetFilterAdapter(string distributionDirectory) : INetFil
     public string DistributionDirectory { get; } = distributionDirectory;
     public IReadOnlyList<string> ValidateDistribution() => ["NetFilter native adapter is disabled."];
     public Task StartAsync(IEnumerable<RuleDefinition> rules, bool filterUdp, INetFilterEvents events, CancellationToken cancellationToken) => throw new InvalidOperationException("NetFilter native adapter is disabled.");
+    public Task UpdateRulesAsync(IEnumerable<RuleDefinition> rules, bool filterUdp, CancellationToken cancellationToken) => throw new InvalidOperationException("NetFilter native adapter is disabled.");
     public Task<DriverDeactivationResult> DeactivateAsync(CancellationToken cancellationToken) => Task.FromResult(new DriverDeactivationResult(0, 0));
     public Task<DriverRemovalResult> RemoveDriverAsync(CancellationToken cancellationToken) => Task.FromResult(new DriverRemovalResult("None", 0, 0, 0));
     public void PostUdpSend(ulong endpointId, IPEndPoint destination, ReadOnlySpan<byte> payload, ReadOnlySpan<byte> options = default) { }

@@ -5,7 +5,7 @@ application.
 
 ## Shell
 
-- `NavigationView` is ordered as Overview, Server, Rules, Logs, and Settings.
+- `NavigationView` is ordered as Overview, Server, Rules, Connections, Logs, and Settings.
 - The window uses the native title bar, Mica where supported, and a solid themed
   fallback elsewhere. Native caption text and button colors follow the current
   Light/Dark/System theme without replacing the draggable system title bar.
@@ -152,6 +152,14 @@ system resources at runtime.
   timestamps retain date and seconds, message text uses remaining width, and new entries
   auto-scroll only while the user is already at the bottom. UI, startup, configuration,
   and runtime entries are also mirrored to the rotating `logs/app.log` file.
+- Connections presents structured per-process connection history with search and outcome
+  filters (active, closed, failed, blocked, direct fallback), traffic totals, duration,
+  rule/server columns, and a clear action. The same records are written asynchronously to
+  `logs/connections.jsonl`.
+- Rules can be edited, enabled, or disabled while filtering runs. The rule editor exposes
+  a per-matcher enabled checkbox and a **Direct fallback on proxy failure** toggle.
+- Settings exposes a **Use the TLS SNI host name when connecting through the proxy**
+  toggle under connection settings; it takes effect on the next Start.
 
 The process starts as the current user. Driver activation requests an on-demand elevated
 restart only when required. Dialogs use `ContentDialog` with the window `XamlRoot`, and

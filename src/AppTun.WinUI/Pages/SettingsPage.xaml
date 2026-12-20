@@ -212,6 +212,29 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="260" />
                         </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Uid="ResolveTlsServerName"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SecondaryTextStyle}"
+                            TextWrapping="Wrap" />
+                        <Grid Grid.Column="1" HorizontalAlignment="Stretch">
+                            <ToggleSwitch
+                                x:Uid="ResolveTlsServerNameSwitch"
+                                Width="40"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                IsEnabled="{Binding IsConfigurationEditable}"
+                                IsOn="{Binding ResolveTlsServerName, Mode=TwoWay}"
+                                MinWidth="0"
+                                OffContent="{x:Null}"
+                                OnContent="{x:Null}" />
+                        </Grid>
+                    </Grid>
+                    <Grid Style="{StaticResource SettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="ServerTestHost" />
                         </StackPanel>

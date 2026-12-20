@@ -11,7 +11,8 @@ public sealed record RuleMatch(
     Guid ServerId,
     IReadOnlyList<Guid> MatcherIds,
     IReadOnlyList<ApplicationMatcherType> MatcherTypes,
-    bool ProxyChildProcesses);
+    bool ProxyChildProcesses,
+    bool AllowDirectFallback = false);
 
 public sealed record RunningApplication(string Name, string Path);
 public sealed record RunningApplicationSnapshot(
@@ -69,7 +70,8 @@ public sealed class ApplicationMatcherService
                     rule.ServerId,
                     [matcher.Id],
                     [matcher.Type],
-                    rule.ProxyChildProcesses);
+                    rule.ProxyChildProcesses,
+                    rule.AllowDirectFallback);
             }
         }
         return null;
@@ -89,7 +91,8 @@ public sealed class ApplicationMatcherService
                 rule.ServerId,
                 hits.Select(hit => hit.Id).ToArray(),
                 hits.Select(hit => hit.Type).Distinct().ToArray(),
-                rule.ProxyChildProcesses));
+                rule.ProxyChildProcesses,
+                rule.AllowDirectFallback));
         }
         return results;
     }
@@ -168,6 +171,7 @@ public sealed class ApplicationMatcherService
         var matchers = new List<CompiledMatcher>();
         foreach (var matcher in EffectiveMatchers(rule))
         {
+            if (!matcher.Enabled) continue;
             try
             {
                 matchers.Add(matcher.Type switch
@@ -186,7 +190,7 @@ public sealed class ApplicationMatcherService
                 throw new InvalidDataException($"Rule '{rule.Name}' contains an invalid {matcher.Type} matcher.", ex);
             }
         }
-        return new(rule.Id, rule.Name, rule.ServerId, rule.ProxyChildProcesses, matchers.ToArray());
+        return new(rule.Id, rule.Name, rule.ServerId, rule.ProxyChildProcesses, rule.AllowDirectFallback, matchers.ToArray());
     }
 
     private static bool TryNormalize(string path, out string normalized)
@@ -206,6 +210,7 @@ public sealed class ApplicationMatcherService
         string Name,
         Guid ServerId,
         bool ProxyChildProcesses,
+        bool AllowDirectFallback,
         CompiledMatcher[] Matchers);
 
     private sealed record CompiledMatcher(

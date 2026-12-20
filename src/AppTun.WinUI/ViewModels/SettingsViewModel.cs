@@ -61,6 +61,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     private string _customDns = string.Empty;
     private double _connectTimeout = 10;
     private double _idleTimeout = 120;
+    private bool _resolveTlsServerName = true;
     private string _serverTestHost = "example.com";
     private double _serverTestPort = 443;
     private double _startupRetryCount = StartupRetryPolicy.DefaultRetryCount;
@@ -343,6 +344,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     public string CustomDns { get => _customDns; set => SetProperty(ref _customDns, value); }
     public double ConnectTimeout { get => _connectTimeout; set => SetProperty(ref _connectTimeout, value); }
     public double IdleTimeout { get => _idleTimeout; set => SetProperty(ref _idleTimeout, value); }
+    public bool ResolveTlsServerName { get => _resolveTlsServerName; set => SetProperty(ref _resolveTlsServerName, value); }
     public string ServerTestHost { get => _serverTestHost; set => SetProperty(ref _serverTestHost, value); }
     public double ServerTestPort { get => _serverTestPort; set => SetProperty(ref _serverTestPort, value); }
     public bool IsCustomDnsVisible =>
@@ -462,6 +464,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                     };
                     configuration.ConnectTimeoutSeconds = snapshot.ConnectTimeoutSeconds;
                     configuration.IdleTimeoutSeconds = snapshot.IdleTimeoutSeconds;
+                    configuration.ResolveTlsServerName = snapshot.ResolveTlsServerName;
                     configuration.ServerTest = new ServerTestSettings
                     {
                         Host = snapshot.ServerTest.Host,
@@ -648,6 +651,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             10,
             86_400,
             Loc.GetString("SettingsVM_IdleTimeout"));
+        snapshot.ResolveTlsServerName = ResolveTlsServerName;
         snapshot.ServerTest = new ServerTestSettings
         {
             Host = ServerTestHost.Trim(),
@@ -742,6 +746,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         CustomDns = string.Join(", ", _configuration.Dns.CustomServers);
         ConnectTimeout = _configuration.ConnectTimeoutSeconds;
         IdleTimeout = _configuration.IdleTimeoutSeconds;
+        ResolveTlsServerName = _configuration.ResolveTlsServerName;
         ServerTestHost = _configuration.ServerTest.Host;
         ServerTestPort = _configuration.ServerTest.Port;
     }

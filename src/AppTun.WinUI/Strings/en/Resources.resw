@@ -726,7 +726,7 @@
     <value>Rules higher in the list take priority.</value>
   </data>
   <data name="RulesVM_StopToEdit" xml:space="preserve">
-    <value>Stop AppTun before changing rules.</value>
+    <value>Wait for the current runtime transition to finish.</value>
   </data>
   <data name="RulesVM_SelectOneToEdit" xml:space="preserve">
     <value>Select exactly one rule to edit.</value>
@@ -1376,5 +1376,32 @@
   </data>
   <data name="ConnectionsVM_Summary" xml:space="preserve">
     <value>Showing {0} of {1} connections</value>
+  </data>
+  <data name="RuleEditor_NoEnabledMatcher" xml:space="preserve">
+    <value>Enable at least one matcher.</value>
+  </data>
+  <data name="MatcherEnabledCheckBox.Content" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.Header" xml:space="preserve">
+    <value>Direct fallback on proxy failure</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.OffContent" xml:space="preserve">
+    <value>Block matched traffic</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.OnContent" xml:space="preserve">
+    <value>Connect directly</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>Direct fallback on proxy failure</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeDirectFallback" xml:space="preserve">
+    <value>Direct fallback</value>
+  </data>
+  <data name="ResolveTlsServerName.Text" xml:space="preserve">
+    <value>Use the TLS SNI host name when connecting through the proxy. Disable to send the original destination IP instead.</value>
+  </data>
+  <data name="ResolveTlsServerNameSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>TLS SNI host name resolution</value>
   </data>
 </root>

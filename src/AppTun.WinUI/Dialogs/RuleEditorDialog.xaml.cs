@@ -19,6 +19,7 @@ internal sealed class MatcherDraft : ObservableObject
     private string _value;
     private string _status = "";
     private string _matchSummary = Loc.GetString("RuleEditor_NotRefreshed");
+    private bool _enabled;
 
     public MatcherDraft(ApplicationMatcher matcher)
     {
@@ -26,11 +27,13 @@ internal sealed class MatcherDraft : ObservableObject
         Type = matcher.Type;
         _value = matcher.Value ?? "";
         Recursive = matcher.Recursive;
+        _enabled = matcher.Enabled;
     }
 
     public Guid Id { get; }
     public ApplicationMatcherType Type { get; }
     public bool Recursive { get; }
+    public bool Enabled { get => _enabled; set => SetProperty(ref _enabled, value); }
     public bool IsRegex => Type == ApplicationMatcherType.Regex;
     public bool IsNotRegex => !IsRegex;
     public string TypeText => Type switch
@@ -64,7 +67,7 @@ internal sealed class MatcherDraft : ObservableObject
     public string Status { get => _status; set => SetProperty(ref _status, value); }
     public string MatchSummary { get => _matchSummary; set => SetProperty(ref _matchSummary, value); }
     public ObservableCollection<string> Matches { get; } = [];
-    public ApplicationMatcher ToMatcher() => new() { Id = Id, Type = Type, Value = Value, Recursive = Recursive };
+    public ApplicationMatcher ToMatcher() => new() { Id = Id, Type = Type, Value = Value, Recursive = Recursive, Enabled = Enabled };
 }
 
 internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INotifyPropertyChanged
@@ -111,6 +114,7 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
         NameBox.Text = _source.Name;
         EnabledSwitch.IsOn = _source.Enabled;
         ProxyChildProcessesSwitch.IsOn = _source.ProxyChildProcesses;
+        AllowDirectFallbackSwitch.IsOn = _source.AllowDirectFallback;
         var choices = servers.Select(server => new ServerChoice(
             server.Id,
             server.Name ?? "",
@@ -465,6 +469,8 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
         var matchers = AllDrafts().Select(draft => draft.ToMatcher()).ToList();
         if (matchers.Count == 0)
             throw new RuleEditorValidationException(Loc.GetString("RuleEditor_AddMatcher"));
+        if (matchers.All(matcher => !matcher.Enabled))
+            throw new RuleEditorValidationException(Loc.GetString("RuleEditor_NoEnabledMatcher"));
         if (validate)
         {
             foreach (var matcher in matchers) ConfigValidator.ValidateMatcher(matcher);
@@ -482,6 +488,7 @@ internal sealed partial class RuleEditorDialog : ContentDialog, IDisposable, INo
             ServerId = server.Id,
             Enabled = EnabledSwitch?.IsOn ?? _source.Enabled,
             ProxyChildProcesses = ProxyChildProcessesSwitch?.IsOn ?? _source.ProxyChildProcesses,
+            AllowDirectFallback = AllowDirectFallbackSwitch?.IsOn ?? _source.AllowDirectFallback,
             Matchers = matchers
         };
     }

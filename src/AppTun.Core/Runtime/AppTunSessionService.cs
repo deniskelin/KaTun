@@ -123,7 +123,27 @@ public sealed class AppTunSessionService(
         Volatile.Write(ref _activeRules, []);
         Volatile.Write(ref _activeTerminalProxy, new TerminalProxySettings());
         Volatile.Write(ref _activeTerminalServers, []);
+        runtime.ActiveConfigurationChanged -= OnActiveConfigurationChanged;
+        runtime.ActiveConfigurationChanged += OnActiveConfigurationChanged;
         await runtime.StartAsync(configuration, cancellationToken).ConfigureAwait(false);
+        Volatile.Write(
+            ref _activeRules,
+            configuration.Rules
+                .Where(rule => rule.Enabled)
+                .Select(rule => new ActiveRuleInfo(rule.Id, rule.Name))
+                .ToArray());
+        Volatile.Write(ref _activeTerminalProxy, configuration.TerminalProxy.DeepCopy());
+        Volatile.Write(
+            ref _activeTerminalServers,
+            configuration.TerminalProxy.Enabled
+                ? configuration.Servers.Select(server => server.DeepCopy()).ToArray()
+                : []);
+    }
+
+    private void OnActiveConfigurationChanged(object? sender, EventArgs e)
+    {
+        var configuration = runtime.GetActiveConfigurationSnapshot();
+        if (configuration is null) return;
         Volatile.Write(
             ref _activeRules,
             configuration.Rules

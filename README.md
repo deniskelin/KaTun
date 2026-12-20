@@ -64,14 +64,16 @@ implementation and configuration.
 - Evaluate rules in order; the first enabled matching rule wins.
 - Optionally enable the permanent **Proxy terminals** system rule to proxy
   only AppTun-launched CMD, Windows PowerShell, or PowerShell 7 and their descendants.
-- Apply server and rule edits after filtering is stopped and started again.
+- Apply rule changes immediately while filtering runs; server edits apply after the next stop and start.
+- Enable or disable individual matchers inside a rule, and optionally allow direct fallback per rule when the proxy fails.
 
 ### Network capabilities
 
 - Use SOCKS5 for TCP, supported UDP, and DNS traffic.
 - Use HTTP CONNECT for TCP.
 - Select a custom DNS server or a built-in public DNS provider.
-- Never silently route matched traffic directly after proxy or SOCKS5 UDP association failure.
+- Never silently route matched traffic directly after proxy or SOCKS5 UDP association failure unless a rule explicitly allows direct fallback.
+- Optionally resolve TLS SNI host names through the proxy; disable it to keep the original destination IP.
 - Keep AppTun itself, Loopback, LAN/private, link-local, and multicast traffic direct.
 
 ### Windows desktop experience
@@ -79,6 +81,7 @@ implementation and configuration.
 - Run from a portable ZIP with no installation step.
 - Keep AppTun in the system tray and optionally start filtering after Windows sign-in.
 - Use Simplified Chinese or English with light, dark, or system themes.
+- Browse structured per-process connection history on the Connections page; records are also written to `logs/connections.jsonl`.
 - Migrate, validate, and atomically save configuration while preserving the previous backup.
 
 ## Screenshots

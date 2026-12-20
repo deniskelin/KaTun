@@ -31,8 +31,34 @@ possibly polluted address.
 
 Each session resets lightweight diagnostic counters for blocked TCP connections, blocked
 UDP packets, matcher failures, and proxy failures. Logs remain rate-limited on packet
-paths and do not contain credentials or full matcher values; trace logs may include a
-recovered TLS SNI host name.
+paths and do not contain credentials or full matcher values.
+
+Alongside the flat runtime log, `ConnectionLogService` records structured per-connection
+lifecycle entries with process ID, process path, rule, server, target, host name, byte
+counters, duration, and outcome (`Active`, `Closed`, `Failed`, `Blocked`,
+`DirectFallback`). Records update in place in a bounded 2,000-entry in-memory ring for
+the **Connections** page and are mirrored asynchronously to rotating
+`logs/connections.jsonl` (10 MiB rotation to `connections.previous.jsonl`). Per-connection
+hot-path trace strings were removed from the driver callback, so connection diagnostics no
+longer format and scrub log text for every matched connection.
+
+Rule and matcher toggles and edits reload live while filtering runs. `RuleService`
+persists the new configuration, then `AppTunRuntime.ReloadAsync` validates it, builds a
+new immutable policy snapshot, updates coarse driver rules through
+`INetFilterAdapter.UpdateRulesAsync` only when the materialized rule set or UDP filter
+flag changed, and swaps the snapshot atomically. Active connections keep the policy they
+started with; session-level DNS, SNI, timeout, and server edits still apply on the next
+Start. If reload fails, `RuleService` restores the previous saved configuration and
+policy so a running session keeps serving its last valid rules.
+
+`ApplicationMatcher.Enabled` allows individual matchers inside a rule to be disabled
+without deleting them. Disabled matchers are skipped by matcher compilation, driver
+materialization, and runtime validation. `RuleDefinition.AllowDirectFallback` is disabled
+by default: when enabled for a rule and a matched TCP proxy connection fails, the runtime
+logs the failure and connects directly to the original destination instead of failing
+closed. `AppConfig.ResolveTlsServerName` (default enabled) controls whether TLS ports
+443/8443 peek the ClientHello and use SNI for the proxy destination; disabling it keeps the
+original destination IP.
 
 Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
 re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
