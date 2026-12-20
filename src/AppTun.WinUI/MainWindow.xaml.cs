@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private readonly ServersPage _serversPage;
     private readonly SettingsPage _settingsPage;
     private readonly RulesPage _rulesPage;
+    private readonly ConnectionsPage _connectionsPage;
     private readonly LogsPage _logsPage;
     private readonly WindowPlacementStore _windowPlacementStore;
     private readonly MainViewModel _mainViewModel;
@@ -93,12 +94,14 @@ public sealed partial class MainWindow : Window
             dispatcher,
             LogRuleEditorStage);
         var logsViewModel = new LogsViewModel(services.Logs, new ClipboardService(), dispatcher, pickers);
+        var connectionsViewModel = new ConnectionsViewModel(services.ConnectionLog, dispatcher);
         settingsViewModel.ThemeChanged += (_, mode) => ApplyTheme(mode);
 
         _mainPage = new MainPage(_mainViewModel);
         _serversPage = new ServersPage(serversViewModel);
         _settingsPage = new SettingsPage(settingsViewModel);
         _rulesPage = new RulesPage(rulesViewModel);
+        _connectionsPage = new ConnectionsPage(connectionsViewModel);
         _logsPage = new LogsPage(logsViewModel);
         _trayIcon = new TrayIconService(services.Paths.InstallationDirectory, () =>
             _mainViewModel.RuntimeState is not RuntimeState.Stopped and not RuntimeState.Faulted);
@@ -387,6 +390,7 @@ public sealed partial class MainWindow : Window
             "Servers" => _serversPage,
             "Settings" => _settingsPage,
             "Rules" => _rulesPage,
+            "Connections" => _connectionsPage,
             "Logs" => _logsPage,
             _ => _mainPage
         });
@@ -437,6 +441,7 @@ public sealed partial class MainWindow : Window
             _serversPage.Dispose();
             _settingsPage.Dispose();
             _rulesPage.Dispose();
+            _connectionsPage.Dispose();
             _logsPage.Dispose();
             _trayIcon.OpenRequested -= ShowFromTray;
             _trayIcon.ToggleRequested -= OnTrayToggleRequested;

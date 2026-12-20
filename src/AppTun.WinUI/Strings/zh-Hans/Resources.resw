@@ -1320,4 +1320,46 @@
   <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
     <value>仅从概览页打开的终端及其子进程使用代理。</value>
   </data>
+  <data name="Nav_Connections.Content" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Nav_Connections.AutomationProperties.Name" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Nav_Connections.ToolTipService.ToolTip" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectionsPage_Title.Text" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectionsPage_Empty.Text" xml:space="preserve">
+    <value>暂无连接记录</value>
+  </data>
+  <data name="ConnectionsSearchBox.PlaceholderText" xml:space="preserve">
+    <value>按进程、目标、规则或服务器筛选</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeAll" xml:space="preserve">
+    <value>全部结果</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeActive" xml:space="preserve">
+    <value>活动中</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeClosed" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeFailed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeBlocked" xml:space="preserve">
+    <value>已阻止</value>
+  </data>
+  <data name="ConnectionsVM_NoRule" xml:space="preserve">
+    <value>无匹配规则</value>
+  </data>
+  <data name="ConnectionsVM_Traffic" xml:space="preserve">
+    <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="ConnectionsVM_Summary" xml:space="preserve">
+    <value>显示 {0} / {1} 个连接</value>
+  </data>
 </root>

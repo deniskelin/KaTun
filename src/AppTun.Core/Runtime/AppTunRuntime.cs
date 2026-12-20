@@ -23,7 +23,11 @@ public sealed record ActiveConnectionInfo(
     string RuleName,
     bool IsTerminalRule,
     DateTimeOffset StartedAt,
-    string? HostName = null);
+    string? HostName = null,
+    uint ProcessId = 0,
+    Guid? RuleId = null,
+    Guid? ServerId = null,
+    string ServerName = "");
 public sealed record TrafficSnapshot(long SessionId, long UploadedBytes, long DownloadedBytes, int TcpConnections, int UdpSessions);
 public sealed record RuntimeDiagnosticsSnapshot(
     long BlockedTcpConnections,
@@ -34,12 +38,14 @@ public sealed record RuntimeLogMessage(string Text, AppLogLevel Level = AppLogLe
 
 public sealed class AppTunRuntime(
     INetFilterAdapter adapter,
-    ITerminalProcessTreeService? terminalProcesses = null) : INetFilterEvents, IAsyncDisposable
+    ITerminalProcessTreeService? terminalProcesses = null,
+    ConnectionLogService? connections = null) : INetFilterEvents, IAsyncDisposable
 {
     private const int MaximumPendingTcpConnections = 1_024;
     private INetFilterAdapter Adapter => adapter;
     private ITerminalProcessTreeService TerminalProcesses =>
         terminalProcesses ?? NullTerminalProcessTreeService.Instance;
+    private readonly ConnectionLogService? _connections = connections;
     private readonly ConcurrentDictionary<ulong, UdpContext> _udp = new();
     private readonly ConcurrentDictionary<int, Task> _tcpTasks = new();
     private readonly ConcurrentDictionary<long, TcpConnectionEntry> _activeTcpConnections = new();
@@ -261,12 +267,14 @@ public sealed class AppTunRuntime(
         Guid serverId;
         string ruleName;
         bool isTerminalRule;
+        Guid? ruleId;
         if (_config?.TerminalProxy.Enabled == true &&
             TerminalProcesses.TryGetServerId(request.ProcessId, out var terminalServerId))
         {
             serverId = terminalServerId;
             ruleName = string.Empty;
             isTerminalRule = true;
+            ruleId = TerminalProxySettings.SystemRuleId;
         }
         else
         {
@@ -281,12 +289,14 @@ public sealed class AppTunRuntime(
             {
                 Interlocked.Increment(ref _matcherFailures);
                 Interlocked.Increment(ref _blockedTcpConnections);
+                RecordBlockedTcp(request, null, string.Empty, false, null, "Matcher timed out");
                 WriteLog($"TCP matcher timed out; connection blocked: {ex.Message}", AppLogLevel.Warning);
                 return TcpConnectDecision.Block;
             }
             serverId = match.ServerId;
             ruleName = match.RuleName;
             isTerminalRule = false;
+            ruleId = match.RuleId;
         }
         var isLocalProxyIngress = _localProxyEndpoints.Contains(request.Remote);
         if (NetworkUtilities.IsLoopbackOrLan(request.Remote.Address) && !isLocalProxyIngress)
@@ -294,6 +304,7 @@ public sealed class AppTunRuntime(
         if (!_servers.ContainsKey(serverId))
         {
             Interlocked.Increment(ref _blockedTcpConnections);
+            RecordBlockedTcp(request, ruleId, ruleName, isTerminalRule, serverId, "Selected server is unavailable");
             return TcpConnectDecision.Block;
         }
         if (isLocalProxyIngress && LocalProxyEndpointCatalog.IsServerEndpoint(_servers[serverId].Profile, request.Remote))
@@ -305,6 +316,7 @@ public sealed class AppTunRuntime(
         {
             Interlocked.Decrement(ref _pendingTcpCount);
             Interlocked.Increment(ref _blockedTcpConnections);
+            RecordBlockedTcp(request, ruleId, ruleName, isTerminalRule, serverId, "TCP redirect capacity is exhausted");
             WriteLog("TCP redirect capacity is exhausted; matched connection blocked.", AppLogLevel.Warning);
             return TcpConnectDecision.Block;
         }
@@ -326,7 +338,9 @@ public sealed class AppTunRuntime(
             var processName = GetProcessDisplayName(processPath, request.ProcessId);
             var pending = new PendingDestination(
                 request.Remote,
+                request.ProcessId,
                 serverId,
+                ruleId,
                 isLocalProxyIngress,
                 processName,
                 processPath,
@@ -349,14 +363,51 @@ public sealed class AppTunRuntime(
             try { listener?.Stop(); } catch { }
             Interlocked.Decrement(ref _pendingTcpCount);
             Interlocked.Increment(ref _blockedTcpConnections);
+            RecordBlockedTcp(request, ruleId, ruleName, isTerminalRule, serverId, ex.Message);
             WriteLog($"TCP redirect preparation failed; matched connection blocked: {ex.Message}", AppLogLevel.Warning);
             return TcpConnectDecision.Block;
         }
     }
 
+    private void RecordBlockedTcp(
+        TcpConnectRequest request,
+        Guid? ruleId,
+        string ruleName,
+        bool isTerminalRule,
+        Guid? serverId,
+        string reason)
+    {
+        if (_connections is null) return;
+        var processPath = request.ProcessPath ?? string.Empty;
+        var now = DateTimeOffset.UtcNow;
+        _connections.Upsert(new ConnectionRecord(
+            Interlocked.Increment(ref _connectionId),
+            now,
+            now,
+            ConnectionProtocol.Tcp,
+            request.ProcessId,
+            GetProcessDisplayName(processPath, request.ProcessId),
+            processPath,
+            isTerminalRule,
+            ruleId,
+            ruleName,
+            serverId,
+            ResolveServerName(serverId),
+            FormatEndpoint(request.Remote),
+            null,
+            0,
+            0,
+            ConnectionOutcome.Blocked,
+            reason));
+    }
+
+    private string ResolveServerName(Guid? serverId) =>
+        serverId is { } id && _servers.TryGetValue(id, out var server) ? server.Profile.Name : "";
+
     public void OnUdpCreated(UdpSocketInfo socket)
     {
         Guid? serverId = null;
+        Guid? ruleId = null;
         var failClosed = false;
         var ruleName = string.Empty;
         var isTerminalRule = false;
@@ -365,6 +416,7 @@ public sealed class AppTunRuntime(
             if (_config?.TerminalProxy.Enabled == true &&
                 TerminalProcesses.TryGetServerId(socket.ProcessId, out var terminalServerId))
             {
+                ruleId = TerminalProxySettings.SystemRuleId;
                 if (_servers.ContainsKey(terminalServerId))
                 {
                     serverId = terminalServerId;
@@ -383,6 +435,7 @@ public sealed class AppTunRuntime(
                         {
                             serverId = match.ServerId;
                             ruleName = match.RuleName;
+                            ruleId = match.RuleId;
                         }
                         else failClosed = true;
                     }
@@ -402,12 +455,16 @@ public sealed class AppTunRuntime(
             socket,
             this,
             serverId,
+            ruleId,
             failClosed,
             connectionId,
+            socket.ProcessId,
             processName,
             processPath,
             ruleName,
-            isTerminalRule);
+            isTerminalRule,
+            ResolveServerName(serverId),
+            _connections);
         if (_udp.TryGetValue(socket.EndpointId, out var previous)) _ = previous.DisposeAsync();
         _udp[socket.EndpointId] = replacement;
         WriteLog($"UDP session created: endpoint={socket.EndpointId}, process={Path.GetFileName(socket.ProcessPath)}, server={serverId}", AppLogLevel.Trace);
@@ -581,17 +638,44 @@ public sealed class AppTunRuntime(
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (OperationCanceledException)
         {
+            RecordBlockedPending(pending, "Redirected connection did not arrive before the timeout");
             WriteLog($"TCP redirected connection to {pending.Destination} did not arrive before the timeout.", AppLogLevel.Warning);
         }
         catch (Exception ex) when (ex is ObjectDisposedException or SocketException && cancellationToken.IsCancellationRequested) { }
         catch (Exception ex)
         {
+            RecordBlockedPending(pending, ex.Message);
             WriteLog($"TCP isolated listener failed; matched connection remained blocked: {ex.Message}", AppLogLevel.Warning);
         }
         finally
         {
             try { listener.Stop(); } catch { }
         }
+    }
+
+    private void RecordBlockedPending(PendingDestination pending, string reason)
+    {
+        if (_connections is null) return;
+        var now = DateTimeOffset.UtcNow;
+        _connections.Upsert(new ConnectionRecord(
+            Interlocked.Increment(ref _connectionId),
+            now,
+            now,
+            ConnectionProtocol.Tcp,
+            pending.ProcessId,
+            pending.ProcessName,
+            pending.ProcessPath,
+            pending.IsTerminalRule,
+            pending.RuleId,
+            pending.RuleName,
+            pending.ServerId,
+            ResolveServerName(pending.ServerId),
+            FormatEndpoint(pending.Destination),
+            null,
+            0,
+            0,
+            ConnectionOutcome.Blocked,
+            reason));
     }
 
     private async Task HandleTcpAsync(
@@ -609,6 +693,10 @@ public sealed class AppTunRuntime(
         var destinationAddress = destination.Address.ToString();
         var upstreamHost = destinationAddress;
         byte[] clientPrefix = [];
+        ActiveConnectionInfo? info = null;
+        long uploaded = 0, downloaded = 0;
+        var outcome = ConnectionOutcome.Closed;
+        string? error = null;
         try
         {
             if (IsTlsPort(destination.Port))
@@ -632,11 +720,12 @@ public sealed class AppTunRuntime(
             }
 
             var target = upstreamHost == destinationAddress ? FormatEndpoint(destination) : $"{upstreamHost}:{destination.Port}";
-            var connectionId = RegisterTcpConnection(
+            (var connectionId, info) = RegisterTcpConnection(
                 pending,
                 target,
                 destination.Address,
                 upstreamHost == destinationAddress ? null : upstreamHost);
+            RecordConnection(info, ConnectionOutcome.Active);
             try
             {
                 var server = GetServer(pending.ServerId);
@@ -649,11 +738,20 @@ public sealed class AppTunRuntime(
                 {
                     await upstream.GetStream().WriteAsync(clientPrefix, cancellationToken);
                     Interlocked.Add(ref _uploaded, clientPrefix.Length);
+                    Interlocked.Add(ref uploaded, clientPrefix.Length);
                 }
-                WriteLog(
-                    $"TCP proxy established: {upstreamHost}:{destination.Port} (remote {destination.Address}, server={pending.ServerId})",
-                    AppLogLevel.Trace);
-                await DuplexPump.RunAsync(client, upstream, (up, down) => { Interlocked.Add(ref _uploaded, up); Interlocked.Add(ref _downloaded, down); }, TimeSpan.FromSeconds(_config.IdleTimeoutSeconds), cancellationToken);
+                await DuplexPump.RunAsync(
+                    client,
+                    upstream,
+                    (up, down) =>
+                    {
+                        Interlocked.Add(ref _uploaded, up);
+                        Interlocked.Add(ref _downloaded, down);
+                        Interlocked.Add(ref uploaded, up);
+                        Interlocked.Add(ref downloaded, down);
+                    },
+                    TimeSpan.FromSeconds(_config.IdleTimeoutSeconds),
+                    cancellationToken);
             }
             finally
             {
@@ -664,7 +762,19 @@ public sealed class AppTunRuntime(
         catch (Exception ex) when (ex is IOException or SocketException or HttpRequestException or UnauthorizedAccessException or NotSupportedException or OperationCanceledException)
         {
             Interlocked.Increment(ref _proxyFailures);
+            outcome = ConnectionOutcome.Failed;
+            error = ex.Message;
             WriteLog($"TCP proxy connection to {destination} closed: {ex.Message}");
+        }
+        finally
+        {
+            if (info is not null)
+                RecordConnection(
+                    info,
+                    outcome,
+                    uploaded: Interlocked.Read(ref uploaded),
+                    downloaded: Interlocked.Read(ref downloaded),
+                    error: error);
         }
     }
 
@@ -675,7 +785,10 @@ public sealed class AppTunRuntime(
         PendingDestination pending,
         CancellationToken cancellationToken)
     {
-        var connectionId = RegisterTcpConnection(pending, FormatEndpoint(pending.Destination), remoteAddress: null);
+        (var connectionId, var info) = RegisterTcpConnection(pending, FormatEndpoint(pending.Destination), remoteAddress: null);
+        long uploaded = 0, downloaded = 0;
+        var outcome = ConnectionOutcome.Closed;
+        string? error = null;
         try
         {
             var server = GetServer(pending.ServerId);
@@ -684,31 +797,52 @@ public sealed class AppTunRuntime(
                 server.Password,
                 TimeSpan.FromSeconds(_config!.ConnectTimeoutSeconds));
             var relay = await LocalProxyRelay.EstablishAsync(client, connector, cancellationToken);
+            var relayAddress = IPAddress.TryParse(relay.Host, out var parsedIp) ? parsedIp : null;
+            var hostName = relayAddress is not null ? _hostnameCache.ResolveCachedOrQueue(relayAddress) : null;
+            info = info with { Target = $"{relay.Host}:{relay.Port}", HostName = hostName };
             if (_activeTcpConnections.TryGetValue(connectionId, out var current))
-            {
-                var relayAddress = IPAddress.TryParse(relay.Host, out var parsedIp) ? parsedIp : null;
-                var hostName = relayAddress is not null ? _hostnameCache.ResolveCachedOrQueue(relayAddress) : null;
-                _activeTcpConnections[connectionId] = new TcpConnectionEntry(
-                    current.Info with { Target = $"{relay.Host}:{relay.Port}", HostName = hostName },
-                    relayAddress);
-            }
+                _activeTcpConnections[connectionId] = new TcpConnectionEntry(info, relayAddress);
+            RecordConnection(info, ConnectionOutcome.Active);
             using var upstream = relay.Upstream;
             WriteLog($"Local proxy {relay.Protocol} request to {relay.Host}:{relay.Port} from {pending.Destination.Address}:{pending.Destination.Port} established through selected server {pending.ServerId}", AppLogLevel.Trace);
-            await DuplexPump.RunAsync(client, upstream, (up, down) => { Interlocked.Add(ref _uploaded, up); Interlocked.Add(ref _downloaded, down); }, TimeSpan.FromSeconds(_config.IdleTimeoutSeconds), cancellationToken);
+            await DuplexPump.RunAsync(
+                client,
+                upstream,
+                (up, down) =>
+                {
+                    Interlocked.Add(ref _uploaded, up);
+                    Interlocked.Add(ref _downloaded, down);
+                    Interlocked.Add(ref uploaded, up);
+                    Interlocked.Add(ref downloaded, down);
+                },
+                TimeSpan.FromSeconds(_config.IdleTimeoutSeconds),
+                cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         catch (Exception ex) when (ex is IOException or SocketException or HttpRequestException or UnauthorizedAccessException or NotSupportedException or OperationCanceledException)
         {
             Interlocked.Increment(ref _proxyFailures);
+            outcome = ConnectionOutcome.Failed;
+            error = ex.Message;
             WriteLog($"Local proxy request on {pending.Destination} closed: {ex.Message}");
         }
         finally
         {
             _activeTcpConnections.TryRemove(connectionId, out _);
+            RecordConnection(
+                info,
+                outcome,
+                uploaded: Interlocked.Read(ref uploaded),
+                downloaded: Interlocked.Read(ref downloaded),
+                error: error);
         }
     }
 
-    private long RegisterTcpConnection(PendingDestination pending, string target, IPAddress? remoteAddress, string? hostName = null)
+    private (long ConnectionId, ActiveConnectionInfo Info) RegisterTcpConnection(
+        PendingDestination pending,
+        string target,
+        IPAddress? remoteAddress,
+        string? hostName = null)
     {
         var connectionId = Interlocked.Increment(ref _connectionId);
         hostName ??= remoteAddress is not null ? _hostnameCache.ResolveCachedOrQueue(remoteAddress) : null;
@@ -721,9 +855,41 @@ public sealed class AppTunRuntime(
             pending.RuleName,
             pending.IsTerminalRule,
             DateTimeOffset.UtcNow,
-            hostName);
+            hostName,
+            pending.ProcessId,
+            pending.RuleId,
+            pending.ServerId,
+            ResolveServerName(pending.ServerId));
         _activeTcpConnections[connectionId] = new TcpConnectionEntry(info, remoteAddress);
-        return connectionId;
+        return (connectionId, info);
+    }
+
+    private void RecordConnection(
+        ActiveConnectionInfo info,
+        ConnectionOutcome outcome,
+        long uploaded = 0,
+        long downloaded = 0,
+        string? error = null)
+    {
+        _connections?.Upsert(new ConnectionRecord(
+            info.Id,
+            info.StartedAt,
+            outcome == ConnectionOutcome.Active ? null : DateTimeOffset.UtcNow,
+            info.Protocol,
+            info.ProcessId,
+            info.ProcessName,
+            info.ProcessPath,
+            info.IsTerminalRule,
+            info.RuleId,
+            info.RuleName,
+            info.ServerId,
+            info.ServerName,
+            info.Target,
+            info.HostName,
+            uploaded,
+            downloaded,
+            outcome,
+            error));
     }
 
     private static string GetProcessDisplayName(string processPath, uint processId)
@@ -796,7 +962,9 @@ public sealed class AppTunRuntime(
     private sealed record TcpConnectionEntry(ActiveConnectionInfo Info, IPAddress? RemoteAddress);
     private sealed record PendingDestination(
         IPEndPoint Destination,
+        uint ProcessId,
         Guid ServerId,
+        Guid? RuleId,
         bool IsLocalProxyIngress,
         string ProcessName,
         string ProcessPath,
@@ -808,13 +976,20 @@ public sealed class AppTunRuntime(
         private readonly AppTunRuntime _owner;
         private readonly object _gate = new();
         private readonly long _connectionId;
+        private readonly uint _processId;
         private readonly string _processName;
         private readonly string _processPath;
         private readonly string _ruleName;
+        private readonly Guid? _ruleId;
+        private readonly string _serverName;
         private readonly bool _isTerminalRule;
+        private readonly ConnectionLogService? _connections;
         private readonly DateTimeOffset _startedAt;
         private string? _lastTarget;
         private IPAddress? _lastRemoteAddress;
+        private ConnectionOutcome _terminalOutcome = ConnectionOutcome.Active;
+        private string? _terminalError;
+        private long _uploaded, _downloaded;
         private Channel<UdpPacket>? _queue;
         private CancellationTokenSource? _cts;
         private ConcurrentDictionary<IPEndPoint, byte[]>? _replyOptions;
@@ -831,29 +1006,69 @@ public sealed class AppTunRuntime(
             UdpSocketInfo socket,
             AppTunRuntime owner,
             Guid? serverId,
+            Guid? ruleId,
             bool failClosed,
             long connectionId,
+            uint processId,
             string processName,
             string processPath,
             string ruleName,
-            bool isTerminalRule)
+            bool isTerminalRule,
+            string serverName,
+            ConnectionLogService? connections)
         {
             Socket = socket;
             _owner = owner;
             ServerId = serverId;
+            _ruleId = ruleId;
             FailClosed = failClosed;
             _connectionId = connectionId;
+            _processId = processId;
             _processName = processName;
             _processPath = processPath;
             _ruleName = ruleName;
             _isTerminalRule = isTerminalRule;
+            _serverName = serverName;
+            _connections = connections;
             _startedAt = DateTimeOffset.UtcNow;
         }
 
         public void UpdateTarget(IPEndPoint remote)
         {
+            var target = FormatEndpoint(remote);
+            var previous = Interlocked.Exchange(ref _lastTarget, target);
             Volatile.Write(ref _lastRemoteAddress, remote.Address);
-            Volatile.Write(ref _lastTarget, FormatEndpoint(remote));
+            if (!string.Equals(previous, target, StringComparison.Ordinal))
+                RecordConnection(ConnectionOutcome.Active);
+        }
+
+        private void RecordConnection(ConnectionOutcome outcome, string? error = null)
+        {
+            if (_connections is null || _connectionId == 0 || FailClosed) return;
+            var target = Volatile.Read(ref _lastTarget) ?? string.Empty;
+            var remoteAddress = Volatile.Read(ref _lastRemoteAddress);
+            var hostName = remoteAddress is null
+                ? null
+                : _owner._hostnameCache.ResolveCachedOrQueue(remoteAddress);
+            _connections.Upsert(new ConnectionRecord(
+                _connectionId,
+                _startedAt,
+                outcome == ConnectionOutcome.Active ? null : DateTimeOffset.UtcNow,
+                ConnectionProtocol.Udp,
+                _processId,
+                _processName,
+                _processPath,
+                _isTerminalRule,
+                _ruleId,
+                _ruleName,
+                ServerId,
+                _serverName,
+                target,
+                hostName,
+                Interlocked.Read(ref _uploaded),
+                Interlocked.Read(ref _downloaded),
+                outcome,
+                error));
         }
 
         public bool TryCreateActiveInfo(HostnameResolverCache hostnameCache, out ActiveConnectionInfo info)
@@ -932,8 +1147,11 @@ public sealed class AppTunRuntime(
                 lock (_gate)
                 {
                     _failed = true;
+                    _terminalOutcome = ConnectionOutcome.Failed;
+                    _terminalError = ex.Message;
                     _queue!.Writer.TryComplete(ex);
                 }
+                RecordConnection(ConnectionOutcome.Failed, ex.Message);
                 var dropped = 0;
                 while (_queue.Reader.TryRead(out _)) dropped++;
                 if (dropped > 0) Interlocked.Add(ref _owner._blockedUdpPackets, dropped);
@@ -948,6 +1166,7 @@ public sealed class AppTunRuntime(
                 RememberReplyOptions(packet.Remote, packet.Options ?? []);
                 await _association!.SendAsync(packet.Remote, packet.Payload, cancellationToken);
                 Interlocked.Add(ref _owner._uploaded, packet.Payload.Length);
+                Interlocked.Add(ref _uploaded, packet.Payload.Length);
             }
         }
         private void RememberReplyOptions(IPEndPoint remote, byte[] options)
@@ -974,6 +1193,7 @@ public sealed class AppTunRuntime(
                     _owner._hostnameCache.RecordDnsResponse(datagram.Payload);
                 }
                 _owner.Adapter.PostUdpReceive(Socket.EndpointId, source, datagram.Payload, options ?? []); Interlocked.Add(ref _owner._downloaded, datagram.Payload.Length);
+                Interlocked.Add(ref _downloaded, datagram.Payload.Length);
             }
         }
         public async ValueTask DisposeAsync()
@@ -992,6 +1212,10 @@ public sealed class AppTunRuntime(
             if (worker is not null) try { await worker; } catch (OperationCanceledException) { }
             if (_association is not null) await _association.DisposeAsync();
             cts?.Dispose();
+            var outcome = _terminalOutcome == ConnectionOutcome.Active
+                ? ConnectionOutcome.Closed
+                : _terminalOutcome;
+            RecordConnection(outcome, _terminalError);
         }
     }
 }

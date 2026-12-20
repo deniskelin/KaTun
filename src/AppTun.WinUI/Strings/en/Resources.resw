@@ -1335,4 +1335,46 @@
   <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
     <value>Only terminals opened from Overview and their child processes use the proxy.</value>
   </data>
+  <data name="Nav_Connections.Content" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Nav_Connections.AutomationProperties.Name" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Nav_Connections.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ConnectionsPage_Title.Text" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="ConnectionsPage_Empty.Text" xml:space="preserve">
+    <value>No connection records</value>
+  </data>
+  <data name="ConnectionsSearchBox.PlaceholderText" xml:space="preserve">
+    <value>Filter by process, target, rule, or server</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeAll" xml:space="preserve">
+    <value>All outcomes</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="ConnectionsVM_NoRule" xml:space="preserve">
+    <value>No matching rule</value>
+  </data>
+  <data name="ConnectionsVM_Traffic" xml:space="preserve">
+    <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="ConnectionsVM_Summary" xml:space="preserve">
+    <value>Showing {0} of {1} connections</value>
+  </data>
 </root>

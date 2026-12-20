@@ -28,6 +28,7 @@ internal sealed class AppServices : IAsyncDisposable
     public IRuleService Rules { get; }
     public RuntimeLogService Logs { get; }
     public FileLogService FileLog { get; }
+    public ConnectionLogService ConnectionLog { get; }
     public StartupPreferencesStore StartupPreferences { get; }
     public WindowsStartupTaskService StartupTasks { get; }
 
@@ -46,12 +47,13 @@ internal sealed class AppServices : IAsyncDisposable
         var nativePath = Environment.GetEnvironmentVariable("APPTUN_NETFILTER_DIR")
             ?? Paths.NetFilterDirectory;
         TerminalProcesses = new WindowsTerminalProcessTreeService();
-        Runtime = new AppTunRuntime(new NetFilterSdkAdapter(nativePath), TerminalProcesses);
+        FileLog = new FileLogService(Paths.LogPath);
+        ConnectionLog = new ConnectionLogService(Path.Combine(Paths.LogsDirectory, "connections.jsonl"));
+        Runtime = new AppTunRuntime(new NetFilterSdkAdapter(nativePath), TerminalProcesses, ConnectionLog);
         NetworkMonitor = new RuntimeNetworkMonitorService(Runtime);
         Session = new AppTunSessionService(Runtime, Settings, TerminalProcesses);
         Servers = new ServerService(Settings, Runtime);
         Rules = new RuleService(Settings, Runtime);
-        FileLog = new FileLogService(Paths.LogPath);
         Logs = new RuntimeLogService(Runtime, FileLog);
         StartupPreferences = new StartupPreferencesStore(
             Path.Combine(Paths.DataDirectory, "startup.json"));
@@ -99,6 +101,7 @@ internal sealed class AppServices : IAsyncDisposable
             Logs.Write(AppLogLevel.Information, "Lifecycle", "AppTun exited normally.");
             Logs.Dispose();
             FileLog.Dispose();
+            ConnectionLog.Dispose();
             _disposed = true;
         }
         finally

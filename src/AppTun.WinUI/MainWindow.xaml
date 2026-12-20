@@ -29,6 +29,11 @@
                         <SymbolIcon Symbol="List" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem x:Uid="Nav_Connections" Tag="Connections">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Switch" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Uid="Nav_Logs" Tag="Logs">
                     <NavigationViewItem.Icon>
                         <SymbolIcon Symbol="Document" />
