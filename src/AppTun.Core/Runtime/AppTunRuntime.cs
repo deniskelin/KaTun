@@ -59,6 +59,7 @@ public sealed class AppTunRuntime(
     private readonly object _stopGate = new();
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private Task? _activeStop;
+    private Task? _proxyRefreshTask;
     public RuntimeState State => (RuntimeState)Volatile.Read(ref _state);
     public event EventHandler<RuntimeState>? StateChanged;
     public event EventHandler? ActiveConfigurationChanged;
@@ -133,6 +134,7 @@ public sealed class AppTunRuntime(
                 _runCts = new CancellationTokenSource();
                 Volatile.Write(ref _policy, policy);
                 await adapter.StartAsync(policy.DriverRules, policy.FilterUdp, this, cancellationToken);
+                _proxyRefreshTask = RefreshLocalProxyEndpointsLoopAsync(_runCts.Token);
                 SetState(RuntimeState.Running); WriteLog("Filtering started. Non-target, Loopback, and LAN traffic remain direct.");
                 WriteLog($"Filtering session started. Session={_sessionId}, MatcherCount={policy.Matcher.Count}, ServerCount={policy.Servers.Count}", AppLogLevel.Trace);
                 WriteLog(
@@ -232,19 +234,20 @@ public sealed class AppTunRuntime(
             .Where(password => !string.IsNullOrEmpty(password))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
-        return new RuntimePolicy
+        var policy = new RuntimePolicy
         {
             Config = runConfig,
             Matcher = matcher,
             ProcessFamilyMatcher = processFamilyMatcher,
             Servers = servers,
-            LocalProxyEndpoints = LocalProxyEndpointCatalog.Discover(runConfig.Servers),
             DnsV4 = dnsV4,
             DnsV6 = dnsV6,
             DriverRules = driverRules,
             FilterUdp = filterUdp,
             Secrets = secrets
         };
+        policy.UpdateLocalProxyEndpoints(LocalProxyEndpointCatalog.Discover(runConfig.Servers));
+        return policy;
     }
 
     public Task StopAsync(CancellationToken cancellationToken = default)
@@ -257,6 +260,27 @@ public sealed class AppTunRuntime(
             _ = operation.ContinueWith(_ => { lock (_stopGate) if (ReferenceEquals(_activeStop, operation)) _activeStop = null; }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             return operation;
         }
+    }
+
+    private async Task RefreshLocalProxyEndpointsLoopAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var policy = Volatile.Read(ref _policy);
+                if (policy is null) continue;
+                IReadOnlySet<IPEndPoint> discovered;
+                try { discovered = LocalProxyEndpointCatalog.Discover(policy.Config.Servers); }
+                catch { continue; }
+                var current = policy.LocalProxyEndpoints;
+                if (current.Count == discovered.Count && current.SetEquals(discovered)) continue;
+                policy.UpdateLocalProxyEndpoints(discovered);
+                WriteLog("Local proxy endpoint catalog refreshed.", AppLogLevel.Trace);
+            }
+        }
+        catch (OperationCanceledException) { }
     }
 
     private async Task StopOperationAsync(CancellationToken cancellationToken)
@@ -289,6 +313,14 @@ public sealed class AppTunRuntime(
         stopwatch.Restart();
         try { _runCts?.Cancel(); }
         catch (Exception ex) { cleanupConfirmed = false; WriteLog("Session cancellation error: " + ex.Message); }
+        var proxyRefreshTask = _proxyRefreshTask;
+        _proxyRefreshTask = null;
+        if (proxyRefreshTask is not null)
+        {
+            try { await proxyRefreshTask.WaitAsync(TimeSpan.FromSeconds(2), CancellationToken.None); }
+            catch (TimeoutException) { }
+            catch (OperationCanceledException) { }
+        }
         var udpContexts = _udp.Values.ToArray();
         _udp.Clear();
         WriteLog($"Session teardown completed. TCP tasks={_tcpTasks.Count}, UDP contexts={udpContexts.Length}", AppLogLevel.Trace);
@@ -479,6 +511,7 @@ public sealed class AppTunRuntime(
         Guid? serverId = null;
         Guid? ruleId = null;
         var failClosed = false;
+        var allowDirectFallback = false;
         var ruleName = string.Empty;
         var isTerminalRule = false;
         var policy = Volatile.Read(ref _policy);
@@ -507,6 +540,7 @@ public sealed class AppTunRuntime(
                             serverId = match.ServerId;
                             ruleName = match.RuleName;
                             ruleId = match.RuleId;
+                            allowDirectFallback = match.AllowDirectFallback;
                         }
                         else failClosed = true;
                     }
@@ -534,6 +568,7 @@ public sealed class AppTunRuntime(
             processPath,
             ruleName,
             isTerminalRule,
+            allowDirectFallback,
             policy is null ? "" : ResolveServerName(policy, serverId),
             _connections);
         if (_udp.TryGetValue(socket.EndpointId, out var previous)) _ = previous.DisposeAsync();
@@ -573,7 +608,8 @@ public sealed class AppTunRuntime(
         var udpPolicy = EffectiveUdpPolicy(server.Profile, policy.Config);
         if (!packet.Outbound)
         {
-            if (udpPolicy == UdpPolicy.Direct) PostDirect(packet);
+            if (udpPolicy == UdpPolicy.Direct || (context.ProxyFailed && context.AllowDirectFallback))
+                PostDirect(packet);
             else
             {
                 Interlocked.Increment(ref _blockedUdpPackets);
@@ -587,6 +623,12 @@ public sealed class AppTunRuntime(
             context.UpdateTarget(packet.Remote);
             if (!context.TryQueue(packet))
             {
+                if (context.ProxyFailed && context.AllowDirectFallback)
+                {
+                    PostDirect(packet);
+                    context.MarkDirectFallback();
+                    return;
+                }
                 Interlocked.Increment(ref _blockedUdpPackets);
                 if (TryBeginPacketLog()) WriteLog($"UDP endpoint {packet.EndpointId} queue is full; datagram blocked.");
             }
@@ -611,9 +653,10 @@ public sealed class AppTunRuntime(
         var server = GetServer(policy, context.ServerId!.Value);
         var viaSocks = server.Profile.Protocol == ProxyProtocol.Socks5 &&
                        dns.Socks5Transport == DnsTransport.Socks5;
+        var proxyFallback = context.ProxyFailed && context.AllowDirectFallback;
         if (dns.Provider == DnsProvider.System)
         {
-            if (!viaSocks)
+            if (!viaSocks || proxyFallback)
             {
                 if (!packet.Outbound) _hostnameCache.RecordDnsResponse(packet.Payload);
                 PostDirect(packet);
@@ -628,6 +671,12 @@ public sealed class AppTunRuntime(
             context.UpdateTarget(packet.Remote);
             if (!context.TryQueue(packet))
             {
+                if (proxyFallback)
+                {
+                    PostDirect(packet);
+                    context.MarkDirectFallback();
+                    return;
+                }
                 Interlocked.Increment(ref _blockedUdpPackets);
                 if (TryBeginPacketLog()) WriteLog($"DNS endpoint {packet.EndpointId} queue is full; datagram blocked.");
             }
@@ -664,6 +713,12 @@ public sealed class AppTunRuntime(
             {
                 if (!context.TryQueue(rewritten))
                 {
+                    if (proxyFallback)
+                    {
+                        PostDirect(rewritten);
+                        context.MarkDirectFallback();
+                        return;
+                    }
                     Interlocked.Increment(ref _blockedUdpPackets);
                     if (TryBeginPacketLog()) WriteLog($"DNS endpoint {packet.EndpointId} queue is full; datagram blocked.");
                 }
@@ -1078,7 +1133,10 @@ public sealed class AppTunRuntime(
         public required ApplicationMatcherService Matcher { get; init; }
         public required ProcessFamilyMatcher ProcessFamilyMatcher { get; init; }
         public required IReadOnlyDictionary<Guid, RuntimeServer> Servers { get; init; }
-        public required IReadOnlySet<IPEndPoint> LocalProxyEndpoints { get; init; }
+        private IReadOnlySet<IPEndPoint> _localProxyEndpoints = new HashSet<IPEndPoint>();
+        public IReadOnlySet<IPEndPoint> LocalProxyEndpoints => Volatile.Read(ref _localProxyEndpoints);
+        public void UpdateLocalProxyEndpoints(IReadOnlySet<IPEndPoint> endpoints) =>
+            Volatile.Write(ref _localProxyEndpoints, endpoints);
         public required IPEndPoint[] DnsV4 { get; init; }
         public required IPEndPoint[] DnsV6 { get; init; }
         public required IReadOnlyList<RuleDefinition> DriverRules { get; init; }
@@ -1111,6 +1169,7 @@ public sealed class AppTunRuntime(
         private readonly Guid? _ruleId;
         private readonly string _serverName;
         private readonly bool _isTerminalRule;
+        private readonly bool _allowDirectFallback;
         private readonly ConnectionLogService? _connections;
         private readonly DateTimeOffset _startedAt;
         private string? _lastTarget;
@@ -1125,11 +1184,14 @@ public sealed class AppTunRuntime(
         private DnsRequestTracker? _dnsRequests;
         private Task? _worker;
         private Socks5UdpAssociation? _association;
-        private bool _disposed, _failed;
+        private bool _disposed;
+        private volatile bool _failed;
         private int _dnsSequence;
         public UdpSocketInfo Socket { get; }
         public Guid? ServerId { get; }
         public bool FailClosed { get; }
+        public bool AllowDirectFallback => _allowDirectFallback;
+        public bool ProxyFailed => _failed;
         public UdpContext(
             UdpSocketInfo socket,
             AppTunRuntime owner,
@@ -1142,6 +1204,7 @@ public sealed class AppTunRuntime(
             string processPath,
             string ruleName,
             bool isTerminalRule,
+            bool allowDirectFallback,
             string serverName,
             ConnectionLogService? connections)
         {
@@ -1156,6 +1219,7 @@ public sealed class AppTunRuntime(
             _processPath = processPath;
             _ruleName = ruleName;
             _isTerminalRule = isTerminalRule;
+            _allowDirectFallback = allowDirectFallback;
             _serverName = serverName;
             _connections = connections;
             _startedAt = DateTimeOffset.UtcNow;
@@ -1168,6 +1232,16 @@ public sealed class AppTunRuntime(
             Volatile.Write(ref _lastRemoteAddress, remote.Address);
             if (!string.Equals(previous, target, StringComparison.Ordinal))
                 RecordConnection(ConnectionOutcome.Active);
+        }
+
+        public void MarkDirectFallback()
+        {
+            lock (_gate)
+            {
+                if (_terminalOutcome == ConnectionOutcome.DirectFallback) return;
+                _terminalOutcome = ConnectionOutcome.DirectFallback;
+            }
+            RecordConnection(ConnectionOutcome.DirectFallback, _terminalError);
         }
 
         private void RecordConnection(ConnectionOutcome outcome, string? error = null)
@@ -1286,10 +1360,23 @@ public sealed class AppTunRuntime(
                 }
                 RecordConnection(ConnectionOutcome.Failed, ex.Message);
                 var dropped = 0;
-                while (_queue.Reader.TryRead(out _)) dropped++;
+                while (_queue.Reader.TryRead(out var pending))
+                {
+                    if (_allowDirectFallback && pending.Outbound)
+                    {
+                        try { _owner.PostDirect(pending); }
+                        catch { dropped++; }
+                    }
+                    else dropped++;
+                }
+                if (_allowDirectFallback) MarkDirectFallback();
                 if (dropped > 0) Interlocked.Add(ref _owner._blockedUdpPackets, dropped);
                 if (_owner.TryBeginPacketLog())
-                    _owner.WriteLog($"SOCKS5 UDP endpoint {Socket.EndpointId} failed and remains blocked until the endpoint closes: {ex.Message}", AppLogLevel.Warning);
+                    _owner.WriteLog(
+                        _allowDirectFallback
+                            ? $"SOCKS5 UDP endpoint {Socket.EndpointId} failed; rule allows direct fallback: {ex.Message}"
+                            : $"SOCKS5 UDP endpoint {Socket.EndpointId} failed and remains blocked until the endpoint closes: {ex.Message}",
+                        AppLogLevel.Warning);
             }
         }
         private async Task SendAsync(CancellationToken cancellationToken)

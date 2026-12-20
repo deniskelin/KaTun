@@ -56,9 +56,13 @@ without deleting them. Disabled matchers are skipped by matcher compilation, dri
 materialization, and runtime validation. `RuleDefinition.AllowDirectFallback` is disabled
 by default: when enabled for a rule and a matched TCP proxy connection fails, the runtime
 logs the failure and connects directly to the original destination instead of failing
-closed. `AppConfig.ResolveTlsServerName` (default enabled) controls whether TLS ports
-443/8443 peek the ClientHello and use SNI for the proxy destination; disabling it keeps the
-original destination IP.
+closed. For SOCKS5 UDP, the same flag makes a failed UDP association fall back to direct
+datagrams for that endpoint, including DNS packets, and records the outcome as
+`DirectFallback`. `AppConfig.ResolveTlsServerName` (default enabled) controls whether TLS
+ports 443/8443 peek the ClientHello and use SNI for the proxy destination; disabling it
+keeps the original destination IP. While filtering runs, the local proxy endpoint catalog
+is refreshed every 15 seconds so changes to Windows Internet Settings or loopback proxy
+endpoints are picked up without a restart.
 
 Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
 re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
