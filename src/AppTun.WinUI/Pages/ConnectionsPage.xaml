@@ -1,0 +1,140 @@
+<Page
+    x:Class="AppTun.WinUI.Pages.ConnectionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:AppTun.WinUI.Converters">
+    <Page.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
+    <Grid Padding="{StaticResource PageContentPadding}" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="ConnectionsPage_Title" Style="{StaticResource PageTitleTextStyle}" />
+            <TextBlock
+                Grid.Column="2"
+                VerticalAlignment="Bottom"
+                Style="{StaticResource SecondaryTextStyle}"
+                Text="{Binding Summary}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="200" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Uid="ConnectionsSearchBox" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <ComboBox
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                DisplayMemberPath="Label"
+                ItemsSource="{Binding OutcomeFilters}"
+                SelectedItem="{Binding SelectedOutcome, Mode=TwoWay}" />
+        </Grid>
+
+        <Border Grid.Row="2" MinHeight="180" Style="{StaticResource LogSurfaceStyle}">
+            <Grid>
+                <ListView
+                    HorizontalContentAlignment="Stretch"
+                    ItemsSource="{Binding Items}"
+                    SelectionMode="Single"
+                    Visibility="{Binding HasVisibleConnections, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="8,6" ColumnSpacing="12" ToolTipService.ToolTip="{Binding ToolTipText}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="64" />
+                                    <ColumnDefinition Width="82" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    FontFamily="Cascadia Mono, Consolas"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding StartedText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    FontFamily="Cascadia Mono, Consolas"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource PrimaryMetadataTextStyle}"
+                                    Text="{Binding ProtocolLabel}" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Style="{StaticResource PrimaryMetadataTextStyle}"
+                                    Text="{Binding ProcessName}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="3"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding RuleText}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="4"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding ServerName}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="5"
+                                    FontFamily="Cascadia Mono, Consolas"
+                                    Style="{StaticResource PrimaryTextStyle}"
+                                    Text="{Binding Target}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="6"
+                                    HorizontalAlignment="Right"
+                                    FontFamily="Cascadia Mono, Consolas"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding TrafficText}" />
+                                <TextBlock
+                                    Grid.Column="7"
+                                    HorizontalAlignment="Right"
+                                    FontFamily="Cascadia Mono, Consolas"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding DurationText}" />
+                                <TextBlock
+                                    Grid.Column="8"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource SecondaryMetadataTextStyle}"
+                                    Text="{Binding OutcomeLabel}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Visibility="{Binding HasVisibleConnections, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
+                    <FontIcon FontSize="28" Glyph="&#xE968;" Foreground="{ThemeResource SecondaryTextBrush}" />
+                    <TextBlock x:Uid="ConnectionsPage_Empty" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Uid="ClearButton" Command="{Binding ClearCommand}" Style="{StaticResource DangerButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

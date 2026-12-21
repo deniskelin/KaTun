@@ -38,6 +38,7 @@ internal sealed class StartupRuleOption(
 internal sealed class SettingsViewModel : ObservableObject, IDisposable
 {
     private readonly ISettingsService _settings;
+    private readonly AppTunRuntime _runtime;
     private readonly INetworkMonitorService _monitor;
     private readonly ConfigTransferService _transfer;
     private readonly IFilePickerService _pickers;
@@ -61,6 +62,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     private string _customDns = string.Empty;
     private double _connectTimeout = 10;
     private double _idleTimeout = 120;
+    private bool _resolveTlsServerName = true;
     private string _serverTestHost = "example.com";
     private double _serverTestPort = 443;
     private double _startupRetryCount = StartupRetryPolicy.DefaultRetryCount;
@@ -83,6 +85,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public SettingsViewModel(
         ISettingsService settings,
+        AppTunRuntime runtime,
         INetworkMonitorService monitor,
         ConfigTransferService transfer,
         IFilePickerService pickers,
@@ -94,6 +97,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         ILogService logs)
     {
         _settings = settings;
+        _runtime = runtime;
         _monitor = monitor;
         _transfer = transfer;
         _pickers = pickers;
@@ -343,6 +347,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     public string CustomDns { get => _customDns; set => SetProperty(ref _customDns, value); }
     public double ConnectTimeout { get => _connectTimeout; set => SetProperty(ref _connectTimeout, value); }
     public double IdleTimeout { get => _idleTimeout; set => SetProperty(ref _idleTimeout, value); }
+    public bool ResolveTlsServerName { get => _resolveTlsServerName; set => SetProperty(ref _resolveTlsServerName, value); }
     public string ServerTestHost { get => _serverTestHost; set => SetProperty(ref _serverTestHost, value); }
     public double ServerTestPort { get => _serverTestPort; set => SetProperty(ref _serverTestPort, value); }
     public bool IsCustomDnsVisible =>
@@ -442,7 +447,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             startupPreferencesChanged = true;
             try
             {
-                await _settings.UpdateAsync(configuration =>
+                var updated = await _settings.UpdateAsync(configuration =>
                 {
                     configuration.Appearance = new AppearanceSettings
                     {
@@ -462,6 +467,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                     };
                     configuration.ConnectTimeoutSeconds = snapshot.ConnectTimeoutSeconds;
                     configuration.IdleTimeoutSeconds = snapshot.IdleTimeoutSeconds;
+                    configuration.ResolveTlsServerName = snapshot.ResolveTlsServerName;
                     configuration.ServerTest = new ServerTestSettings
                     {
                         Host = snapshot.ServerTest.Host,
@@ -469,6 +475,16 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                     };
                     ConfigValidator.Validate(configuration);
                 });
+                try
+                {
+                    await _runtime.ReloadAsync(updated);
+                }
+                catch
+                {
+                    await _settings.SaveAsync(current);
+                    await _runtime.ReloadAsync(current);
+                    throw;
+                }
             }
             catch
             {
@@ -648,6 +664,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             10,
             86_400,
             Loc.GetString("SettingsVM_IdleTimeout"));
+        snapshot.ResolveTlsServerName = ResolveTlsServerName;
         snapshot.ServerTest = new ServerTestSettings
         {
             Host = ServerTestHost.Trim(),
@@ -742,6 +759,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         CustomDns = string.Join(", ", _configuration.Dns.CustomServers);
         ConnectTimeout = _configuration.ConnectTimeoutSeconds;
         IdleTimeout = _configuration.IdleTimeoutSeconds;
+        ResolveTlsServerName = _configuration.ResolveTlsServerName;
         ServerTestHost = _configuration.ServerTest.Host;
         ServerTestPort = _configuration.ServerTest.Port;
     }
@@ -786,7 +804,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     }
 
     private void ApplyRuntimeState(RuntimeState state) =>
-        IsConfigurationEditable = state is RuntimeState.Stopped or RuntimeState.Faulted;
+        IsConfigurationEditable = state is RuntimeState.Stopped or RuntimeState.Faulted or RuntimeState.Running;
 
     private void ShowStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {

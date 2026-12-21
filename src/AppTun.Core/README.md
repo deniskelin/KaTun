@@ -67,9 +67,12 @@ path uses source-port fallback. Callback uncertainty blocks the connection. For 
 name, replays the peeked bytes, and asks the proxy to resolve that name remotely. A
 ClientHello may span several handshake records; the reader accumulates them up to a
 bounded size. Non-TLS and missing-SNI cases use the original address, and a domain target
-that the proxy cannot connect to fails closed instead of retrying that address.
+that the proxy cannot connect to fails closed instead of retrying that address unless the
+rule enables direct fallback. TLS SNI resolution can be disabled in Settings.
 UDP is directly re-injected, blocked, DNS-rewritten, or queued through SOCKS5 UDP according
-to policy; unknown endpoints and failed SOCKS5 associations remain blocked.
+to policy; unknown endpoints and failed SOCKS5 associations remain blocked unless the rule
+enables direct fallback. Rule, server, DNS, timeout, and SNI edits reload atomically while
+running; active connections retain the policy snapshot they started with.
 
 The startup caller token ends with startup; a separate token owns the running session. The
 session service refuses Stop while terminal Jobs remain, so UI shutdown first confirms and

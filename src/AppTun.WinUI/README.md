@@ -104,7 +104,8 @@ contents of `bin/` are development output and are not a release layout.
 - Keep long-running commands asynchronous, serialized where necessary, cancellable, and routed through the error boundary.
 - Changes to close, tray, startup or elevation paths can strand the driver or terminate before cleanup; verify every exit route.
 - Terminal changes must preserve assign-before-resume, connection-time Job membership,
-  strict containment, immutable Start/Stop snapshots, and close-before-driver-stop order.
+  strict containment, immutable active policy snapshots, live reload rollback, and
+  close-before-driver-stop order.
 - Keep resource and icon content declarations synchronized with the project file.
 
 Return to the [source guide](../README.md), [user-interface guide](../../docs/USER-INTERFACE.md), or [project agent guide](../../AGENT.md).

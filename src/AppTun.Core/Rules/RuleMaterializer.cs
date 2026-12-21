@@ -16,7 +16,7 @@ public static class RuleMaterializer
         var requiresDynamicFilter = false;
         foreach (var rule in rules.Where(rule => rule.Enabled))
         {
-            foreach (var matcher in ApplicationMatcherService.EffectiveMatchers(rule))
+            foreach (var matcher in ApplicationMatcherService.EffectiveMatchers(rule).Where(matcher => matcher.Enabled))
             {
                 // Descendants can run outside the matched executable's directory,
                 // so their connections must reach the runtime ancestry matcher.

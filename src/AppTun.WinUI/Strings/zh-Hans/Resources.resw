@@ -716,7 +716,7 @@
     <value>列表上方的规则优先。</value>
   </data>
   <data name="RulesVM_StopToEdit" xml:space="preserve">
-    <value>在更改规则前请先停止 AppTun。</value>
+    <value>请等待当前运行状态切换完成。</value>
   </data>
   <data name="RulesVM_SelectOneToEdit" xml:space="preserve">
     <value>请仅选择一条规则进行编辑。</value>
@@ -1319,5 +1319,74 @@
   </data>
   <data name="RulesVM_TerminalRuleSummary" xml:space="preserve">
     <value>仅从概览页打开的终端及其子进程使用代理。</value>
+  </data>
+  <data name="Nav_Connections.Content" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Nav_Connections.AutomationProperties.Name" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Nav_Connections.ToolTipService.ToolTip" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectionsPage_Title.Text" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectionsPage_Empty.Text" xml:space="preserve">
+    <value>暂无连接记录</value>
+  </data>
+  <data name="ConnectionsSearchBox.PlaceholderText" xml:space="preserve">
+    <value>按进程、目标、规则或服务器筛选</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeAll" xml:space="preserve">
+    <value>全部结果</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeActive" xml:space="preserve">
+    <value>活动中</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeClosed" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeFailed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeBlocked" xml:space="preserve">
+    <value>已阻止</value>
+  </data>
+  <data name="ConnectionsVM_NoRule" xml:space="preserve">
+    <value>无匹配规则</value>
+  </data>
+  <data name="ConnectionsVM_Traffic" xml:space="preserve">
+    <value>↑ {0} · ↓ {1}</value>
+  </data>
+  <data name="ConnectionsVM_Summary" xml:space="preserve">
+    <value>显示 {0} / {1} 个连接</value>
+  </data>
+  <data name="RuleEditor_NoEnabledMatcher" xml:space="preserve">
+    <value>请至少启用一个匹配项。</value>
+  </data>
+  <data name="MatcherEnabledCheckBox.Content" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.Header" xml:space="preserve">
+    <value>代理失败时改用直连</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.OffContent" xml:space="preserve">
+    <value>阻止匹配的流量</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.OnContent" xml:space="preserve">
+    <value>直接连接</value>
+  </data>
+  <data name="AllowDirectFallbackSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>代理失败时改用直连</value>
+  </data>
+  <data name="ConnectionsVM_OutcomeDirectFallback" xml:space="preserve">
+    <value>直连回退</value>
+  </data>
+  <data name="ResolveTlsServerName.Text" xml:space="preserve">
+    <value>通过代理连接时使用 TLS SNI 主机名。关闭后将改用原始目标 IP。</value>
+  </data>
+  <data name="ResolveTlsServerNameSwitch.AutomationProperties.Name" xml:space="preserve">
+    <value>TLS SNI 主机名解析</value>
   </data>
 </root>

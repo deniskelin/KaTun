@@ -64,14 +64,16 @@ implementation and configuration.
 - Evaluate rules in order; the first enabled matching rule wins.
 - Optionally enable the permanent **Proxy terminals** system rule to proxy
   only AppTun-launched CMD, Windows PowerShell, or PowerShell 7 and their descendants.
-- Apply server and rule edits after filtering is stopped and started again.
+- Apply rule, server, DNS, and connection-setting changes immediately while filtering runs; active connections keep the policy they started with.
+- Enable or disable individual matchers inside a rule, and optionally allow direct fallback per rule when the proxy fails.
 
 ### Network capabilities
 
 - Use SOCKS5 for TCP, supported UDP, and DNS traffic.
 - Use HTTP CONNECT for TCP.
 - Select a custom DNS server or a built-in public DNS provider.
-- Never silently route matched traffic directly after proxy or SOCKS5 UDP association failure.
+- Never silently route matched traffic directly after proxy or SOCKS5 UDP association failure unless a rule explicitly allows direct fallback.
+- Optionally resolve TLS SNI host names through the proxy; disable it to keep the original destination IP.
 - Keep AppTun itself, Loopback, LAN/private, link-local, and multicast traffic direct.
 
 ### Windows desktop experience
@@ -79,6 +81,7 @@ implementation and configuration.
 - Run from a portable ZIP with no installation step.
 - Keep AppTun in the system tray and optionally start filtering after Windows sign-in.
 - Use Simplified Chinese or English with light, dark, or system themes.
+- Browse structured per-process connection history on the Connections page; records are also written to `logs/connections.jsonl`.
 - Migrate, validate, and atomically save configuration while preserving the previous backup.
 
 ## Screenshots
@@ -165,14 +168,15 @@ normally.
 - AppTun supports Windows 10/11 x64 only.
 - HTTP CONNECT supports TCP only. Use a SOCKS5 server with UDP ASSOCIATE for UDP traffic.
 - SOCKS5 UDP also depends on the proxy server implementing and allowing UDP ASSOCIATE.
-- A filtering session uses the configuration snapshot captured when it starts. Stop and start filtering after editing servers, rules, or settings.
+- Rule, matcher, server, DNS, timeout, and TLS SNI changes are applied live while filtering runs; active connections keep the policy they started with. Language changes still require a restart.
 - Proxy terminals have no independent driver state. They are available only inside an
   Overview filtering session whose immutable snapshot includes the terminal system rule.
-- Matched traffic never switches automatically to a direct connection after proxy failure.
+- Matched traffic never switches automatically to a direct connection after proxy failure unless the rule explicitly enables direct fallback.
 - When a matched application connects to a recognized local static HTTP or SOCKS5 proxy
   endpoint, AppTun extracts the real destination and forwards it through that rule's
-  selected proxy without changing Windows proxy settings. PAC and auto-discovered proxy
-  endpoints are not resolved.
+  selected proxy without changing Windows proxy settings. Loopback proxy endpoints are
+  collected from server profiles, Windows Internet Settings, and local or remote PAC
+  scripts; WPAD auto-discovery is not resolved.
 - Application rules can opt in to covering descendants of a matched process. When enabled,
   ChatGPT's WebView helpers can follow ChatGPT without proxying every Chromium/WebView
   process on the system; disabled rules cover only the directly matched process.

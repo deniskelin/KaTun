@@ -48,6 +48,34 @@ public sealed unsafe class NetFilterSdkAdapter : INetFilterAdapter
         return Task.Run(() => StartCore(ruleSnapshot, filterUdp, events, cancellationToken), CancellationToken.None);
     }
 
+    public Task UpdateRulesAsync(IEnumerable<RuleDefinition> rules, bool filterUdp, CancellationToken cancellationToken)
+    {
+        var ruleSnapshot = rules.Where(x => x.Enabled).ToArray();
+        return Task.Run(() => UpdateRulesCore(ruleSnapshot, filterUdp, cancellationToken), CancellationToken.None);
+    }
+
+    private void UpdateRulesCore(IReadOnlyList<RuleDefinition> rules, bool filterUdp, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Volatile.Read(ref _disposeState) != 0) throw new ObjectDisposedException(nameof(NetFilterSdkAdapter));
+        lock (_gate)
+        {
+            if (!IsRunning || _api is null || _transitioning)
+                throw new InvalidOperationException("NetFilter is not running or is changing state.");
+            _transitioning = true;
+        }
+        try
+        {
+            var status = _api!.DeleteRules();
+            if (status != 0) ThrowStatus("clear filtering rules", status);
+            foreach (var rule in rules) AddRules(rule, filterUdp);
+        }
+        finally
+        {
+            lock (_gate) _transitioning = false;
+        }
+    }
+
     private void StartCore(IReadOnlyList<RuleDefinition> rules, bool filterUdp, INetFilterEvents events, CancellationToken cancellationToken)
     {
         if (Volatile.Read(ref _disposeState) != 0) throw new ObjectDisposedException(nameof(NetFilterSdkAdapter));

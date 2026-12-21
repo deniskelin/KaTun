@@ -24,7 +24,7 @@ public sealed class ServerService(
     ISettingsService settings,
     AppTunRuntime runtime) : IServerService
 {
-    public bool CanEdit => runtime.State is RuntimeState.Stopped or RuntimeState.Faulted;
+    public bool CanEdit => runtime.State is RuntimeState.Stopped or RuntimeState.Faulted or RuntimeState.Running;
     public event EventHandler? ServersChanged;
 
     public async Task<IReadOnlyList<ServerProfile>> GetServersAsync(
@@ -39,7 +39,7 @@ public sealed class ServerService(
     {
         EnsureEditable();
         var normalized = Normalize(server);
-        await settings.UpdateAsync(configuration =>
+        await PersistAndReloadAsync(configuration =>
         {
             if (configuration.Servers.Any(candidate => candidate.Id == normalized.Id))
                 throw new InvalidDataException("A server with the same ID already exists.");
@@ -53,7 +53,7 @@ public sealed class ServerService(
     {
         EnsureEditable();
         var normalized = Normalize(server);
-        await settings.UpdateAsync(configuration =>
+        await PersistAndReloadAsync(configuration =>
         {
             var index = configuration.Servers.FindIndex(candidate => candidate.Id == server.Id);
             if (index < 0) throw new InvalidDataException("The selected server no longer exists.");
@@ -80,7 +80,7 @@ public sealed class ServerService(
     public async Task DeleteAsync(Guid serverId, CancellationToken cancellationToken = default)
     {
         EnsureEditable();
-        await settings.UpdateAsync(configuration =>
+        await PersistAndReloadAsync(configuration =>
         {
             var server = configuration.Servers.SingleOrDefault(candidate => candidate.Id == serverId)
                 ?? throw new InvalidDataException("The selected server no longer exists.");
@@ -98,6 +98,26 @@ public sealed class ServerService(
         ServersChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private async Task PersistAndReloadAsync(Action<AppConfig> update, CancellationToken cancellationToken)
+    {
+        var previous = await settings.LoadAsync(cancellationToken).ConfigureAwait(false);
+        var updated = await settings.UpdateAsync(update, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await runtime.ReloadAsync(updated, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            try
+            {
+                await settings.SaveAsync(previous, CancellationToken.None).ConfigureAwait(false);
+                await runtime.ReloadAsync(previous, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch { /* Preserve the original reload failure. */ }
+            throw;
+        }
+    }
+
     private static ServerProfile Normalize(ServerProfile source)
     {
         var server = source.DeepCopy();
@@ -113,6 +133,6 @@ public sealed class ServerService(
 
     private void EnsureEditable()
     {
-        if (!CanEdit) throw new InvalidOperationException("Stop AppTun before changing servers.");
+        if (!CanEdit) throw new InvalidOperationException("Wait for the current runtime transition to finish before changing servers.");
     }
 }

@@ -59,6 +59,9 @@
                         <ToggleSwitch
                             x:Uid="ProxyChildProcessesSwitch"
                             x:Name="ProxyChildProcessesSwitch" />
+                        <ToggleSwitch
+                            x:Name="AllowDirectFallbackSwitch"
+                            x:Uid="AllowDirectFallbackSwitch" />
                     </StackPanel>
                 </Border>
 
@@ -94,14 +97,20 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Spacing="2">
                                                     <TextBlock FontWeight="SemiBold" Text="{Binding TypeText}" />
                                                     <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{Binding DetailText}" />
                                                 </StackPanel>
+                                                <CheckBox
+                                                    x:Uid="MatcherEnabledCheckBox"
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Top"
+                                                    IsChecked="{Binding Enabled, Mode=TwoWay}" />
                                                 <Button
                                                     x:Uid="RemoveMatcherButton"
-                                                    Grid.Column="1"
+                                                    Grid.Column="2"
                                                     Click="OnRemoveMatcher"
                                                     Content="&#xE711;"
                                                     FontFamily="Segoe Fluent Icons"

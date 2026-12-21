@@ -31,8 +31,44 @@ possibly polluted address.
 
 Each session resets lightweight diagnostic counters for blocked TCP connections, blocked
 UDP packets, matcher failures, and proxy failures. Logs remain rate-limited on packet
-paths and do not contain credentials or full matcher values; trace logs may include a
-recovered TLS SNI host name.
+paths and do not contain credentials or full matcher values.
+
+Alongside the flat runtime log, `ConnectionLogService` records structured per-connection
+lifecycle entries with process ID, process path, rule, server, target, host name, byte
+counters, duration, and outcome (`Active`, `Closed`, `Failed`, `Blocked`,
+`DirectFallback`). Records update in place in a bounded 2,000-entry in-memory ring for
+the **Connections** page and are mirrored asynchronously to rotating
+`logs/connections.jsonl` (10 MiB rotation to `connections.previous.jsonl`). Per-connection
+hot-path trace strings were removed from the driver callback, so connection diagnostics no
+longer format and scrub log text for every matched connection.
+
+Rule and matcher toggles and edits reload live while filtering runs. `RuleService`
+persists the new configuration, then `AppTunRuntime.ReloadAsync` validates it, builds a
+new immutable policy snapshot, updates coarse driver rules through
+`INetFilterAdapter.UpdateRulesAsync` only when the materialized rule set or UDP filter
+flag changed, and swaps the snapshot atomically. Active connections keep the policy they
+started with. Rule, server, DNS-policy, timeout, and TLS SNI edits reload through the
+same validated live path (via `RuleService`, `ServerService`, and Settings save), all with
+rollback to the previous saved configuration and policy on failure. If reload fails, the
+previous saved configuration and policy are restored so a running session keeps serving
+its last valid rules.
+
+`ApplicationMatcher.Enabled` allows individual matchers inside a rule to be disabled
+without deleting them. Disabled matchers are skipped by matcher compilation, driver
+materialization, and runtime validation. `RuleDefinition.AllowDirectFallback` is disabled
+by default: when enabled for a rule and a matched TCP proxy connection fails, the runtime
+logs the failure and connects directly to the original destination instead of failing
+closed. For SOCKS5 UDP, the same flag makes a failed UDP association fall back to direct
+datagrams for that endpoint, including DNS packets, and records the outcome as
+`DirectFallback`. `AppConfig.ResolveTlsServerName` (default enabled) controls whether TLS
+ports 443/8443 peek the ClientHello and use SNI for the proxy destination; disabling it
+keeps the original destination IP. While filtering runs, the local proxy endpoint catalog
+is refreshed immediately after Start and every 15 seconds afterwards; it merges server
+loopback profiles, Windows Internet Settings, local PAC files referenced by
+`AutoConfigURL`, and loopback `PROXY`/`HTTPS`/`SOCKS` endpoints parsed from remote PAC
+documents (fetched at most once per minute with a 3-second timeout). WPAD auto-discovery
+is not resolved. Core unit tests live under `tests/AppTun.Core.Tests` and run through
+`dotnet test` in CI.
 
 Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
 re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
@@ -79,9 +115,11 @@ ordinary application-rule matching; a non-member continues through ordinary matc
 direct reinjection. The coarse filter therefore observes unrelated terminals but does not
 proxy them. Mandatory AppTun and local-network bypasses remain higher priority, except that
 a matched connection to a recognized local proxy endpoint uses the local-proxy ingress
-path. Static loopback proxy endpoints are collected from active server profiles and the
-current user's Windows Internet Settings without modifying those settings; PAC and
-automatic-discovery proxy endpoints are not resolved by Core.
+path. Loopback proxy endpoints are collected from active server profiles, the current
+user's Windows Internet Settings, and local or remote PAC documents referenced by
+`AutoConfigURL`, without modifying those settings; WPAD automatic discovery is not
+resolved by Core. The source revisions define the coarse filter set and are refreshed when
+a live rule reload changes it.
 
 Ordinary application rules carry an explicit child-process proxy flag. Direct process-path
 matches always take precedence. Only when a process has no direct match does the runtime
@@ -144,8 +182,9 @@ non-matches in the callback. Regex matching uses the non-backtracking engine, a 
 timeout, a 128-matcher configuration limit, first-hit short circuiting, and a bounded
 normalized-path cache. UI preview scans are
 cancellable, skip reparse points and inaccessible entries, search fixed local disks when
-no literal prefix is available, and stop at 5,000 results. Edits become active only after
-the next Stop/Start. Terminal settings obey the same immutable snapshot boundary.
+no literal prefix is available, and stop at 5,000 results. Edits become active
+immediately through the live policy reload described above. Terminal settings obey the
+same validated reload boundary.
 
 `ConfigTransferService` serializes servers, rules, matchers, network settings, the manual
 test target, and terminal settings in version-8 payloads. Current portable format v4 is passwordless so it remains usable

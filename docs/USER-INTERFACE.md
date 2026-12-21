@@ -5,7 +5,7 @@ application.
 
 ## Shell
 
-- `NavigationView` is ordered as Overview, Server, Rules, Logs, and Settings.
+- `NavigationView` is ordered as Overview, Server, Rules, Connections, Logs, and Settings.
 - The window uses the native title bar, Mica where supported, and a solid themed
   fallback elsewhere. Native caption text and button colors follow the current
   Light/Dark/System theme without replacing the draggable system title bar.
@@ -111,8 +111,7 @@ system resources at runtime.
   summary is also its tooltip. The switch is the only control and is off by default. The item
   cannot be deleted, edited as a matcher, selected for bulk actions, or reordered. Its summary
   makes clear that only AppTun-launched shell Jobs and their descendants are proxied;
-  unrelated terminals are unaffected, and edits made while running require the next
-  Stop/Start cycle. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
+  unrelated terminals are unaffected, and edits made while running apply immediately. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
   A new rule starts with an empty matcher collection. The editor groups General settings,
   including the per-rule **Proxy helper processes** switch, a unified OR matcher list, and a
   current-process preview; it becomes a single column in narrower windows. The empty-rule
@@ -152,6 +151,14 @@ system resources at runtime.
   timestamps retain date and seconds, message text uses remaining width, and new entries
   auto-scroll only while the user is already at the bottom. UI, startup, configuration,
   and runtime entries are also mirrored to the rotating `logs/app.log` file.
+- Connections presents structured per-process connection history with search and outcome
+  filters (active, closed, failed, blocked, direct fallback), traffic totals, duration,
+  rule/server columns, and a clear action. The same records are written asynchronously to
+  `logs/connections.jsonl`.
+- Rules can be edited, enabled, or disabled while filtering runs. The rule editor exposes
+  a per-matcher enabled checkbox and a **Direct fallback on proxy failure** toggle.
+- Settings exposes a **Use the TLS SNI host name when connecting through the proxy**
+  toggle under connection settings; it takes effect on the next Start.
 
 The process starts as the current user. Driver activation requests an on-demand elevated
 restart only when required. Dialogs use `ContentDialog` with the window `XamlRoot`, and
@@ -170,8 +177,8 @@ viewport behavior such as focus-neutral bring-into-view.
 Runtime and persistence operations are exposed by shared Core services. UI access to
 thread-affine state is marshalled through `IUiDispatcher`; long-running scans and runtime
 operations remain asynchronous and cancellable. Rule command availability and
-`RuleService` use the same stopped/faulted editing policy; the runtime safety boundary is
-not bypassed by UI command state. `AsyncRelayCommand` serializes each command invocation,
+`RuleService`, `ServerService`, and Settings save share the editable runtime policy;
+the runtime safety boundary is not bypassed by UI command state. `AsyncRelayCommand` serializes each command invocation,
 reports delegate failures through an injected error boundary, and restores command state
 on success, cancellation, and failure.
 
