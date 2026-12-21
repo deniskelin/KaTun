@@ -246,7 +246,9 @@ public sealed class AppTunRuntime(
             FilterUdp = filterUdp,
             Secrets = secrets
         };
-        policy.UpdateLocalProxyEndpoints(LocalProxyEndpointCatalog.Discover(runConfig.Servers));
+        var initialEndpoints = new HashSet<IPEndPoint>(LocalProxyEndpointCatalog.Discover(runConfig.Servers));
+        initialEndpoints.UnionWith(LocalProxyEndpointCatalog.DiscoverPacEndpoints());
+        policy.UpdateLocalProxyEndpoints(initialEndpoints);
         return policy;
     }
 
@@ -262,25 +264,47 @@ public sealed class AppTunRuntime(
         }
     }
 
+    private DateTimeOffset _lastPacFetchUtc = DateTimeOffset.MinValue;
+    private IReadOnlySet<IPEndPoint> _cachedPacEndpoints = new HashSet<IPEndPoint>();
+
     private async Task RefreshLocalProxyEndpointsLoopAsync(CancellationToken cancellationToken)
     {
         try
         {
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
-            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            while (!cancellationToken.IsCancellationRequested)
             {
-                var policy = Volatile.Read(ref _policy);
-                if (policy is null) continue;
-                IReadOnlySet<IPEndPoint> discovered;
-                try { discovered = LocalProxyEndpointCatalog.Discover(policy.Config.Servers); }
-                catch { continue; }
-                var current = policy.LocalProxyEndpoints;
-                if (current.Count == discovered.Count && current.SetEquals(discovered)) continue;
-                policy.UpdateLocalProxyEndpoints(discovered);
-                WriteLog("Local proxy endpoint catalog refreshed.", AppLogLevel.Trace);
+                await RefreshLocalProxyEndpointsOnceAsync(cancellationToken).ConfigureAwait(false);
+                if (!await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false)) break;
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    private async Task RefreshLocalProxyEndpointsOnceAsync(CancellationToken cancellationToken)
+    {
+        var policy = Volatile.Read(ref _policy);
+        if (policy is null) return;
+        IReadOnlySet<IPEndPoint> discovered;
+        try
+        {
+            var merged = new HashSet<IPEndPoint>(LocalProxyEndpointCatalog.Discover(policy.Config.Servers));
+            merged.UnionWith(LocalProxyEndpointCatalog.DiscoverPacEndpoints());
+            if (DateTimeOffset.UtcNow - _lastPacFetchUtc >= TimeSpan.FromSeconds(60))
+            {
+                _lastPacFetchUtc = DateTimeOffset.UtcNow;
+                _cachedPacEndpoints = await LocalProxyEndpointCatalog
+                    .DiscoverPacEndpointsAsync(cancellationToken).ConfigureAwait(false);
+            }
+            merged.UnionWith(_cachedPacEndpoints);
+            discovered = merged;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch { return; }
+        var current = policy.LocalProxyEndpoints;
+        if (current.Count == discovered.Count && current.SetEquals(discovered)) return;
+        policy.UpdateLocalProxyEndpoints(discovered);
+        WriteLog($"Local proxy endpoint catalog refreshed ({discovered.Count} endpoints).", AppLogLevel.Trace);
     }
 
     private async Task StopOperationAsync(CancellationToken cancellationToken)

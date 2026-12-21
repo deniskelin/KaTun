@@ -47,9 +47,11 @@ persists the new configuration, then `AppTunRuntime.ReloadAsync` validates it, b
 new immutable policy snapshot, updates coarse driver rules through
 `INetFilterAdapter.UpdateRulesAsync` only when the materialized rule set or UDP filter
 flag changed, and swaps the snapshot atomically. Active connections keep the policy they
-started with; session-level DNS, SNI, timeout, and server edits still apply on the next
-Start. If reload fails, `RuleService` restores the previous saved configuration and
-policy so a running session keeps serving its last valid rules.
+started with. Rule, server, DNS-policy, timeout, and TLS SNI edits reload through the
+same validated live path (via `RuleService`, `ServerService`, and Settings save), all with
+rollback to the previous saved configuration and policy on failure. If reload fails, the
+previous saved configuration and policy are restored so a running session keeps serving
+its last valid rules.
 
 `ApplicationMatcher.Enabled` allows individual matchers inside a rule to be disabled
 without deleting them. Disabled matchers are skipped by matcher compilation, driver
@@ -61,8 +63,12 @@ datagrams for that endpoint, including DNS packets, and records the outcome as
 `DirectFallback`. `AppConfig.ResolveTlsServerName` (default enabled) controls whether TLS
 ports 443/8443 peek the ClientHello and use SNI for the proxy destination; disabling it
 keeps the original destination IP. While filtering runs, the local proxy endpoint catalog
-is refreshed every 15 seconds so changes to Windows Internet Settings or loopback proxy
-endpoints are picked up without a restart.
+is refreshed immediately after Start and every 15 seconds afterwards; it merges server
+loopback profiles, Windows Internet Settings, local PAC files referenced by
+`AutoConfigURL`, and loopback `PROXY`/`HTTPS`/`SOCKS` endpoints parsed from remote PAC
+documents (fetched at most once per minute with a 3-second timeout). WPAD auto-discovery
+is not resolved. Core unit tests live under `tests/AppTun.Core.Tests` and run through
+`dotnet test` in CI.
 
 Target UDP sockets remain endpoint-scoped. Direct-policy packets are immediately
 re-injected. SOCKS5-policy packets enter a bounded per-endpoint queue backed by one UDP
@@ -109,9 +115,11 @@ ordinary application-rule matching; a non-member continues through ordinary matc
 direct reinjection. The coarse filter therefore observes unrelated terminals but does not
 proxy them. Mandatory AppTun and local-network bypasses remain higher priority, except that
 a matched connection to a recognized local proxy endpoint uses the local-proxy ingress
-path. Static loopback proxy endpoints are collected from active server profiles and the
-current user's Windows Internet Settings without modifying those settings; PAC and
-automatic-discovery proxy endpoints are not resolved by Core.
+path. Loopback proxy endpoints are collected from active server profiles, the current
+user's Windows Internet Settings, and local or remote PAC documents referenced by
+`AutoConfigURL`, without modifying those settings; WPAD automatic discovery is not
+resolved by Core. The source revisions define the coarse filter set and are refreshed when
+a live rule reload changes it.
 
 Ordinary application rules carry an explicit child-process proxy flag. Direct process-path
 matches always take precedence. Only when a process has no direct match does the runtime
@@ -174,8 +182,9 @@ non-matches in the callback. Regex matching uses the non-backtracking engine, a 
 timeout, a 128-matcher configuration limit, first-hit short circuiting, and a bounded
 normalized-path cache. UI preview scans are
 cancellable, skip reparse points and inaccessible entries, search fixed local disks when
-no literal prefix is available, and stop at 5,000 results. Edits become active only after
-the next Stop/Start. Terminal settings obey the same immutable snapshot boundary.
+no literal prefix is available, and stop at 5,000 results. Edits become active
+immediately through the live policy reload described above. Terminal settings obey the
+same validated reload boundary.
 
 `ConfigTransferService` serializes servers, rules, matchers, network settings, the manual
 test target, and terminal settings in version-8 payloads. Current portable format v4 is passwordless so it remains usable

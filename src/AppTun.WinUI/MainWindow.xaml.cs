@@ -68,6 +68,7 @@ public sealed partial class MainWindow : Window
             dispatcher);
         var settingsViewModel = new SettingsViewModel(
             services.Settings,
+            services.Runtime,
             services.NetworkMonitor,
             new ConfigTransferService(),
             pickers,

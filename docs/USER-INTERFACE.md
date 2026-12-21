@@ -111,8 +111,7 @@ system resources at runtime.
   summary is also its tooltip. The switch is the only control and is off by default. The item
   cannot be deleted, edited as a matcher, selected for bulk actions, or reordered. Its summary
   makes clear that only AppTun-launched shell Jobs and their descendants are proxied;
-  unrelated terminals are unaffected, and edits made while running require the next
-  Stop/Start cycle. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
+  unrelated terminals are unaffected, and edits made while running apply immediately. Rules then opens the complete shared Add/Edit editor directly from one **Add rule** button.
   A new rule starts with an empty matcher collection. The editor groups General settings,
   including the per-rule **Proxy helper processes** switch, a unified OR matcher list, and a
   current-process preview; it becomes a single column in narrower windows. The empty-rule
@@ -178,8 +177,8 @@ viewport behavior such as focus-neutral bring-into-view.
 Runtime and persistence operations are exposed by shared Core services. UI access to
 thread-affine state is marshalled through `IUiDispatcher`; long-running scans and runtime
 operations remain asynchronous and cancellable. Rule command availability and
-`RuleService` use the same stopped/faulted editing policy; the runtime safety boundary is
-not bypassed by UI command state. `AsyncRelayCommand` serializes each command invocation,
+`RuleService`, `ServerService`, and Settings save share the editable runtime policy;
+the runtime safety boundary is not bypassed by UI command state. `AsyncRelayCommand` serializes each command invocation,
 reports delegate failures through an injected error boundary, and restores command state
 on success, cancellation, and failure.
 

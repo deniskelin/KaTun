@@ -557,7 +557,7 @@ internal sealed class ServersViewModel : ObservableObject, IDisposable
     }
 
     private void ApplyRuntimeState(RuntimeState state) =>
-        IsEditable = state is RuntimeState.Stopped or RuntimeState.Faulted;
+        IsEditable = state is RuntimeState.Stopped or RuntimeState.Faulted or RuntimeState.Running;
 
     private void ShowStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {

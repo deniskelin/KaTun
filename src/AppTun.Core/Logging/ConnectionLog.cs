@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using AppTun.Core.Runtime;
 
@@ -36,7 +37,10 @@ public sealed class ConnectionLogService : IDisposable
     public const int MaximumInMemoryRecords = 2_000;
     private const long MaximumFileBytes = 10 * 1024 * 1024;
     private static readonly UTF8Encoding Utf8WithoutBom = new(false);
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
     private readonly object _gate = new();
     private readonly Dictionary<long, ConnectionRecord> _records = new();
     private readonly Queue<long> _order = new();

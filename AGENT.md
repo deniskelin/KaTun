@@ -26,7 +26,7 @@ details live in [architecture](docs/ARCHITECTURE.md),
 
 - `AppTun.Core` has no WinUI dependency; the native SDK is reachable only through `INetFilterAdapter`.
 - Keep `unsafe` code, P/Invoke, and native callback tables confined to `src/AppTun.Core/Driver/`, and ensure unmanaged callback delegates remain rooted/pinned for the lifetime of the session.
-- The runtime swaps an immutable policy snapshot atomically. Rule and matcher edits apply while Running through validated live reload; server, DNS-policy, timeout, and TLS SNI edits still apply on the next Stop/Start. Theme preview remains a presentation-only in-memory exception.
+- The runtime swaps an immutable policy snapshot atomically. Rule, matcher, server, DNS-policy, timeout, and TLS SNI edits apply while Running through validated live reload; active connections keep the policy they started with. Language changes still require a restart; theme preview remains presentation-only until saved.
 - Matched traffic fails closed when the proxy or SOCKS5 UDP association fails. A rule may explicitly opt into direct fallback (`AllowDirectFallback`) when its TCP proxy connection or SOCKS5 UDP association fails. Keep AppTun, Loopback, LAN/private, link-local, and multicast traffic direct.
 - Keep driver, network, file, and regex work asynchronous and cancellable; keep WinUI dispatch on the UI thread. The build enables nullable reference types and treats warnings as errors.
 - Configuration is version 8 with v2-v7 migration. Migrate and validate before use, then save atomically with a `.bak` copy.

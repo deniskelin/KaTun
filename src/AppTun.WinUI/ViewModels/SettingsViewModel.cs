@@ -38,6 +38,7 @@ internal sealed class StartupRuleOption(
 internal sealed class SettingsViewModel : ObservableObject, IDisposable
 {
     private readonly ISettingsService _settings;
+    private readonly AppTunRuntime _runtime;
     private readonly INetworkMonitorService _monitor;
     private readonly ConfigTransferService _transfer;
     private readonly IFilePickerService _pickers;
@@ -84,6 +85,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public SettingsViewModel(
         ISettingsService settings,
+        AppTunRuntime runtime,
         INetworkMonitorService monitor,
         ConfigTransferService transfer,
         IFilePickerService pickers,
@@ -95,6 +97,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
         ILogService logs)
     {
         _settings = settings;
+        _runtime = runtime;
         _monitor = monitor;
         _transfer = transfer;
         _pickers = pickers;
@@ -444,7 +447,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
             startupPreferencesChanged = true;
             try
             {
-                await _settings.UpdateAsync(configuration =>
+                var updated = await _settings.UpdateAsync(configuration =>
                 {
                     configuration.Appearance = new AppearanceSettings
                     {
@@ -472,6 +475,16 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
                     };
                     ConfigValidator.Validate(configuration);
                 });
+                try
+                {
+                    await _runtime.ReloadAsync(updated);
+                }
+                catch
+                {
+                    await _settings.SaveAsync(current);
+                    await _runtime.ReloadAsync(current);
+                    throw;
+                }
             }
             catch
             {
@@ -791,7 +804,7 @@ internal sealed class SettingsViewModel : ObservableObject, IDisposable
     }
 
     private void ApplyRuntimeState(RuntimeState state) =>
-        IsConfigurationEditable = state is RuntimeState.Stopped or RuntimeState.Faulted;
+        IsConfigurationEditable = state is RuntimeState.Stopped or RuntimeState.Faulted or RuntimeState.Running;
 
     private void ShowStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {
